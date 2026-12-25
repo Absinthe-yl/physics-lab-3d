@@ -462,7 +462,9 @@ export class LeverScene {
       metalness: 0.02,
     });
     const dialBody = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.62, 1.62, 0.16, 72),
+      // The dial face is rendered by the dedicated CircleGeometry below.
+      // Removing the cylinder caps prevents mobile depth-buffer z-fighting.
+      new THREE.CylinderGeometry(1.62, 1.62, 0.16, 72, 1, true),
       dialBezelMat
     );
     dialBody.rotation.x = Math.PI / 2;
@@ -494,7 +496,8 @@ export class LeverScene {
       new THREE.TorusGeometry(1.55, 0.018, 12, 72),
       chromeMat
     );
-    dialInnerRing.position.z = 0.084;
+    // Keep the raised ring clearly in front of the face on narrow/mobile GPUs.
+    dialInnerRing.position.z = 0.115;
     dialGroup.add(dialInnerRing);
 
     // Brass axle connecting dial & beam
