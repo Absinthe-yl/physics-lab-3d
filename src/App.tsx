@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { PHYSICS_MODULES } from './modules/registry';
 import { HomePage } from './pages/HomePage';
+import { trackAnalyticsEvent } from './core/analytics';
 
 function getModuleIdFromHash(): string | null {
   const raw = window.location.hash.replace(/^#\/?/, '').trim();
@@ -35,6 +36,15 @@ export const App: React.FC = () => {
   }, [currentModule]);
 
   const handleOpenModule = useCallback((id: string) => {
+    const module = PHYSICS_MODULES.find((item) => item.id === id);
+    if (module) {
+      trackAnalyticsEvent('module_open', {
+        module_id: module.id,
+        category: module.category,
+        subject: module.subject,
+      });
+    }
+
     setFocusMode(false);
     if (window.location.hash !== `#/${id}`) {
       window.location.hash = `#/${id}`;

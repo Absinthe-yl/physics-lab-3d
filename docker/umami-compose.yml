@@ -1,0 +1,47 @@
+services:
+  umami:
+    image: docker.umami.is/umami-software/umami:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "3000"
+    mem_limit: 384m
+    mem_reservation: 160m
+    networks:
+      - analytics
+      - hello-web
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+    volumes:
+      - umami-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    shm_size: 128m
+    mem_limit: 384m
+    mem_reservation: 64m
+    networks:
+      - analytics
+
+volumes:
+  umami-db-data:
+
+networks:
+  analytics:
+  hello-web:
+    external: true
+    name: hello-web_default
+
