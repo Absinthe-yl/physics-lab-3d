@@ -160,7 +160,11 @@ export const DoubleRodView: React.FC<DoubleRodViewProps> = ({
       <div ref={stageRef} className="absolute inset-0 h-full w-full" />
 
       {/* 3D-Tracked Liquid Glass Floating Labels */}
-      <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+      <div
+        className={`pointer-events-none absolute inset-0 z-10 overflow-hidden ${
+          focusMode ? 'hidden' : ''
+        }`}
+      >
         <div
           ref={rod1TagRef}
           className="liquid-glass absolute left-0 top-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] sm:text-[12px] font-semibold text-rose-700 tabular-nums opacity-0"

@@ -190,7 +190,11 @@ export const ExamView: React.FC<ExamViewProps> = ({
       <div ref={stageRef} className="absolute inset-0 h-full w-full" />
 
       {/* 3D-Tracked Liquid Glass Mini-Pills (zero React style opacity conflict) */}
-      <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+      <div
+        className={`pointer-events-none absolute inset-0 z-10 overflow-hidden ${
+          focusMode ? 'hidden' : ''
+        }`}
+      >
         <div
           ref={blockATagRef}
           className="liquid-glass absolute left-0 top-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] sm:text-[11.5px] font-semibold text-rose-700 tabular-nums opacity-0 transition-opacity duration-150"

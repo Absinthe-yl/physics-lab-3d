@@ -352,7 +352,11 @@ export const LeverExperiment: React.FC<LeverExperimentProps> = ({
       <div ref={stageRef} className="absolute inset-0 h-full w-full" />
 
       {/* 3D-Tracked Liquid Glass Mini-Pills */}
-      <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+      <div
+        className={`pointer-events-none absolute inset-0 z-10 overflow-hidden ${
+          focusMode ? 'hidden' : ''
+        }`}
+      >
         <div
           ref={leftClipTagRef}
           style={{ display: config.showVectors ? 'none' : 'block' }}

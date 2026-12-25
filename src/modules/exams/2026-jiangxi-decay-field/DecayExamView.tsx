@@ -218,7 +218,11 @@ export const DecayExamView: React.FC<DecayExamViewProps> = ({
       <div ref={stageRef} className="absolute inset-0 h-full w-full" />
 
       {/* 3D-Tracked Liquid Glass Mini-Pills */}
-      <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+      <div
+        className={`pointer-events-none absolute inset-0 z-10 overflow-hidden ${
+          focusMode ? 'hidden' : ''
+        }`}
+      >
         <div
           ref={decayHintRef}
           className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-emerald-600/92 px-3 py-1 text-[11.5px] font-semibold text-white shadow-sm backdrop-blur-md opacity-0"

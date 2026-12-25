@@ -45,8 +45,8 @@ export const BottomStageBar: React.FC<BottomStageBarProps> = ({
     <button
       type="button"
       onClick={onToggleFocus}
-      title={focusMode ? '显示控制栏' : '只看装置'}
-      aria-label={focusMode ? '显示控制栏' : '只看装置'}
+      title={focusMode ? '显示文字与控制栏' : '隐藏文字与控制栏'}
+      aria-label={focusMode ? '显示文字与控制栏' : '隐藏文字与控制栏'}
       className={`pointer-events-auto flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full transition-all duration-200 active:scale-95 cursor-pointer ${
         focusMode
           ? 'bg-slate-900/90 text-white shadow-lg backdrop-blur-xl'
