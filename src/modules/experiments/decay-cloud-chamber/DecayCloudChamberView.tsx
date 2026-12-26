@@ -236,10 +236,10 @@ export const DecayCloudChamberView: React.FC<DecayCloudChamberViewProps> = ({
 
       {/* Minimal Top-Right Floating Glass Controls (Top-Left kept completely clear) */}
       <div
-        className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-20 flex flex-col items-end gap-2.5"
+        className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-30 flex flex-col items-end gap-2.5"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
-        <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-end pl-12 sm:pl-0 gap-1.5 sm:gap-2">
           {/* Alpha / Beta Segmented Glass Pill */}
           <div className="liquid-glass flex items-center gap-0.5 rounded-full p-1">
             <button

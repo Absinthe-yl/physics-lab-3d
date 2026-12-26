@@ -180,7 +180,7 @@ export const App: React.FC = () => {
         aria-label="返回主页"
         title="返回主页"
         style={{ marginTop: 'env(safe-area-inset-top)' }}
-        className="liquid-glass fixed left-3 top-3 z-30 flex h-9 w-9 items-center justify-center rounded-full text-slate-700 transition-all duration-200 hover:text-slate-950 active:scale-95 cursor-pointer sm:left-6 sm:top-5 sm:h-10 sm:w-auto sm:gap-1 sm:pl-3 sm:pr-4 sm:text-[13px] sm:font-medium"
+        className="liquid-glass fixed left-3 top-3 z-40 flex h-9 w-9 items-center justify-center rounded-full text-slate-700 transition-all duration-200 hover:text-slate-950 active:scale-95 cursor-pointer sm:left-6 sm:top-5 sm:h-10 sm:w-auto sm:gap-1 sm:pl-3 sm:pr-4 sm:text-[13px] sm:font-medium"
       >
         <ChevronLeft className="h-4 w-4 text-slate-600 sm:text-slate-500" />
         <span className="hidden sm:inline">主页</span>

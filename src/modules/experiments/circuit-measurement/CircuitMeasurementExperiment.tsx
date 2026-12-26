@@ -192,10 +192,10 @@ export const CircuitMeasurementExperiment: React.FC<
 
       {/* Top-Right Floating Glass Controls (top-left kept clear for Home button) */}
       <div
-        className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-20 flex flex-col items-end gap-2.5"
+        className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-30 flex flex-col items-end gap-2.5"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
-        <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-end pl-12 sm:pl-0 gap-1.5 sm:gap-2">
           {/* Experiment Mode Segmented Glass Pill */}
           <div className="liquid-glass flex h-9 sm:h-10 items-center gap-0.5 rounded-full p-1 text-[12px] font-medium">
             {(
