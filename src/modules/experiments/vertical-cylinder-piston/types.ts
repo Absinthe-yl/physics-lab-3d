@@ -100,8 +100,8 @@ export const CYLINDER_CAMERA_PRESETS: CameraPresetConfig[] = [
   {
     id: 'front',
     label: '正视',
-    position: [0.1, 3.85, 11.4],
-    target: [0.0, 3.05, 0],
+    position: [0.1, 4.15, 13.4],
+    target: [0.0, 2.55, 0],
   },
   {
     id: 'closeup',

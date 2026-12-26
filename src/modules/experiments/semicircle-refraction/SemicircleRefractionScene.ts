@@ -370,7 +370,7 @@ export class SemicircleRefractionScene {
       new THREE.CylinderGeometry(R_DISC + 0.08, R_DISC + 0.11, 0.09, 96),
       anodizedDark
     );
-    discRim.position.set(0, DISC_Y - 0.045, 0);
+    discRim.position.set(0, DISC_Y - 0.06, 0);
     discRim.castShadow = true;
     discRim.receiveShadow = true;
     scene.add(discRim);
@@ -382,6 +382,9 @@ export class SemicircleRefractionScene {
         map: dialTex,
         roughness: 0.62,
         metalness: 0.04,
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 1,
       })
     );
     dialFace.rotation.x = -Math.PI / 2;
