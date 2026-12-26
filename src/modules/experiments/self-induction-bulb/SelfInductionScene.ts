@@ -62,33 +62,156 @@ interface FlowTrack {
   material: THREE.MeshStandardMaterial;
 }
 
-function createPolylineCurve(points: [number, number, number][]): THREE.CurvePath<THREE.Vector3> {
+interface DynamicWire {
+  mesh: THREE.Mesh;
+  radius: number;
+}
+
+type InstrumentId =
+  | 'battery'
+  | 'switch'
+  | 'cutoffBulb'
+  | 'cutoffInductor'
+  | 'turnonBulbB'
+  | 'turnonResistor'
+  | 'turnonBulbA'
+  | 'turnonInductor';
+
+interface MovableInstrument {
+  id: InstrumentId;
+  group: THREE.Group;
+  hitbox: THREE.Mesh;
+  mode: 'common' | 'cutoff' | 'turnon';
+  defaultX: number;
+  defaultZ: number;
+  halfW: number;
+  halfD: number;
+  termL: THREE.Vector3;
+  termR: THREE.Vector3;
+}
+
+function createRoundedPath(
+  rawPoints: THREE.Vector3[],
+  cornerRadius = 0.14
+): THREE.CurvePath<THREE.Vector3> {
+  const pts: THREE.Vector3[] = [];
+  for (const p of rawPoints) {
+    if (pts.length === 0 || pts[pts.length - 1].distanceTo(p) > 1e-3) {
+      pts.push(p.clone());
+    }
+  }
+
   const path = new THREE.CurvePath<THREE.Vector3>();
-  for (let i = 0; i < points.length - 1; i++) {
-    const a = new THREE.Vector3(...points[i]);
-    const b = new THREE.Vector3(...points[i + 1]);
-    path.add(new THREE.LineCurve3(a, b));
+  if (pts.length < 2) {
+    const p0 = pts[0] ?? new THREE.Vector3(0, WIRE_Y, 0);
+    path.add(new THREE.LineCurve3(p0, p0.clone().add(new THREE.Vector3(0.01, 0, 0))));
+    return path;
+  }
+
+  let cursor = pts[0];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const prev = pts[i - 1];
+    const curr = pts[i];
+    const next = pts[i + 1];
+    const v1 = prev.clone().sub(curr);
+    const v2 = next.clone().sub(curr);
+    const d1 = v1.length();
+    const d2 = v2.length();
+
+    if (d1 < 0.04 || d2 < 0.04) {
+      if (cursor.distanceTo(curr) > 1e-3) {
+        path.add(new THREE.LineCurve3(cursor, curr));
+        cursor = curr;
+      }
+      continue;
+    }
+
+    const dir1 = v1.divideScalar(d1);
+    const dir2 = v2.divideScalar(d2);
+    const dot = dir1.dot(dir2);
+
+    if (Math.abs(dot) > 0.985) {
+      if (cursor.distanceTo(curr) > 1e-3) {
+        path.add(new THREE.LineCurve3(cursor, curr));
+        cursor = curr;
+      }
+      continue;
+    }
+
+    const r = Math.min(cornerRadius, d1 * 0.42, d2 * 0.42);
+    const cornerStart = curr.clone().addScaledVector(dir1, r);
+    const cornerEnd = curr.clone().addScaledVector(dir2, r);
+
+    if (cursor.distanceTo(cornerStart) > 1e-3) {
+      path.add(new THREE.LineCurve3(cursor, cornerStart));
+    }
+    path.add(new THREE.QuadraticBezierCurve3(cornerStart, curr, cornerEnd));
+    cursor = cornerEnd;
+  }
+
+  const last = pts[pts.length - 1];
+  if (cursor.distanceTo(last) > 1e-3) {
+    path.add(new THREE.LineCurve3(cursor, last));
+  }
+
+  if (path.curves.length === 0) {
+    path.add(new THREE.LineCurve3(pts[0], pts[0].clone().add(new THREE.Vector3(0.01, 0, 0))));
   }
   return path;
 }
 
-function createWireMesh(
-  points: [number, number, number][],
+function createDynamicWire(
+  parent: THREE.Object3D,
   colorHex: number,
   radius = 0.032
-): THREE.Mesh {
-  const path = createPolylineCurve(points);
-  const segs = Math.max(18, points.length * 14);
-  const geo = new THREE.TubeGeometry(path, segs, radius, 10, false);
+): DynamicWire {
   const mat = new THREE.MeshStandardMaterial({
     color: colorHex,
     roughness: 0.38,
     metalness: 0.22,
   });
-  const mesh = new THREE.Mesh(geo, mat);
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-  return mesh;
+  parent.add(mesh);
+  return { mesh, radius };
+}
+
+function updateDynamicWire(wire: DynamicWire, points: THREE.Vector3[]): void {
+  const path = createRoundedPath(points, 0.14);
+  const segs = Math.max(24, points.length * 16);
+  const nextGeo = new THREE.TubeGeometry(path, segs, wire.radius, 10, false);
+  wire.mesh.geometry.dispose();
+  wire.mesh.geometry = nextGeo;
+}
+
+function buildHorizStepPoints(
+  a: THREE.Vector3,
+  b: THREE.Vector3,
+  yPlane = WIRE_Y
+): THREE.Vector3[] {
+  const dz = Math.abs(b.z - a.z);
+  const dx = Math.abs(b.x - a.x);
+  if (dz < 0.04) {
+    const pts: THREE.Vector3[] = [a.clone()];
+    if (Math.abs(a.y - yPlane) > 0.04 && dx > 0.35) {
+      const dir = Math.sign(b.x - a.x);
+      pts.push(new THREE.Vector3(a.x + dir * Math.min(0.24, dx * 0.25), yPlane, a.z));
+    }
+    if (Math.abs(b.y - yPlane) > 0.04 && dx > 0.35) {
+      const dir = Math.sign(a.x - b.x);
+      pts.push(new THREE.Vector3(b.x + dir * Math.min(0.24, dx * 0.25), yPlane, b.z));
+    }
+    pts.push(b.clone());
+    return pts;
+  }
+  const midX = (a.x + b.x) * 0.5;
+  return [
+    a.clone(),
+    new THREE.Vector3(midX, yPlane, a.z),
+    new THREE.Vector3(midX, yPlane, b.z),
+    b.clone(),
+  ];
 }
 
 function createBindingPost(colorHex = 0xd4a24c): THREE.Group {
@@ -131,13 +254,21 @@ export class SelfInductionScene {
   private switchHandleMat!: THREE.MeshStandardMaterial;
   private switchHitbox!: THREE.Mesh;
   private currentBladeAngle = 0.72;
-  private switchHovered = false;
 
-  // Pointer & click-safety state
+  // Movable workbench instruments registry
+  private instruments = new Map<InstrumentId, MovableInstrument>();
+
+  // Pointer, drag & click-safety state
   private raycaster = new THREE.Raycaster();
   private pointerNdc = new THREE.Vector2();
   private pointerDownOnCanvas = false;
   private pointerDownPos = { x: 0, y: 0 };
+  private hoveredInst: MovableInstrument | null = null;
+  private draggingInst: MovableInstrument | null = null;
+  private dragMoved = false;
+  private dragOffset = new THREE.Vector3();
+  private dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -DECK_Y);
+  private dragHitPoint = new THREE.Vector3();
 
   // Mode-specific 3D groups
   private cutoffGroup = new THREE.Group();
@@ -150,6 +281,28 @@ export class SelfInductionScene {
   private turnonBulbB!: BulbRig;
   private turnonInductor!: InductorRig;
 
+  // Dynamic wires (re-routed in real time during instrument drag)
+  private cutoffWires!: {
+    mainLeft: DynamicWire;
+    mainRight: DynamicWire;
+    mainBottom: DynamicWire;
+    bulbLeft: DynamicWire;
+    bulbRight: DynamicWire;
+    coilLeft: DynamicWire;
+    coilRight: DynamicWire;
+  };
+  private turnonWires!: {
+    mainLeft: DynamicWire;
+    mainRight: DynamicWire;
+    mainBottom: DynamicWire;
+    branchBLeft: DynamicWire;
+    branchBMid: DynamicWire;
+    branchBRight: DynamicWire;
+    branchALeft: DynamicWire;
+    branchAMid: DynamicWire;
+    branchARight: DynamicWire;
+  };
+
   // Animated current-direction tracks
   private cutoffMainTracks: FlowTrack[] = [];
   private cutoffBulbTrack!: FlowTrack;
@@ -158,10 +311,10 @@ export class SelfInductionScene {
   private turnonBranchATrack!: FlowTrack;
   private turnonBranchBTrack!: FlowTrack;
 
-  // 3D anchor points for floating glass pills
-  private switchAnchor = new THREE.Vector3(1.45, DECK_Y + 0.92, BOTTOM_Z);
+  // 3D anchor points for floating glass pills (updated dynamically from live instrument positions)
+  private switchAnchor = new THREE.Vector3(1.53, DECK_Y + 0.62, BOTTOM_Z + 0.18);
   private cutoffCoilAnchor = new THREE.Vector3(0, DECK_Y + 1.05, BACK_Z);
-  private cutoffBulbAnchor = new THREE.Vector3(1.18, DECK_Y + 0.82, MID_Z + 0.12);
+  private cutoffBulbAnchor = new THREE.Vector3(1.08, DECK_Y + 0.82, MID_Z + 0.12);
   private turnonCoilAnchor = new THREE.Vector3(1.15, DECK_Y + 1.05, BACK_Z);
   private turnonBulbAAnchor = new THREE.Vector3(-1.15, DECK_Y + 1.24, BACK_Z);
   private turnonBulbBAnchor = new THREE.Vector3(-1.72, DECK_Y + 0.78, MID_Z + 0.15);
@@ -304,7 +457,8 @@ export class SelfInductionScene {
     z: number,
     w = 0.56,
     h = 0.24,
-    accentHex = '#0f172a'
+    accentHex = '#0f172a',
+    localY = 0.002
   ): void {
     const tex = createSilkscreenLabelTexture(symbol, w, h, accentHex, this.maxAniso);
     const plate = new THREE.Mesh(
@@ -316,8 +470,58 @@ export class SelfInductionScene {
       })
     );
     plate.rotation.x = -Math.PI / 2;
-    plate.position.set(x, DECK_Y + 0.002, z);
+    plate.position.set(x, localY, z);
     parent.add(plate);
+  }
+
+  private registerInstrument(
+    id: InstrumentId,
+    group: THREE.Group,
+    mode: 'common' | 'cutoff' | 'turnon',
+    defaultX: number,
+    defaultZ: number,
+    halfW: number,
+    halfD: number,
+    termL: [number, number, number],
+    termR: [number, number, number],
+    existingHitbox?: THREE.Mesh,
+    hitHeight = 0.85
+  ): void {
+    group.position.set(defaultX, DECK_Y, defaultZ);
+    const hitbox =
+      existingHitbox ??
+      new THREE.Mesh(
+        new THREE.BoxGeometry(halfW * 2.08, hitHeight, halfD * 2.08),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+    if (!existingHitbox) {
+      hitbox.position.set(0, hitHeight * 0.5, 0);
+      group.add(hitbox);
+    }
+    hitbox.userData.instrumentId = id;
+
+    this.instruments.set(id, {
+      id,
+      group,
+      hitbox,
+      mode,
+      defaultX,
+      defaultZ,
+      halfW,
+      halfD,
+      termL: new THREE.Vector3(...termL),
+      termR: new THREE.Vector3(...termR),
+    });
+  }
+
+  private getWorldTerminal(id: InstrumentId, side: 'L' | 'R'): THREE.Vector3 {
+    const inst = this.instruments.get(id)!;
+    const local = side === 'L' ? inst.termL : inst.termR;
+    return new THREE.Vector3(
+      inst.group.position.x + local.x,
+      inst.group.position.y + local.y,
+      inst.group.position.z + local.z
+    );
   }
 
   private buildBatteryAndSwitch(): void {
@@ -325,7 +529,6 @@ export class SelfInductionScene {
 
     // --- DC Battery Pack (E) on bottom-left ---
     const batGroup = new THREE.Group();
-    batGroup.position.set(-1.45, DECK_Y, BOTTOM_Z);
 
     const batBody = new THREE.Mesh(
       new RoundedBoxGeometry(1.56, 0.58, 0.72, 4, 0.045),
@@ -359,12 +562,25 @@ export class SelfInductionScene {
     const negPost = createBindingPost(0x1e293b);
     negPost.position.set(0.5, 0.56, 0);
     batGroup.add(posPost, negPost);
+    this.addSilkscreenPlate(batGroup, 'E', 0, 0.54, 0.44, 0.22, '#1e293b');
 
+    this.registerInstrument(
+      'battery',
+      batGroup,
+      'common',
+      -1.45,
+      BOTTOM_Z,
+      0.8,
+      0.42,
+      [-0.5, 0.74, 0],
+      [0.5, 0.74, 0],
+      undefined,
+      0.86
+    );
     commonGroup.add(batGroup);
 
     // --- Interactive 3D Brass Knife Switch (S) on bottom-right ---
     const swGroup = new THREE.Group();
-    swGroup.position.set(1.45, DECK_Y, BOTTOM_Z);
 
     const swBase = new THREE.Mesh(
       new RoundedBoxGeometry(1.42, 0.14, 0.68, 4, 0.03),
@@ -441,18 +657,28 @@ export class SelfInductionScene {
     this.knifeBladePivot.rotation.z = this.currentBladeAngle;
     swGroup.add(this.knifeBladePivot);
 
-    // Invisible generous click hitbox covering the entire knife switch
+    // Invisible generous hitbox covering the entire knife switch (click to toggle, drag to move)
     this.switchHitbox = new THREE.Mesh(
       new THREE.BoxGeometry(1.9, 1.15, 0.95),
       new THREE.MeshBasicMaterial({ visible: false })
     );
     this.switchHitbox.position.set(0.18, 0.55, 0);
     swGroup.add(this.switchHitbox);
+    this.addSilkscreenPlate(swGroup, 'S', 0, 0.54, 0.44, 0.22, '#9f1d2c');
 
+    this.registerInstrument(
+      'switch',
+      swGroup,
+      'common',
+      1.45,
+      BOTTOM_Z,
+      0.78,
+      0.4,
+      [-0.48, 0.26, 0],
+      [0.48, 0.26, 0],
+      this.switchHitbox
+    );
     commonGroup.add(swGroup);
-
-    this.addSilkscreenPlate(commonGroup, 'E', -1.45, BOTTOM_Z + 0.56, 0.44, 0.22, '#1e293b');
-    this.addSilkscreenPlate(commonGroup, 'S', 1.45, BOTTOM_Z + 0.56, 0.44, 0.22, '#9f1d2c');
 
     this.stage.scene.add(commonGroup);
   }
@@ -788,11 +1014,13 @@ export class SelfInductionScene {
 
   private createFlowTrack(
     parent: THREE.Object3D,
-    points: [number, number, number][],
     count: number,
     colorHex: number
   ): FlowTrack {
-    const curve = createPolylineCurve(points);
+    const curve = createRoundedPath([
+      new THREE.Vector3(0, WIRE_Y, 0),
+      new THREE.Vector3(0.5, WIRE_Y, 0),
+    ]);
     const length = curve.getLength();
     const coneGeo = new THREE.ConeGeometry(0.062, 0.16, 12);
     const material = new THREE.MeshStandardMaterial({
@@ -812,6 +1040,15 @@ export class SelfInductionScene {
     }
 
     return { curve, length, markers, phase: 0, material };
+  }
+
+  private updateFlowTrackPath(track: FlowTrack, points: THREE.Vector3[]): void {
+    const curve = createRoundedPath(points, 0.14);
+    const length = curve.getLength();
+    if (length > 1e-3) {
+      track.curve = curve;
+      track.length = length;
+    }
   }
 
   private updateFlowTrack(
@@ -841,10 +1078,10 @@ export class SelfInductionScene {
     const reverse = signedCurrentA < 0;
 
     for (let i = 0; i < n; i++) {
-      const u = Math.min(0.999, Math.max(0.001, (i / n + track.phase) % 1));
+      const u = Math.min(0.999, Math.max(0.001, ((i + 0.5) / n + track.phase) % 1));
       const p = track.curve.getPointAt(u, this.tmpPos);
       const tan = track.curve.getTangentAt(u, this.tmpTan);
-      if (!p || !tan) continue;
+      if (!p || !tan || tan.lengthSq() < 1e-8) continue;
       if (reverse) this.tmpTan.negate();
 
       const m = track.markers[i];
@@ -859,89 +1096,218 @@ export class SelfInductionScene {
     }
   }
 
+  private computeMainWirePaths(): {
+    mainLeft: THREE.Vector3[];
+    mainRight: THREE.Vector3[];
+    mainBottom: THREE.Vector3[];
+  } {
+    const ePos = this.getWorldTerminal('battery', 'L');
+    const eNeg = this.getWorldTerminal('battery', 'R');
+    const sLeft = this.getWorldTerminal('switch', 'L');
+    const sRight = this.getWorldTerminal('switch', 'R');
+    const leftBus = new THREE.Vector3(-BUS_X, WIRE_Y, MID_Z);
+    const rightBus = new THREE.Vector3(BUS_X, WIRE_Y, MID_Z);
+
+    // E (+) -> left outer bus rail -> Left Junction (evenly spaced, clears battery casing)
+    const leftRailX = Math.max(-3.32, Math.min(-BUS_X, ePos.x - 0.55));
+    const mainLeft: THREE.Vector3[] = [
+      ePos,
+      new THREE.Vector3(Math.max(leftRailX, ePos.x - 0.4), DECK_Y + 0.52, ePos.z),
+      new THREE.Vector3(leftRailX, WIRE_Y, ePos.z),
+      new THREE.Vector3(leftRailX, WIRE_Y, MID_Z),
+    ];
+    if (leftRailX < -BUS_X - 0.01) {
+      mainLeft.push(leftBus);
+    }
+
+    // Right Junction -> right outer bus rail -> Switch S right post
+    const rightRailX = Math.min(3.32, Math.max(BUS_X, sRight.x + 0.45));
+    const mainRight: THREE.Vector3[] = [rightBus];
+    if (rightRailX > BUS_X + 0.01) {
+      mainRight.push(new THREE.Vector3(rightRailX, WIRE_Y, MID_Z));
+    }
+    mainRight.push(new THREE.Vector3(rightRailX, WIRE_Y, sRight.z), sRight);
+
+    // Switch S left post -> Battery E (-)
+    const eNegApproachX = eNeg.x + 0.42;
+    let mainBottom: THREE.Vector3[];
+    if (sLeft.x > eNegApproachX + 0.15 && Math.abs(sLeft.z - eNeg.z) < 0.04) {
+      mainBottom = [
+        sLeft,
+        new THREE.Vector3(sLeft.x - 0.22, WIRE_Y, sLeft.z),
+        new THREE.Vector3(eNegApproachX, WIRE_Y, eNeg.z),
+        eNeg,
+      ];
+    } else {
+      const midX = (sLeft.x + eNeg.x) * 0.5;
+      mainBottom = [
+        sLeft,
+        new THREE.Vector3(midX, WIRE_Y, sLeft.z),
+        new THREE.Vector3(midX, WIRE_Y, eNeg.z),
+        eNeg,
+      ];
+    }
+
+    return { mainLeft, mainRight, mainBottom };
+  }
+
+  private rebuildCutoffWires(): void {
+    const { mainLeft, mainRight, mainBottom } = this.computeMainWirePaths();
+    const leftBus = new THREE.Vector3(-BUS_X, WIRE_Y, MID_Z);
+    const rightBus = new THREE.Vector3(BUS_X, WIRE_Y, MID_Z);
+
+    const bulbL = this.getWorldTerminal('cutoffBulb', 'L');
+    const bulbR = this.getWorldTerminal('cutoffBulb', 'R');
+    const coilL = this.getWorldTerminal('cutoffInductor', 'L');
+    const coilR = this.getWorldTerminal('cutoffInductor', 'R');
+
+    const bulbLeftPts = buildHorizStepPoints(leftBus, bulbL);
+    const bulbRightPts = buildHorizStepPoints(bulbR, rightBus);
+
+    const coilLeftRailX = Math.max(-3.32, Math.min(-BUS_X, coilL.x - 0.3));
+    const coilLeftPts: THREE.Vector3[] = [leftBus];
+    if (coilLeftRailX < -BUS_X - 0.01) {
+      coilLeftPts.push(new THREE.Vector3(coilLeftRailX, WIRE_Y, MID_Z));
+    }
+    coilLeftPts.push(new THREE.Vector3(coilLeftRailX, WIRE_Y, coilL.z), coilL);
+
+    const coilRightRailX = Math.min(3.32, Math.max(BUS_X, coilR.x + 0.3));
+    const coilRightPts: THREE.Vector3[] = [
+      coilR,
+      new THREE.Vector3(coilRightRailX, WIRE_Y, coilR.z),
+    ];
+    if (coilRightRailX > BUS_X + 0.01) {
+      coilRightPts.push(new THREE.Vector3(coilRightRailX, WIRE_Y, MID_Z));
+    }
+    coilRightPts.push(rightBus);
+
+    updateDynamicWire(this.cutoffWires.mainLeft, mainLeft);
+    updateDynamicWire(this.cutoffWires.mainRight, mainRight);
+    updateDynamicWire(this.cutoffWires.mainBottom, mainBottom);
+    updateDynamicWire(this.cutoffWires.bulbLeft, bulbLeftPts);
+    updateDynamicWire(this.cutoffWires.bulbRight, bulbRightPts);
+    updateDynamicWire(this.cutoffWires.coilLeft, coilLeftPts);
+    updateDynamicWire(this.cutoffWires.coilRight, coilRightPts);
+
+    this.updateFlowTrackPath(this.cutoffMainTracks[0], mainLeft);
+    this.updateFlowTrackPath(this.cutoffMainTracks[1], mainRight);
+    this.updateFlowTrackPath(this.cutoffMainTracks[2], mainBottom);
+    this.updateFlowTrackPath(this.cutoffBulbTrack, [...bulbLeftPts, ...bulbRightPts]);
+    this.updateFlowTrackPath(this.cutoffCoilTrack, [...coilLeftPts, ...coilRightPts]);
+  }
+
+  private rebuildTurnonWires(): void {
+    const { mainLeft, mainRight, mainBottom } = this.computeMainWirePaths();
+    const leftBus = new THREE.Vector3(-BUS_X, WIRE_Y, MID_Z);
+    const rightBus = new THREE.Vector3(BUS_X, WIRE_Y, MID_Z);
+
+    const bulbBL = this.getWorldTerminal('turnonBulbB', 'L');
+    const bulbBR = this.getWorldTerminal('turnonBulbB', 'R');
+    const resL = this.getWorldTerminal('turnonResistor', 'L');
+    const resR = this.getWorldTerminal('turnonResistor', 'R');
+
+    const bulbAL = this.getWorldTerminal('turnonBulbA', 'L');
+    const bulbAR = this.getWorldTerminal('turnonBulbA', 'R');
+    const coilL = this.getWorldTerminal('turnonInductor', 'L');
+    const coilR = this.getWorldTerminal('turnonInductor', 'R');
+
+    const bLeft = buildHorizStepPoints(leftBus, bulbBL);
+    const bMid = buildHorizStepPoints(bulbBR, resL);
+    const bRight = buildHorizStepPoints(resR, rightBus);
+
+    const aLeftRailX = Math.max(-3.32, Math.min(-BUS_X, bulbAL.x - 0.3));
+    const aLeft: THREE.Vector3[] = [leftBus];
+    if (aLeftRailX < -BUS_X - 0.01) {
+      aLeft.push(new THREE.Vector3(aLeftRailX, WIRE_Y, MID_Z));
+    }
+    aLeft.push(new THREE.Vector3(aLeftRailX, WIRE_Y, bulbAL.z), bulbAL);
+
+    const aMid = buildHorizStepPoints(bulbAR, coilL);
+
+    const aRightRailX = Math.min(3.32, Math.max(BUS_X, coilR.x + 0.3));
+    const aRight: THREE.Vector3[] = [
+      coilR,
+      new THREE.Vector3(aRightRailX, WIRE_Y, coilR.z),
+    ];
+    if (aRightRailX > BUS_X + 0.01) {
+      aRight.push(new THREE.Vector3(aRightRailX, WIRE_Y, MID_Z));
+    }
+    aRight.push(rightBus);
+
+    updateDynamicWire(this.turnonWires.mainLeft, mainLeft);
+    updateDynamicWire(this.turnonWires.mainRight, mainRight);
+    updateDynamicWire(this.turnonWires.mainBottom, mainBottom);
+    updateDynamicWire(this.turnonWires.branchBLeft, bLeft);
+    updateDynamicWire(this.turnonWires.branchBMid, bMid);
+    updateDynamicWire(this.turnonWires.branchBRight, bRight);
+    updateDynamicWire(this.turnonWires.branchALeft, aLeft);
+    updateDynamicWire(this.turnonWires.branchAMid, aMid);
+    updateDynamicWire(this.turnonWires.branchARight, aRight);
+
+    this.updateFlowTrackPath(this.turnonMainTracks[0], mainLeft);
+    this.updateFlowTrackPath(this.turnonMainTracks[1], mainRight);
+    this.updateFlowTrackPath(this.turnonMainTracks[2], mainBottom);
+    this.updateFlowTrackPath(this.turnonBranchBTrack, [...bLeft, ...bMid, ...bRight]);
+    this.updateFlowTrackPath(this.turnonBranchATrack, [...aLeft, ...aMid, ...aRight]);
+  }
+
+  private rebuildActiveWires(): void {
+    if (this.config.mode === 'cutoff') {
+      this.rebuildCutoffWires();
+    } else {
+      this.rebuildTurnonWires();
+    }
+  }
+
   private buildCutoffCircuit(): void {
     const haloTex = createBulbHaloTexture();
 
     // Incandescent bulb in middle parallel branch
     this.cutoffBulb = this.buildIncandescentBulb(haloTex);
-    this.cutoffBulb.group.position.set(0, DECK_Y, MID_Z);
+    this.addSilkscreenPlate(this.cutoffBulb.group, '灯', 0, 0.56, 0.48, 0.22, '#b45309');
+    this.registerInstrument(
+      'cutoffBulb',
+      this.cutoffBulb.group,
+      'cutoff',
+      0,
+      MID_Z,
+      0.56,
+      0.46,
+      [-0.46, 0.16, 0],
+      [0.46, 0.16, 0],
+      undefined,
+      1.1
+    );
     this.cutoffGroup.add(this.cutoffBulb.group);
-    this.addSilkscreenPlate(this.cutoffGroup, '灯', 0, MID_Z + 0.56, 0.48, 0.22, '#b45309');
 
     // Copper-wound iron-core inductor coil in back parallel branch
     this.cutoffInductor = this.buildInductorCoil();
-    this.cutoffInductor.group.position.set(0, DECK_Y, BACK_Z);
+    this.addSilkscreenPlate(this.cutoffInductor.group, 'L', 0, 0.62, 0.48, 0.22, '#1d4ed8');
+    this.registerInstrument(
+      'cutoffInductor',
+      this.cutoffInductor.group,
+      'cutoff',
+      0,
+      BACK_Z,
+      0.92,
+      0.46,
+      [-0.78, 0.26, 0],
+      [0.78, 0.26, 0],
+      undefined,
+      0.86
+    );
     this.cutoffGroup.add(this.cutoffInductor.group);
-    this.addSilkscreenPlate(this.cutoffGroup, 'L', 0, BACK_Z + 0.62, 0.48, 0.22, '#1d4ed8');
 
-    // Main battery + switch wires (only carry current when switch S is closed)
-    const mainLeftPts: [number, number, number][] = [
-      [-1.95, DECK_Y + 0.74, BOTTOM_Z],
-      [-2.42, DECK_Y + 0.68, 1.24],
-      [-BUS_X, DECK_Y + 0.46, 0.96],
-      [-BUS_X, WIRE_Y + 0.06, 0.48],
-      [-BUS_X, WIRE_Y, MID_Z],
-    ];
-    const mainRightPts: [number, number, number][] = [
-      [BUS_X, WIRE_Y, MID_Z],
-      [BUS_X, WIRE_Y, BOTTOM_Z],
-      [1.93, DECK_Y + 0.26, BOTTOM_Z],
-    ];
-    const mainBottomPts: [number, number, number][] = [
-      [0.97, DECK_Y + 0.26, BOTTOM_Z],
-      [0.2, WIRE_Y, BOTTOM_Z],
-      [-0.95, DECK_Y + 0.74, BOTTOM_Z],
-    ];
-
-    this.cutoffGroup.add(
-      createWireMesh(mainLeftPts, 0xdc2626),
-      createWireMesh(mainRightPts, 0x334155),
-      createWireMesh(mainBottomPts, 0x334155)
-    );
-
-    // Parallel Bulb branch (left bus -> bulb -> right bus)
-    const bulbLeftPts: [number, number, number][] = [
-      [-BUS_X, WIRE_Y, MID_Z],
-      [-0.46, DECK_Y + 0.16, MID_Z],
-    ];
-    const bulbRightPts: [number, number, number][] = [
-      [0.46, DECK_Y + 0.16, MID_Z],
-      [BUS_X, WIRE_Y, MID_Z],
-    ];
-    const bulbTrackPts: [number, number, number][] = [
-      [-BUS_X, WIRE_Y, MID_Z],
-      [-0.55, WIRE_Y, MID_Z],
-      [0.55, WIRE_Y, MID_Z],
-      [BUS_X, WIRE_Y, MID_Z],
-    ];
-    this.cutoffGroup.add(
-      createWireMesh(bulbLeftPts, 0xd97706),
-      createWireMesh(bulbRightPts, 0xd97706)
-    );
-
-    // Parallel Inductor branch (left bus -> back -> coil -> right bus)
-    const coilLeftPts: [number, number, number][] = [
-      [-BUS_X, WIRE_Y, MID_Z],
-      [-BUS_X, WIRE_Y, BACK_Z],
-      [-0.78, DECK_Y + 0.26, BACK_Z],
-    ];
-    const coilRightPts: [number, number, number][] = [
-      [0.78, DECK_Y + 0.26, BACK_Z],
-      [BUS_X, WIRE_Y, BACK_Z],
-      [BUS_X, WIRE_Y, MID_Z],
-    ];
-    const coilTrackPts: [number, number, number][] = [
-      [-BUS_X, WIRE_Y, MID_Z],
-      [-BUS_X, WIRE_Y, BACK_Z],
-      [-0.85, WIRE_Y, BACK_Z],
-      [0.85, WIRE_Y, BACK_Z],
-      [BUS_X, WIRE_Y, BACK_Z],
-      [BUS_X, WIRE_Y, MID_Z],
-    ];
-    this.cutoffGroup.add(
-      createWireMesh(coilLeftPts, 0x2563eb),
-      createWireMesh(coilRightPts, 0x2563eb)
-    );
+    // Dynamic wires
+    this.cutoffWires = {
+      mainLeft: createDynamicWire(this.cutoffGroup, 0xdc2626),
+      mainRight: createDynamicWire(this.cutoffGroup, 0x334155),
+      mainBottom: createDynamicWire(this.cutoffGroup, 0x334155),
+      bulbLeft: createDynamicWire(this.cutoffGroup, 0xd97706),
+      bulbRight: createDynamicWire(this.cutoffGroup, 0xd97706),
+      coilLeft: createDynamicWire(this.cutoffGroup, 0x2563eb),
+      coilRight: createDynamicWire(this.cutoffGroup, 0x2563eb),
+    };
 
     // Junction brass posts at left/right split nodes
     for (const jx of [-BUS_X, BUS_X]) {
@@ -950,15 +1316,16 @@ export class SelfInductionScene {
       this.cutoffGroup.add(node);
     }
 
-    // Current-direction tracks
+    // Current-direction tracks (3 evenly spaced cones on mainLeft to avoid bunching)
     this.cutoffMainTracks = [
-      this.createFlowTrack(this.cutoffGroup, mainLeftPts, 4, 0xef4444),
-      this.createFlowTrack(this.cutoffGroup, mainRightPts, 3, 0xef4444),
-      this.createFlowTrack(this.cutoffGroup, mainBottomPts, 3, 0xef4444),
+      this.createFlowTrack(this.cutoffGroup, 3, 0xef4444),
+      this.createFlowTrack(this.cutoffGroup, 3, 0xef4444),
+      this.createFlowTrack(this.cutoffGroup, 3, 0xef4444),
     ];
-    this.cutoffBulbTrack = this.createFlowTrack(this.cutoffGroup, bulbTrackPts, 7, 0xf59e0b);
-    this.cutoffCoilTrack = this.createFlowTrack(this.cutoffGroup, coilTrackPts, 10, 0x2563eb);
+    this.cutoffBulbTrack = this.createFlowTrack(this.cutoffGroup, 7, 0xf59e0b);
+    this.cutoffCoilTrack = this.createFlowTrack(this.cutoffGroup, 10, 0x2563eb);
 
+    this.rebuildCutoffWires();
     this.stage.scene.add(this.cutoffGroup);
   }
 
@@ -967,101 +1334,86 @@ export class SelfInductionScene {
 
     // Middle branch: Bulb B (left) + Matching Resistor R (right)
     this.turnonBulbB = this.buildIncandescentBulb(haloTex);
-    this.turnonBulbB.group.position.set(-1.15, DECK_Y, MID_Z);
+    this.addSilkscreenPlate(this.turnonBulbB.group, '灯 B', 0, 0.56, 0.56, 0.22, '#b45309');
+    this.registerInstrument(
+      'turnonBulbB',
+      this.turnonBulbB.group,
+      'turnon',
+      -1.15,
+      MID_Z,
+      0.56,
+      0.46,
+      [-0.46, 0.16, 0],
+      [0.46, 0.16, 0],
+      undefined,
+      1.1
+    );
     this.turnonGroup.add(this.turnonBulbB.group);
-    this.addSilkscreenPlate(this.turnonGroup, '灯 B', -1.15, MID_Z + 0.56, 0.56, 0.22, '#b45309');
 
     const resistor = this.buildWirewoundResistor();
-    resistor.position.set(1.15, DECK_Y, MID_Z);
+    this.addSilkscreenPlate(resistor, 'R', 0, 0.52, 0.44, 0.22, '#475569');
+    this.registerInstrument(
+      'turnonResistor',
+      resistor,
+      'turnon',
+      1.15,
+      MID_Z,
+      0.74,
+      0.38,
+      [-0.58, 0.26, 0],
+      [0.58, 0.26, 0],
+      undefined,
+      0.62
+    );
     this.turnonGroup.add(resistor);
-    this.addSilkscreenPlate(this.turnonGroup, 'R', 1.15, MID_Z + 0.52, 0.44, 0.22, '#475569');
 
     // Back branch: Bulb A (left) + Inductor Coil L (right)
     this.turnonBulbA = this.buildIncandescentBulb(haloTex);
-    this.turnonBulbA.group.position.set(-1.15, DECK_Y, BACK_Z);
+    this.addSilkscreenPlate(this.turnonBulbA.group, '灯 A', 0, 0.56, 0.56, 0.22, '#1d4ed8');
+    this.registerInstrument(
+      'turnonBulbA',
+      this.turnonBulbA.group,
+      'turnon',
+      -1.15,
+      BACK_Z,
+      0.56,
+      0.46,
+      [-0.46, 0.16, 0],
+      [0.46, 0.16, 0],
+      undefined,
+      1.1
+    );
     this.turnonGroup.add(this.turnonBulbA.group);
-    this.addSilkscreenPlate(this.turnonGroup, '灯 A', -1.15, BACK_Z + 0.56, 0.56, 0.22, '#1d4ed8');
 
     this.turnonInductor = this.buildInductorCoil();
-    this.turnonInductor.group.position.set(1.15, DECK_Y, BACK_Z);
+    this.addSilkscreenPlate(this.turnonInductor.group, 'L', 0, 0.62, 0.44, 0.22, '#1d4ed8');
+    this.registerInstrument(
+      'turnonInductor',
+      this.turnonInductor.group,
+      'turnon',
+      1.15,
+      BACK_Z,
+      0.92,
+      0.46,
+      [-0.78, 0.26, 0],
+      [0.78, 0.26, 0],
+      undefined,
+      0.86
+    );
     this.turnonGroup.add(this.turnonInductor.group);
-    this.addSilkscreenPlate(this.turnonGroup, 'L', 1.15, BACK_Z + 0.62, 0.44, 0.22, '#1d4ed8');
 
-    // Main battery + switch wires
-    const mainLeftPts: [number, number, number][] = [
-      [-1.95, DECK_Y + 0.74, BOTTOM_Z],
-      [-2.42, DECK_Y + 0.68, 1.24],
-      [-BUS_X, DECK_Y + 0.46, 0.96],
-      [-BUS_X, WIRE_Y + 0.06, 0.48],
-      [-BUS_X, WIRE_Y, MID_Z],
-    ];
-    const mainRightPts: [number, number, number][] = [
-      [BUS_X, WIRE_Y, MID_Z],
-      [BUS_X, WIRE_Y, BOTTOM_Z],
-      [1.93, DECK_Y + 0.26, BOTTOM_Z],
-    ];
-    const mainBottomPts: [number, number, number][] = [
-      [0.97, DECK_Y + 0.26, BOTTOM_Z],
-      [0.2, WIRE_Y, BOTTOM_Z],
-      [-0.95, DECK_Y + 0.74, BOTTOM_Z],
-    ];
-    this.turnonGroup.add(
-      createWireMesh(mainLeftPts, 0xdc2626),
-      createWireMesh(mainRightPts, 0x334155),
-      createWireMesh(mainBottomPts, 0x334155)
-    );
-
-    // Branch B wires (Bulb B + Resistor R)
-    this.turnonGroup.add(
-      createWireMesh(
-        [
-          [-BUS_X, WIRE_Y, MID_Z],
-          [-1.61, DECK_Y + 0.16, MID_Z],
-        ],
-        0xd97706
-      ),
-      createWireMesh(
-        [
-          [-0.69, DECK_Y + 0.16, MID_Z],
-          [0.57, DECK_Y + 0.26, MID_Z],
-        ],
-        0xd97706
-      ),
-      createWireMesh(
-        [
-          [1.73, DECK_Y + 0.26, MID_Z],
-          [BUS_X, WIRE_Y, MID_Z],
-        ],
-        0xd97706
-      )
-    );
-
-    // Branch A wires (Bulb A + Inductor L)
-    this.turnonGroup.add(
-      createWireMesh(
-        [
-          [-BUS_X, WIRE_Y, MID_Z],
-          [-BUS_X, WIRE_Y, BACK_Z],
-          [-1.61, DECK_Y + 0.16, BACK_Z],
-        ],
-        0x2563eb
-      ),
-      createWireMesh(
-        [
-          [-0.69, DECK_Y + 0.16, BACK_Z],
-          [0.37, DECK_Y + 0.26, BACK_Z],
-        ],
-        0x2563eb
-      ),
-      createWireMesh(
-        [
-          [1.93, DECK_Y + 0.26, BACK_Z],
-          [BUS_X, WIRE_Y, BACK_Z],
-          [BUS_X, WIRE_Y, MID_Z],
-        ],
-        0x2563eb
-      )
-    );
+    // Dynamic wires
+    this.turnonWires = {
+      mainLeft: createDynamicWire(this.turnonGroup, 0xdc2626),
+      mainRight: createDynamicWire(this.turnonGroup, 0x334155),
+      mainBottom: createDynamicWire(this.turnonGroup, 0x334155),
+      branchBLeft: createDynamicWire(this.turnonGroup, 0xd97706),
+      branchBMid: createDynamicWire(this.turnonGroup, 0xd97706),
+      branchBRight: createDynamicWire(this.turnonGroup, 0xd97706),
+      branchALeft: createDynamicWire(this.turnonGroup, 0x2563eb),
+      branchAMid: createDynamicWire(this.turnonGroup, 0x2563eb),
+      branchARight: createDynamicWire(this.turnonGroup, 0x2563eb),
+    };
 
     for (const jx of [-BUS_X, BUS_X]) {
       const node = createBindingPost(0x64748b);
@@ -1069,25 +1421,15 @@ export class SelfInductionScene {
       this.turnonGroup.add(node);
     }
 
-    const branchBTrackPts: [number, number, number][] = [
-      [-BUS_X, WIRE_Y, MID_Z],
-      [BUS_X, WIRE_Y, MID_Z],
-    ];
-    const branchATrackPts: [number, number, number][] = [
-      [-BUS_X, WIRE_Y, MID_Z],
-      [-BUS_X, WIRE_Y, BACK_Z],
-      [BUS_X, WIRE_Y, BACK_Z],
-      [BUS_X, WIRE_Y, MID_Z],
-    ];
-
     this.turnonMainTracks = [
-      this.createFlowTrack(this.turnonGroup, mainLeftPts, 4, 0xef4444),
-      this.createFlowTrack(this.turnonGroup, mainRightPts, 3, 0xef4444),
-      this.createFlowTrack(this.turnonGroup, mainBottomPts, 3, 0xef4444),
+      this.createFlowTrack(this.turnonGroup, 3, 0xef4444),
+      this.createFlowTrack(this.turnonGroup, 3, 0xef4444),
+      this.createFlowTrack(this.turnonGroup, 3, 0xef4444),
     ];
-    this.turnonBranchBTrack = this.createFlowTrack(this.turnonGroup, branchBTrackPts, 7, 0xf59e0b);
-    this.turnonBranchATrack = this.createFlowTrack(this.turnonGroup, branchATrackPts, 10, 0x2563eb);
+    this.turnonBranchBTrack = this.createFlowTrack(this.turnonGroup, 7, 0xf59e0b);
+    this.turnonBranchATrack = this.createFlowTrack(this.turnonGroup, 10, 0x2563eb);
 
+    this.rebuildTurnonWires();
     this.stage.scene.add(this.turnonGroup);
   }
 
@@ -1095,13 +1437,15 @@ export class SelfInductionScene {
     const isCutoff = this.config.mode === 'cutoff';
     this.cutoffGroup.visible = isCutoff;
     this.turnonGroup.visible = !isCutoff;
+    this.rebuildActiveWires();
   }
 
   private bindEvents(): void {
     const dom = this.stage.renderer.domElement;
     dom.addEventListener('pointerdown', this.onPointerDown);
-    dom.addEventListener('pointermove', this.onPointerMove);
+    window.addEventListener('pointermove', this.onPointerMove);
     window.addEventListener('pointerup', this.onPointerUp);
+    window.addEventListener('pointercancel', this.onPointerUp);
     window.addEventListener('resize', this.onResize);
   }
 
@@ -1111,38 +1455,110 @@ export class SelfInductionScene {
     this.pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   }
 
-  private hitSwitch(): boolean {
+  private pickInstrument(): MovableInstrument | null {
+    const activeHitboxes: THREE.Object3D[] = [];
+    for (const inst of this.instruments.values()) {
+      if (inst.mode === 'common' || inst.mode === this.config.mode) {
+        activeHitboxes.push(inst.hitbox);
+      }
+    }
     this.raycaster.setFromCamera(this.pointerNdc, this.stage.camera);
-    return this.raycaster.intersectObject(this.switchHitbox, false).length > 0;
+    const hits = this.raycaster.intersectObjects(activeHitboxes, false);
+    if (hits.length === 0) return null;
+    const id = hits[0].object.userData.instrumentId as InstrumentId | undefined;
+    return id ? (this.instruments.get(id) ?? null) : null;
+  }
+
+  private syncHoverVisuals(inst: MovableInstrument | null): void {
+    if (inst === this.hoveredInst) return;
+    this.hoveredInst = inst;
+    const dom = this.stage.renderer.domElement;
+    if (!this.draggingInst) {
+      dom.style.cursor = inst ? 'grab' : '';
+    }
+    const swOver = inst?.id === 'switch';
+    this.switchHandleMat.emissive.set(swOver ? '#dc2626' : '#000000');
+    this.switchHandleMat.emissiveIntensity = swOver ? 0.35 : 0;
   }
 
   private onPointerDown = (e: PointerEvent): void => {
+    if (e.button !== 0) return;
     this.pointerDownOnCanvas = true;
     this.pointerDownPos = { x: e.clientX, y: e.clientY };
+
+    this.updatePointerNdc(e);
+    const hit = this.pickInstrument();
+    if (!hit) return;
+
+    this.draggingInst = hit;
+    this.dragMoved = false;
+    this.cameraRig.setEnabled(false);
+
+    this.raycaster.setFromCamera(this.pointerNdc, this.stage.camera);
+    if (this.raycaster.ray.intersectPlane(this.dragPlane, this.dragHitPoint)) {
+      this.dragOffset.set(
+        hit.group.position.x - this.dragHitPoint.x,
+        0,
+        hit.group.position.z - this.dragHitPoint.z
+      );
+    } else {
+      this.dragOffset.set(0, 0, 0);
+    }
+    this.stage.renderer.domElement.style.cursor = 'grabbing';
   };
 
   private onPointerMove = (e: PointerEvent): void => {
-    this.updatePointerNdc(e);
-    const over = this.hitSwitch();
-    if (over !== this.switchHovered) {
-      this.switchHovered = over;
-      this.stage.renderer.domElement.style.cursor = over ? 'pointer' : '';
-      this.switchHandleMat.emissive.set(over ? '#dc2626' : '#000000');
-      this.switchHandleMat.emissiveIntensity = over ? 0.35 : 0;
+    if (this.draggingInst) {
+      const distPx = Math.hypot(
+        e.clientX - this.pointerDownPos.x,
+        e.clientY - this.pointerDownPos.y
+      );
+      if (distPx >= 5) {
+        this.dragMoved = true;
+        this.updatePointerNdc(e);
+        this.raycaster.setFromCamera(this.pointerNdc, this.stage.camera);
+        if (this.raycaster.ray.intersectPlane(this.dragPlane, this.dragHitPoint)) {
+          const inst = this.draggingInst;
+          const minX = -3.38 + inst.halfW;
+          const maxX = 3.38 - inst.halfW;
+          const minZ = -2.02 + inst.halfD;
+          const maxZ = 1.96 - inst.halfD;
+          const nx = Math.max(minX, Math.min(maxX, this.dragHitPoint.x + this.dragOffset.x));
+          const nz = Math.max(minZ, Math.min(maxZ, this.dragHitPoint.z + this.dragOffset.z));
+          inst.group.position.set(nx, DECK_Y, nz);
+          this.rebuildActiveWires();
+        }
+      }
+      return;
     }
+
+    if (e.target !== this.stage.renderer.domElement) {
+      this.syncHoverVisuals(null);
+      return;
+    }
+    this.updatePointerNdc(e);
+    this.syncHoverVisuals(this.pickInstrument());
   };
 
   private onPointerUp = (e: PointerEvent): void => {
     if (!this.pointerDownOnCanvas) return;
     this.pointerDownOnCanvas = false;
 
-    const dx = e.clientX - this.pointerDownPos.x;
-    const dy = e.clientY - this.pointerDownPos.y;
-    if (Math.hypot(dx, dy) > 6) return;
+    const inst = this.draggingInst;
+    const moved = this.dragMoved;
+    this.draggingInst = null;
+    this.dragMoved = false;
 
-    this.updatePointerNdc(e);
-    if (this.hitSwitch()) {
-      this.toggleKnifeSwitch();
+    if (inst) {
+      this.cameraRig.setEnabled(true);
+      this.stage.renderer.domElement.style.cursor = this.hoveredInst ? 'grab' : '';
+      const distPx = Math.hypot(
+        e.clientX - this.pointerDownPos.x,
+        e.clientY - this.pointerDownPos.y
+      );
+      if (inst.id === 'switch' && !moved && distPx < 5) {
+        this.toggleKnifeSwitch();
+      }
     }
   };
 
@@ -1216,6 +1632,14 @@ export class SelfInductionScene {
     this.applyStateAtTime(this.timeS, true);
   }
 
+  public resetPositions(): void {
+    for (const inst of this.instruments.values()) {
+      inst.group.position.set(inst.defaultX, DECK_Y, inst.defaultZ);
+    }
+    this.rebuildCutoffWires();
+    this.rebuildTurnonWires();
+  }
+
   public setCameraPreset(presetId: SelfInductionCameraPresetId): void {
     this.cameraRig.goToPreset(presetId);
   }
@@ -1271,6 +1695,23 @@ export class SelfInductionScene {
     const el = this.container;
     const isCutoff = this.config.mode === 'cutoff';
 
+    const swPos = this.instruments.get('switch')!.group.position;
+    this.switchAnchor.set(swPos.x + 0.08, DECK_Y + 0.62, swPos.z + 0.18);
+
+    if (isCutoff) {
+      const coilPos = this.instruments.get('cutoffInductor')!.group.position;
+      const bulbPos = this.instruments.get('cutoffBulb')!.group.position;
+      this.cutoffCoilAnchor.set(coilPos.x, DECK_Y + 1.05, coilPos.z);
+      this.cutoffBulbAnchor.set(bulbPos.x + 1.08, DECK_Y + 0.82, bulbPos.z + 0.12);
+    } else {
+      const coilPos = this.instruments.get('turnonInductor')!.group.position;
+      const bulbAPos = this.instruments.get('turnonBulbA')!.group.position;
+      const bulbBPos = this.instruments.get('turnonBulbB')!.group.position;
+      this.turnonCoilAnchor.set(coilPos.x, DECK_Y + 1.05, coilPos.z);
+      this.turnonBulbAAnchor.set(bulbAPos.x, DECK_Y + 1.24, bulbAPos.z);
+      this.turnonBulbBAnchor.set(bulbBPos.x - 0.57, DECK_Y + 0.78, bulbBPos.z + 0.15);
+    }
+
     this.callbacks.onLabels({
       switchLabel: projectWorldToScreen(this.switchAnchor, cam, el),
       coilLabel: projectWorldToScreen(
@@ -1320,8 +1761,9 @@ export class SelfInductionScene {
     cancelAnimationFrame(this.rafId);
     const dom = this.stage.renderer.domElement;
     dom.removeEventListener('pointerdown', this.onPointerDown);
-    dom.removeEventListener('pointermove', this.onPointerMove);
+    window.removeEventListener('pointermove', this.onPointerMove);
     window.removeEventListener('pointerup', this.onPointerUp);
+    window.removeEventListener('pointercancel', this.onPointerUp);
     window.removeEventListener('resize', this.onResize);
     this.cameraRig.dispose();
     this.stage.dispose();

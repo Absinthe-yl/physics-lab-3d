@@ -121,6 +121,7 @@ export const SelfInductionExperiment: React.FC<SelfInductionExperimentProps> = (
     sceneRef.current?.setSpeed(0.5);
     setActivePreset('front');
     sceneRef.current?.setCameraPreset('front');
+    sceneRef.current?.resetPositions();
     sceneRef.current?.restart();
   }, []);
 

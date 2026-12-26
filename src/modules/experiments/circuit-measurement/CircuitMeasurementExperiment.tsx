@@ -117,6 +117,7 @@ export const CircuitMeasurementExperiment: React.FC<
   const handleReset = useCallback(() => {
     setConfig(INITIAL_CIRCUIT_CONFIG);
     setActivePreset('front');
+    sceneRef.current?.resetInstrumentPositions();
     sceneRef.current?.setCameraPreset('front');
   }, []);
 

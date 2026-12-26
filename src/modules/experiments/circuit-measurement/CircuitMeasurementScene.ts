@@ -32,6 +32,17 @@ export interface CircuitMeasurementCallbacks {
   onLabels: (labels: CircuitMeasurementLabels) => void;
 }
 
+type InstrumentId = 'battery' | 'ammeter' | 'voltmeter' | 'rx' | 'rheostat';
+
+interface InstrumentRig {
+  id: InstrumentId;
+  group: THREE.Group;
+  defaultPos: { x: number; z: number };
+  halfW: number;
+  halfD: number;
+  hitTargets: THREE.Object3D[];
+}
+
 interface WireStream {
   mesh: THREE.Mesh;
   curve: THREE.Curve<THREE.Vector3>;
@@ -45,19 +56,42 @@ const DECK_W = 10.2;
 const DECK_D = 5.8;
 const DECK_H = 0.24;
 const DECK_Y = DECK_H;
+const DECK_DRAG_MARGIN = 0.22;
 
 const BACK_ROW_Z = -1.55;
 const FRONT_ROW_Z = 1.45;
 
-const WIPER_X_MIN = 0.74;
-const WIPER_X_MAX = 2.76;
+const DEFAULT_INSTRUMENT_POS: Record<InstrumentId, { x: number; z: number }> = {
+  battery: { x: -3.55, z: BACK_ROW_Z },
+  ammeter: { x: -0.35, z: BACK_ROW_Z },
+  voltmeter: { x: 2.85, z: BACK_ROW_Z },
+  rheostat: { x: -1.75, z: FRONT_ROW_Z },
+  rx: { x: 2.75, z: FRONT_ROW_Z },
+};
+
+const WIPER_LOCAL_X_MIN = -1.01;
+const WIPER_LOCAL_X_MAX = 1.01;
 const WIPER_Y = DECK_Y + 0.78;
-const WIPER_Z = FRONT_ROW_Z;
 
 const WIRE_RADIUS = 0.022;
 const BEAD_RADIUS = 0.028;
 const LANE_Y = DECK_Y + 0.08;
 const V_LANE_Y = DECK_Y + 0.135;
+
+const LOCAL_TERMINALS = {
+  batNeg: new THREE.Vector3(-0.37, DECK_Y + 0.80, 0.25),
+  batPos: new THREE.Vector3(0.37, DECK_Y + 0.80, 0.25),
+  amPos: new THREE.Vector3(-0.41, DECK_Y + 0.38, 0.49),
+  amNeg: new THREE.Vector3(0.41, DECK_Y + 0.38, 0.49),
+  vmPos: new THREE.Vector3(-0.41, DECK_Y + 0.38, 0.49),
+  vmNeg: new THREE.Vector3(0.41, DECK_Y + 0.38, 0.49),
+  rxLeft: new THREE.Vector3(-0.65, DECK_Y + 0.24, 0),
+  rxRight: new THREE.Vector3(0.65, DECK_Y + 0.24, 0),
+  rhBottomLeft: new THREE.Vector3(-1.27, DECK_Y + 0.22, 0.33),
+  rhBottomRight: new THREE.Vector3(1.27, DECK_Y + 0.22, 0.33),
+  rhTopLeft: new THREE.Vector3(-1.27, DECK_Y + 0.84, 0),
+  rhTopRight: new THREE.Vector3(1.27, DECK_Y + 0.84, 0),
+};
 
 /**
  * Builds a clean textbook-style orthogonal rounded-corner 3D curve path
@@ -128,6 +162,9 @@ export class CircuitMeasurementScene {
   private config: CircuitMeasurementConfig;
   private telemetry: CircuitMeasurementTelemetry;
 
+  // Draggable instrument rigs
+  private instruments = {} as Record<InstrumentId, InstrumentRig>;
+
   // Dynamic 3D references
   private ammeterNeedlePivot!: THREE.Group;
   private voltmeterNeedlePivot!: THREE.Group;
@@ -168,42 +205,47 @@ export class CircuitMeasurementScene {
     metalness: 0.1,
   });
 
-  // Terminal world anchor positions (spacious 2-row textbook grid)
+  // Live world terminal coordinates (updated whenever any instrument moves)
   private terminals = {
-    batPos: new THREE.Vector3(-3.92, DECK_Y + 0.80, BACK_ROW_Z + 0.25),
-    batNeg: new THREE.Vector3(-3.18, DECK_Y + 0.80, BACK_ROW_Z + 0.25),
-    amPos: new THREE.Vector3(-0.76, DECK_Y + 0.38, BACK_ROW_Z + 0.49),
-    amNeg: new THREE.Vector3(0.06, DECK_Y + 0.38, BACK_ROW_Z + 0.49),
-    vmPos: new THREE.Vector3(2.44, DECK_Y + 0.38, BACK_ROW_Z + 0.49),
-    vmNeg: new THREE.Vector3(3.26, DECK_Y + 0.38, BACK_ROW_Z + 0.49),
-    rxLeft: new THREE.Vector3(-3.40, DECK_Y + 0.24, FRONT_ROW_Z),
-    rxRight: new THREE.Vector3(-2.10, DECK_Y + 0.24, FRONT_ROW_Z),
-    rhBottomLeft: new THREE.Vector3(0.48, DECK_Y + 0.22, FRONT_ROW_Z + 0.33),
-    rhBottomRight: new THREE.Vector3(3.02, DECK_Y + 0.22, FRONT_ROW_Z + 0.33),
-    rhTopLeft: new THREE.Vector3(0.48, DECK_Y + 0.84, FRONT_ROW_Z),
-    rhTopRight: new THREE.Vector3(3.02, DECK_Y + 0.84, FRONT_ROW_Z),
+    batNeg: new THREE.Vector3(),
+    batPos: new THREE.Vector3(),
+    amPos: new THREE.Vector3(),
+    amNeg: new THREE.Vector3(),
+    vmPos: new THREE.Vector3(),
+    vmNeg: new THREE.Vector3(),
+    rxLeft: new THREE.Vector3(),
+    rxRight: new THREE.Vector3(),
+    rhBottomLeft: new THREE.Vector3(),
+    rhBottomRight: new THREE.Vector3(),
+    rhTopLeft: new THREE.Vector3(),
+    rhTopRight: new THREE.Vector3(),
   };
 
   // Smooth needle spring state
   private ammeterFracCurrent = 0;
   private voltmeterFracCurrent = 0;
 
-  // 3D pointer interaction for direct rheostat wiper dragging
+  // 3D pointer interaction for rheostat wiper AND all 5 lab instruments
   private raycaster = new THREE.Raycaster();
   private pointerNDC = new THREE.Vector2();
-  private dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -WIPER_Y);
+  private wiperDragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -WIPER_Y);
+  private deckDragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -DECK_Y);
   private dragHitPoint = new THREE.Vector3();
   private isDraggingWiper = false;
   private isHoveringWiper = false;
+  private draggingInstrument: InstrumentId | null = null;
+  private hoveredInstrument: InstrumentId | null = null;
+  private dragOffsetX = 0;
+  private dragOffsetZ = 0;
   private pointerDownOnCanvas = false;
 
-  // Label anchors (wiperLabel positioned cleanly forward/right so it never clips Voltmeter V)
+  // Live world label anchors
   private labelAnchors = {
-    battery: new THREE.Vector3(-3.55, DECK_Y + 1.18, BACK_ROW_Z),
-    ammeter: new THREE.Vector3(-0.35, DECK_Y + 1.38, BACK_ROW_Z),
-    voltmeter: new THREE.Vector3(2.85, DECK_Y + 1.38, BACK_ROW_Z),
-    rx: new THREE.Vector3(-2.75, DECK_Y + 0.80, FRONT_ROW_Z),
-    wiper: new THREE.Vector3(1.88, DECK_Y + 1.16, FRONT_ROW_Z + 0.35),
+    battery: new THREE.Vector3(),
+    ammeter: new THREE.Vector3(),
+    voltmeter: new THREE.Vector3(),
+    rx: new THREE.Vector3(),
+    wiper: new THREE.Vector3(),
   };
 
   private rafId = 0;
@@ -243,12 +285,13 @@ export class CircuitMeasurementScene {
 
     this.buildWorkbench();
     this.buildBatteryPack();
-    this.buildAnalogMeter('ammeter', -0.35, BACK_ROW_Z);
-    this.buildAnalogMeter('voltmeter', 2.85, BACK_ROW_Z);
+    this.buildAnalogMeter('ammeter');
+    this.buildAnalogMeter('voltmeter');
     this.buildUnknownResistor();
     this.buildSlidingRheostat();
     this.stage.scene.add(this.wiresGroup);
 
+    this.updateWorldAnchors();
     this.syncVisualState(true);
     this.bindEvents();
 
@@ -310,12 +353,12 @@ export class CircuitMeasurementScene {
   }
 
   private createBindingPost(
-    pos: THREE.Vector3,
+    localPos: THREE.Vector3,
     capColor: string,
     parent: THREE.Object3D
   ): void {
     const g = new THREE.Group();
-    g.position.copy(pos);
+    g.position.copy(localPos);
 
     const brass = new THREE.MeshStandardMaterial({
       color: '#d4a34a',
@@ -346,8 +389,9 @@ export class CircuitMeasurementScene {
 
   private buildBatteryPack(): void {
     const group = new THREE.Group();
-    const cx = -3.55;
-    const cz = BACK_ROW_Z;
+    const def = DEFAULT_INSTRUMENT_POS.battery;
+    group.position.set(def.x, 0, def.z);
+
     const w = 1.38;
     const h = 0.74;
     const d = 0.96;
@@ -358,7 +402,7 @@ export class CircuitMeasurementScene {
       metalness: 0.22,
     });
     const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bodyMat);
-    body.position.set(cx, DECK_Y + h / 2, cz);
+    body.position.set(0, DECK_Y + h / 2, 0);
     body.castShadow = true;
     body.receiveShadow = true;
     group.add(body);
@@ -368,11 +412,11 @@ export class CircuitMeasurementScene {
       new THREE.BoxGeometry(w + 0.04, 0.05, d + 0.04),
       new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.35, metalness: 0.5 })
     );
-    topCap.position.set(cx, DECK_Y + h + 0.02, cz);
+    topCap.position.set(0, DECK_Y + h + 0.02, 0);
     topCap.castShadow = true;
     group.add(topCap);
 
-    // Front 1:1 panel texture
+    // Front 1:1 panel texture (- on left, + on right)
     const pW = w * 0.88;
     const pH = h * 0.62;
     this.batteryTexRes = createBatteryPanelTexture(pW, pH, '直流电源', this.anisotropy);
@@ -383,18 +427,29 @@ export class CircuitMeasurementScene {
       metalness: 0.15,
     });
     const frontPanel = new THREE.Mesh(new THREE.PlaneGeometry(pW, pH), this.batteryPanelMat);
-    frontPanel.position.set(cx, DECK_Y + h * 0.5, cz + d / 2 + 0.008);
+    frontPanel.position.set(0, DECK_Y + h * 0.5, d / 2 + 0.008);
     group.add(frontPanel);
 
-    // Binding posts (+ red, - black)
-    this.createBindingPost(this.terminals.batPos, '#dc2626', group);
-    this.createBindingPost(this.terminals.batNeg, '#1e293b', group);
+    // Binding posts (- black on left, + red on right)
+    this.createBindingPost(LOCAL_TERMINALS.batNeg, '#1e293b', group);
+    this.createBindingPost(LOCAL_TERMINALS.batPos, '#dc2626', group);
 
     this.stage.scene.add(group);
+    this.instruments.battery = {
+      id: 'battery',
+      group,
+      defaultPos: def,
+      halfW: w / 2,
+      halfD: d / 2,
+      hitTargets: [body, topCap, frontPanel],
+    };
   }
 
-  private buildAnalogMeter(kind: 'ammeter' | 'voltmeter', cx: number, cz: number): void {
+  private buildAnalogMeter(kind: 'ammeter' | 'voltmeter'): void {
     const group = new THREE.Group();
+    const def = DEFAULT_INSTRUMENT_POS[kind];
+    group.position.set(def.x, 0, def.z);
+
     const w = 1.48;
     const d = 1.06;
     const hBack = 1.1;
@@ -428,7 +483,7 @@ export class CircuitMeasurementScene {
       metalness: 0.18,
     });
     const housing = new THREE.Mesh(extrudeGeo, housingMat);
-    housing.position.set(cx, DECK_Y, cz);
+    housing.position.set(0, DECK_Y, 0);
     housing.castShadow = true;
     housing.receiveShadow = true;
     group.add(housing);
@@ -439,7 +494,7 @@ export class CircuitMeasurementScene {
     const dz = zBot - zTop;
     const dy = hBack - hFront;
     const slopeLen = Math.hypot(dz, dy);
-    const tiltAngle = Math.atan2(dz, dy); // tilt back from vertical around X
+    const tiltAngle = Math.atan2(dz, dy);
 
     const dialW = w * 0.88;
     const dialH = slopeLen * 0.86;
@@ -447,10 +502,10 @@ export class CircuitMeasurementScene {
     this.meterDialH = dialH;
 
     const dialCenterY = DECK_Y + (hBack + hFront) * 0.5 + 0.015;
-    const dialCenterZ = cz + (zTop + zBot) * 0.5 + 0.015;
+    const dialCenterZ = (zTop + zBot) * 0.5 + 0.015;
 
     const dialGroup = new THREE.Group();
-    dialGroup.position.set(cx, dialCenterY, dialCenterZ);
+    dialGroup.position.set(0, dialCenterY, dialCenterZ);
     dialGroup.rotation.x = -tiltAngle;
 
     const initialMax = kind === 'ammeter' ? 0.6 : 6.0;
@@ -464,7 +519,7 @@ export class CircuitMeasurementScene {
     const dialMesh = new THREE.Mesh(new THREE.PlaneGeometry(dialW, dialH), dialMat);
     dialGroup.add(dialMesh);
 
-    // 3D Animated Pointer Needle aligned with canvas arc center (cy = 0.86 * height -> y = -0.36 * dialH)
+    // 3D Animated Pointer Needle aligned with canvas arc center
     const pivot = new THREE.Group();
     pivot.position.set(0, -dialH * 0.36, 0.014);
 
@@ -512,17 +567,25 @@ export class CircuitMeasurementScene {
       this.ammeterDialMat = dialMat;
       this.ammeterNeedlePivot = pivot;
       this.ammeterRangeRendered = initialMax;
-      this.createBindingPost(this.terminals.amPos, '#dc2626', group);
-      this.createBindingPost(this.terminals.amNeg, '#1e293b', group);
+      this.createBindingPost(LOCAL_TERMINALS.amPos, '#dc2626', group);
+      this.createBindingPost(LOCAL_TERMINALS.amNeg, '#1e293b', group);
     } else {
       this.voltmeterDialMat = dialMat;
       this.voltmeterNeedlePivot = pivot;
       this.voltmeterRangeRendered = initialMax;
-      this.createBindingPost(this.terminals.vmPos, '#2563eb', group);
-      this.createBindingPost(this.terminals.vmNeg, '#1e293b', group);
+      this.createBindingPost(LOCAL_TERMINALS.vmPos, '#2563eb', group);
+      this.createBindingPost(LOCAL_TERMINALS.vmNeg, '#1e293b', group);
     }
 
     this.stage.scene.add(group);
+    this.instruments[kind] = {
+      id: kind,
+      group,
+      defaultPos: def,
+      halfW: w / 2,
+      halfD: d / 2,
+      hitTargets: [housing, dialMesh, glass],
+    };
   }
 
   private getDialTexture(
@@ -541,15 +604,15 @@ export class CircuitMeasurementScene {
 
   private buildUnknownResistor(): void {
     const g = new THREE.Group();
-    const cx = -2.75;
-    const cz = FRONT_ROW_Z;
+    const def = DEFAULT_INSTRUMENT_POS.rx;
+    g.position.set(def.x, 0, def.z);
 
     // Phenolic base block
     const base = new THREE.Mesh(
       new THREE.BoxGeometry(1.66, 0.12, 0.8),
       new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.55, metalness: 0.15 })
     );
-    base.position.set(cx, DECK_Y + 0.06, cz);
+    base.position.set(0, DECK_Y + 0.06, 0);
     base.castShadow = true;
     base.receiveShadow = true;
     g.add(base);
@@ -560,7 +623,7 @@ export class CircuitMeasurementScene {
       new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.35, metalness: 0.05 })
     );
     body.rotation.z = Math.PI / 2;
-    body.position.set(cx, DECK_Y + 0.33, cz);
+    body.position.set(0, DECK_Y + 0.33, 0);
     body.castShadow = true;
     g.add(body);
 
@@ -572,7 +635,7 @@ export class CircuitMeasurementScene {
         new THREE.MeshStandardMaterial({ color: col, roughness: 0.4, metalness: 0.15 })
       );
       band.rotation.z = Math.PI / 2;
-      band.position.set(cx - 0.24 + idx * 0.155, DECK_Y + 0.33, cz);
+      band.position.set(-0.24 + idx * 0.155, DECK_Y + 0.33, 0);
       g.add(band);
     });
 
@@ -585,12 +648,12 @@ export class CircuitMeasurementScene {
     for (const sx of [-1, 1]) {
       const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.09, 20), metalMat);
       cap.rotation.z = Math.PI / 2;
-      cap.position.set(cx + sx * 0.42, DECK_Y + 0.33, cz);
+      cap.position.set(sx * 0.42, DECK_Y + 0.33, 0);
       g.add(cap);
 
       const lead = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.22, 12), metalMat);
       lead.rotation.z = Math.PI / 2;
-      lead.position.set(cx + sx * 0.54, DECK_Y + 0.33, cz);
+      lead.position.set(sx * 0.54, DECK_Y + 0.33, 0);
       g.add(lead);
     }
 
@@ -605,20 +668,28 @@ export class CircuitMeasurementScene {
       })
     );
     plaque.rotation.x = -Math.PI / 2;
-    plaque.position.set(cx, DECK_Y + 0.005, cz + 0.6);
+    plaque.position.set(0, DECK_Y + 0.005, 0.6);
     g.add(plaque);
 
-    this.createBindingPost(this.terminals.rxLeft, '#1e293b', g);
-    this.createBindingPost(this.terminals.rxRight, '#dc2626', g);
+    this.createBindingPost(LOCAL_TERMINALS.rxLeft, '#dc2626', g);
+    this.createBindingPost(LOCAL_TERMINALS.rxRight, '#1e293b', g);
 
     this.rxGroup = g;
     this.stage.scene.add(g);
+    this.instruments.rx = {
+      id: 'rx',
+      group: g,
+      defaultPos: def,
+      halfW: 0.83,
+      halfD: 0.55,
+      hitTargets: [base, body, plaque],
+    };
   }
 
   private buildSlidingRheostat(): void {
     const g = new THREE.Group();
-    const cx = 1.75;
-    const cz = FRONT_ROW_Z;
+    const def = DEFAULT_INSTRUMENT_POS.rheostat;
+    g.position.set(def.x, 0, def.z);
     const tubeLen = 2.24;
 
     // Insulated base rail
@@ -626,7 +697,7 @@ export class CircuitMeasurementScene {
       new THREE.BoxGeometry(2.76, 0.09, 0.8),
       new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.55, metalness: 0.2 })
     );
-    base.position.set(cx, DECK_Y + 0.045, cz);
+    base.position.set(0, DECK_Y + 0.045, 0);
     base.castShadow = true;
     base.receiveShadow = true;
     g.add(base);
@@ -637,11 +708,13 @@ export class CircuitMeasurementScene {
       roughness: 0.38,
       metalness: 0.65,
     });
+    const legs: THREE.Mesh[] = [];
     for (const sx of [-1, 1]) {
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.8, 0.62), legMat);
-      leg.position.set(cx + sx * 1.22, DECK_Y + 0.44, cz);
+      leg.position.set(sx * 1.22, DECK_Y + 0.44, 0);
       leg.castShadow = true;
       g.add(leg);
+      legs.push(leg);
     }
 
     // Porcelain resistance coil cylinder
@@ -650,7 +723,7 @@ export class CircuitMeasurementScene {
       new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.42, metalness: 0.25 })
     );
     tube.rotation.z = Math.PI / 2;
-    tube.position.set(cx, DECK_Y + 0.39, cz);
+    tube.position.set(0, DECK_Y + 0.39, 0);
     tube.castShadow = true;
     g.add(tube);
 
@@ -666,7 +739,7 @@ export class CircuitMeasurementScene {
       const t = i / (ringCount - 1);
       const ring = new THREE.Mesh(ringGeo, coilMat);
       ring.rotation.y = Math.PI / 2;
-      ring.position.set(cx - tubeLen * 0.46 + t * tubeLen * 0.92, DECK_Y + 0.39, cz);
+      ring.position.set(-tubeLen * 0.46 + t * tubeLen * 0.92, DECK_Y + 0.39, 0);
       g.add(ring);
     }
 
@@ -676,15 +749,15 @@ export class CircuitMeasurementScene {
       new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.16, metalness: 0.92 })
     );
     rod.rotation.z = Math.PI / 2;
-    rod.position.set(cx, WIPER_Y, cz);
+    rod.position.set(0, WIPER_Y, 0);
     rod.castShadow = true;
     g.add(rod);
 
     // 4 Binding posts (A, B bottom; C, D top)
-    this.createBindingPost(this.terminals.rhBottomLeft, '#1e293b', g);
-    this.createBindingPost(this.terminals.rhBottomRight, '#dc2626', g);
-    this.createBindingPost(this.terminals.rhTopLeft, '#d97706', g);
-    this.createBindingPost(this.terminals.rhTopRight, '#1e293b', g);
+    this.createBindingPost(LOCAL_TERMINALS.rhBottomLeft, '#1e293b', g);
+    this.createBindingPost(LOCAL_TERMINALS.rhBottomRight, '#dc2626', g);
+    this.createBindingPost(LOCAL_TERMINALS.rhTopLeft, '#d97706', g);
+    this.createBindingPost(LOCAL_TERMINALS.rhTopRight, '#dc2626', g);
 
     // Silkscreen label in front of rheostat (strict 1:1 aspect ratio)
     const plW = 1.32;
@@ -697,12 +770,12 @@ export class CircuitMeasurementScene {
       })
     );
     plaque.rotation.x = -Math.PI / 2;
-    plaque.position.set(cx, DECK_Y + 0.005, cz + 0.6);
+    plaque.position.set(0, DECK_Y + 0.005, 0.6);
     g.add(plaque);
 
-    // Directly draggable 3D Wiper Slider P
+    // Directly draggable 3D Wiper Slider P (child of rheostat group so it moves with rheostat)
     this.wiperGroup = new THREE.Group();
-    this.wiperGroup.position.set(this.wiperPosToX(this.config.wiperPos), WIPER_Y, WIPER_Z);
+    this.wiperGroup.position.set(this.wiperPosToLocalX(this.config.wiperPos), WIPER_Y, 0);
 
     const knobMat = new THREE.MeshStandardMaterial({
       color: '#1d4ed8',
@@ -750,9 +823,9 @@ export class CircuitMeasurementScene {
     this.wiperGlowRing.position.y = 0.23;
     this.wiperGroup.add(this.wiperGlowRing);
 
-    // Generous invisible raycast hit box for effortless mouse/touch dragging
+    // Generous invisible raycast hit box for effortless wiper dragging
     const hitBox = new THREE.Mesh(
-      new THREE.BoxGeometry(0.7, 0.6, 0.78),
+      new THREE.BoxGeometry(0.62, 0.56, 0.68),
       new THREE.MeshBasicMaterial({ visible: false })
     );
     this.wiperGroup.add(hitBox);
@@ -760,16 +833,64 @@ export class CircuitMeasurementScene {
 
     g.add(this.wiperGroup);
     this.stage.scene.add(g);
+
+    this.instruments.rheostat = {
+      id: 'rheostat',
+      group: g,
+      defaultPos: def,
+      halfW: 1.38,
+      halfD: 0.55,
+      hitTargets: [base, tube, plaque, ...legs],
+    };
   }
 
-  private wiperPosToX(wiperPos: number): number {
+  private wiperPosToLocalX(wiperPos: number): number {
     const t = THREE.MathUtils.clamp((wiperPos - 0.1) / 0.9, 0, 1);
-    return THREE.MathUtils.lerp(WIPER_X_MIN, WIPER_X_MAX, t);
+    return THREE.MathUtils.lerp(WIPER_LOCAL_X_MIN, WIPER_LOCAL_X_MAX, t);
   }
 
-  private xToWiperPos(x: number): number {
-    const t = THREE.MathUtils.clamp((x - WIPER_X_MIN) / (WIPER_X_MAX - WIPER_X_MIN), 0, 1);
+  private localXToWiperPos(localX: number): number {
+    const t = THREE.MathUtils.clamp(
+      (localX - WIPER_LOCAL_X_MIN) / (WIPER_LOCAL_X_MAX - WIPER_LOCAL_X_MIN),
+      0,
+      1
+    );
     return 0.1 + t * 0.9;
+  }
+
+  /**
+   * Recomputes all world-space binding post anchors and 3D floating label anchors
+   * from the live positions of the 5 movable instrument groups.
+   */
+  private updateWorldAnchors(): void {
+    const batP = this.instruments.battery.group.position;
+    const amP = this.instruments.ammeter.group.position;
+    const vmP = this.instruments.voltmeter.group.position;
+    const rxP = this.instruments.rx.group.position;
+    const rhP = this.instruments.rheostat.group.position;
+
+    this.terminals.batNeg.copy(LOCAL_TERMINALS.batNeg).add(batP);
+    this.terminals.batPos.copy(LOCAL_TERMINALS.batPos).add(batP);
+    this.terminals.amPos.copy(LOCAL_TERMINALS.amPos).add(amP);
+    this.terminals.amNeg.copy(LOCAL_TERMINALS.amNeg).add(amP);
+    this.terminals.vmPos.copy(LOCAL_TERMINALS.vmPos).add(vmP);
+    this.terminals.vmNeg.copy(LOCAL_TERMINALS.vmNeg).add(vmP);
+    this.terminals.rxLeft.copy(LOCAL_TERMINALS.rxLeft).add(rxP);
+    this.terminals.rxRight.copy(LOCAL_TERMINALS.rxRight).add(rxP);
+    this.terminals.rhBottomLeft.copy(LOCAL_TERMINALS.rhBottomLeft).add(rhP);
+    this.terminals.rhBottomRight.copy(LOCAL_TERMINALS.rhBottomRight).add(rhP);
+    this.terminals.rhTopLeft.copy(LOCAL_TERMINALS.rhTopLeft).add(rhP);
+    this.terminals.rhTopRight.copy(LOCAL_TERMINALS.rhTopRight).add(rhP);
+
+    this.labelAnchors.battery.set(batP.x, DECK_Y + 1.18, batP.z);
+    this.labelAnchors.ammeter.set(amP.x, DECK_Y + 1.38, amP.z);
+    this.labelAnchors.voltmeter.set(vmP.x, DECK_Y + 1.38, vmP.z);
+    this.labelAnchors.rx.set(rxP.x, DECK_Y + 0.80, rxP.z);
+    this.labelAnchors.wiper.set(
+      rhP.x + this.wiperGroup.position.x + 0.14,
+      DECK_Y + 1.16,
+      rhP.z + 0.35
+    );
   }
 
   private clearWires(): void {
@@ -787,6 +908,7 @@ export class CircuitMeasurementScene {
     points: THREE.Vector3[],
     color: string,
     role: WireStream['role'],
+    prevPhases?: number[],
     radius = WIRE_RADIUS
   ): void {
     const curve = createOrthogonalRoundedCurve(points, 0.15);
@@ -813,7 +935,10 @@ export class CircuitMeasurementScene {
     const bMat = role === 'voltmeter' ? this.voltBeadMat : this.mainBeadMat;
 
     for (let i = 0; i < beadCount; i++) {
-      const phase = i / beadCount;
+      let phase =
+        prevPhases && prevPhases.length === beadCount ? prevPhases[i] : i / beadCount;
+      if (!Number.isFinite(phase)) phase = i / beadCount;
+      phase = THREE.MathUtils.clamp(((phase % 1) + 1) % 1, 0, 0.999999);
       const bead = new THREE.Mesh(this.beadGeo, bMat);
       bead.visible = this.config.showCurrentBeads;
       const initPt = curve.getPointAt(phase);
@@ -833,204 +958,269 @@ export class CircuitMeasurementScene {
     });
   }
 
-  private rebuildWiresIfNeeded(): void {
+  /**
+   * Builds 100% planar zero-crossing orthogonal rounded wire paths across all 4 modes,
+   * adapting dynamically as any instrument is dragged on the workbench.
+   */
+  private rebuildWiresIfNeeded(force = false): void {
     const sig = `${this.config.mode}:${this.config.resistanceWiring}:${this.config.emfWiring}`;
-    if (sig === this.wireSignature) return;
+    if (!force && sig === this.wireSignature) return;
     this.wireSignature = sig;
+
+    const savedPhases = force ? this.wireStreams.map((s) => s.beadPhases) : [];
     this.clearWires();
 
     const t = this.terminals;
+    const batP = this.instruments.battery.group.position;
+    const amP = this.instruments.ammeter.group.position;
+    const vmP = this.instruments.voltmeter.group.position;
     const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
+    let streamIdx = 0;
+    const pushWire = (
+      points: THREE.Vector3[],
+      color: string,
+      role: WireStream['role']
+    ) => {
+      const prev = savedPhases[streamIdx];
+      streamIdx += 1;
+      this.addWire(points, color, role, prev);
+    };
+
     if (this.config.mode === 'resistance') {
-      // 1. Battery (+) -> Ammeter (+) along clean front-of-back-row lane z = -0.62
-      this.addWire(
+      const zFrontBackRow = Math.max(t.batPos.z, t.amPos.z) + 0.50;
+      const zMid = (t.amNeg.z + t.rxLeft.z) * 0.5 + 0.16;
+      const zFrontEdge = Math.min(
+        DECK_D / 2 - 0.34,
+        Math.max(t.rxRight.z + 0.98, t.rhBottomRight.z + 0.66)
+      );
+      const xOuterLeft = Math.max(
+        -DECK_W / 2 + 0.42,
+        Math.min(t.rhTopLeft.x - 1.50, t.batNeg.x - 0.65)
+      );
+
+      // 1. E(+) -> A(+) straight horizontal in front of back row
+      pushWire(
         [
           t.batPos,
-          v3(t.batPos.x, t.batPos.y + 0.04, -0.68),
-          v3(t.batPos.x, LANE_Y, -0.62),
-          v3(t.amPos.x, LANE_Y, -0.62),
-          v3(t.amPos.x, t.amPos.y, -0.78),
+          v3(t.batPos.x, t.batPos.y + 0.03, t.batPos.z + 0.30),
+          v3(t.batPos.x, LANE_Y, zFrontBackRow),
+          v3(t.amPos.x, LANE_Y, zFrontBackRow),
+          v3(t.amPos.x, t.amPos.y, t.amPos.z + 0.24),
           t.amPos,
         ],
         '#dc2626',
         'main'
       );
 
-      // 2. Ammeter (-) -> R_x right along center alley x = 0.06 & lower-middle lane z = 0.72
-      this.addWire(
+      // 2. A(-) -> Rx(left) cleanly down-right between A and V
+      pushWire(
         [
           t.amNeg,
-          v3(t.amNeg.x, t.amNeg.y, -0.78),
-          v3(t.amNeg.x, LANE_Y, -0.62),
-          v3(t.amNeg.x, LANE_Y, 0.72),
-          v3(t.rxRight.x, LANE_Y, 0.72),
-          v3(t.rxRight.x, LANE_Y, 1.15),
-          t.rxRight,
+          v3(t.amNeg.x, t.amNeg.y, t.amNeg.z + 0.26),
+          v3(t.amNeg.x, LANE_Y, t.amNeg.z + 0.48),
+          v3(t.amNeg.x, LANE_Y, zMid),
+          v3(t.rxLeft.x - 0.10, LANE_Y, zMid),
+          v3(t.rxLeft.x - 0.08, LANE_Y, t.rxLeft.z - 0.30),
+          t.rxLeft,
         ],
         '#dc2626',
         'ammeter'
       );
 
-      // 3. R_x left -> Rheostat bottom-left along front outer lane z = 2.44
-      this.addWire(
+      // 3. Rx(right) -> around front edge left to Rp(bottomRight)
+      pushWire(
         [
-          t.rxLeft,
-          v3(t.rxLeft.x, LANE_Y, 1.85),
-          v3(t.rxLeft.x, LANE_Y, 2.44),
-          v3(t.rhBottomLeft.x, LANE_Y, 2.44),
-          v3(t.rhBottomLeft.x, LANE_Y, 2.04),
-          t.rhBottomLeft,
+          t.rxRight,
+          v3(t.rxRight.x, LANE_Y, t.rxRight.z + 0.36),
+          v3(t.rxRight.x, LANE_Y, zFrontEdge),
+          v3(t.rhBottomRight.x, LANE_Y, zFrontEdge),
+          v3(t.rhBottomRight.x, LANE_Y, t.rhBottomRight.z + 0.24),
+          t.rhBottomRight,
         ],
         '#334155',
         'return'
       );
 
-      // 4. Rheostat top-right (wiper bar) -> Battery (-) along outer right & back perimeter
-      this.addWire(
+      // 4. Rp(topLeft) -> up outer left edge to E(-)
+      pushWire(
         [
-          t.rhTopRight,
-          v3(3.58, t.rhTopRight.y, t.rhTopRight.z),
-          v3(3.58, LANE_Y, t.rhTopRight.z),
-          v3(4.42, LANE_Y, t.rhTopRight.z),
-          v3(4.42, LANE_Y, -2.44),
-          v3(t.batNeg.x, LANE_Y, -2.44),
-          v3(t.batNeg.x, t.batNeg.y + 0.04, -2.18),
+          t.rhTopLeft,
+          v3(t.rhTopLeft.x - 0.38, t.rhTopLeft.y, t.rhTopLeft.z),
+          v3(t.rhTopLeft.x - 0.38, LANE_Y, t.rhTopLeft.z),
+          v3(xOuterLeft, LANE_Y, t.rhTopLeft.z),
+          v3(xOuterLeft, LANE_Y, t.batNeg.z),
+          v3(xOuterLeft, t.batNeg.y + 0.04, t.batNeg.z),
           t.batNeg,
         ],
         '#334155',
         'return'
       );
 
-      // 5. Voltmeter (+) in dedicated middle bus lane z = -0.10 (VISIBLY SWITCHES 内接 / 外接)
+      // 5. V(+) — zero crossings in both 内接 and 外接
       if (this.config.resistanceWiring === 'internal') {
-        // 电流表内接: V+ connects outside Ammeter (to amPos)
-        this.addWire(
+        // 内接: V(+) routes via back bus lane behind A to A(+)
+        const xAlleyR = Math.min(t.vmPos.x - 0.56, vmP.x - 0.94);
+        const zBackBus = Math.max(
+          -DECK_D / 2 + 0.36,
+          Math.min(amP.z, vmP.z) - 0.77
+        );
+        const xAlleyL = amP.x - 1.02;
+        const zApproach = t.amPos.z + 0.22;
+
+        pushWire(
           [
-            t.amPos,
-            v3(t.amPos.x, t.amPos.y, -0.78),
-            v3(t.amPos.x, V_LANE_Y, -0.1),
-            v3(t.vmPos.x, V_LANE_Y, -0.1),
-            v3(t.vmPos.x, t.vmPos.y, -0.78),
             t.vmPos,
+            v3(t.vmPos.x, t.vmPos.y, t.vmPos.z + 0.22),
+            v3(xAlleyR, V_LANE_Y, t.vmPos.z + 0.22),
+            v3(xAlleyR, V_LANE_Y, zBackBus),
+            v3(xAlleyL, V_LANE_Y, zBackBus),
+            v3(xAlleyL, V_LANE_Y, zApproach),
+            v3(t.amPos.x - 0.08, V_LANE_Y, zApproach),
+            t.amPos,
           ],
           '#2563eb',
           'voltmeter'
         );
       } else {
-        // 电流表外接: V+ connects directly across R_x (to rxRight, bypassing Ammeter)
-        this.addWire(
+        // 外接: V(+) goes cleanly down to Rx(left) right beside A(-) -> Rx(left)
+        pushWire(
           [
-            t.rxRight,
-            v3(t.rxRight.x + 0.3, V_LANE_Y, t.rxRight.z),
-            v3(t.rxRight.x + 0.3, V_LANE_Y, -0.1),
-            v3(t.vmPos.x, V_LANE_Y, -0.1),
-            v3(t.vmPos.x, t.vmPos.y, -0.78),
             t.vmPos,
+            v3(t.vmPos.x, t.vmPos.y, t.vmPos.z + 0.26),
+            v3(t.vmPos.x, V_LANE_Y, t.vmPos.z + 0.48),
+            v3(t.vmPos.x, V_LANE_Y, zMid),
+            v3(t.rxLeft.x + 0.10, V_LANE_Y, zMid),
+            v3(t.rxLeft.x + 0.08, V_LANE_Y, t.rxLeft.z - 0.30),
+            t.rxLeft,
           ],
           '#2563eb',
           'voltmeter'
         );
       }
 
-      // 6. Voltmeter (-) in dedicated middle bus lane z = 0.30 -> R_x left (never clips rheostat!)
-      this.addWire(
+      // 6. V(-) -> goes cleanly straight down on the right to Rx(right)
+      pushWire(
         [
           t.vmNeg,
-          v3(t.vmNeg.x, t.vmNeg.y, -0.78),
-          v3(t.vmNeg.x, V_LANE_Y, 0.3),
-          v3(t.rxLeft.x, V_LANE_Y, 0.3),
-          v3(t.rxLeft.x, V_LANE_Y, 1.12),
-          t.rxLeft,
+          v3(t.vmNeg.x, t.vmNeg.y, t.vmNeg.z + 0.26),
+          v3(t.vmNeg.x, V_LANE_Y, t.vmNeg.z + 0.48),
+          v3(t.rxRight.x, V_LANE_Y, t.vmNeg.z + 0.48),
+          v3(t.rxRight.x, V_LANE_Y, t.rxRight.z - 0.30),
+          t.rxRight,
         ],
         '#0284c7',
         'voltmeter'
       );
     } else {
-      // Mode 2: 测电源电动势与内阻 (Battery -> Ammeter -> Rheostat -> Battery)
-      // 1. Battery (+) -> Ammeter (+) along clean lane z = -0.62
-      this.addWire(
+      // Mode 2: 测电源电动势与内阻 (Rx hidden) — 0 crossings in both wiring modes
+      const zFrontBackRow = Math.max(t.batPos.z, t.amPos.z) + 0.50;
+      const zMid = (t.amNeg.z + t.rhTopRight.z) * 0.5;
+      const zFrontEdge = Math.min(DECK_D / 2 - 0.34, t.rhBottomLeft.z + 0.58);
+      const xOuterLeft = Math.max(
+        -DECK_W / 2 + 0.42,
+        Math.min(t.rhBottomLeft.x - 1.50, t.batNeg.x - 0.65)
+      );
+      const xOuterRight = Math.min(
+        DECK_W / 2 - 0.42,
+        Math.max(t.vmNeg.x + 0.58, vmP.x + 0.96)
+      );
+      const zBackOuter = Math.max(
+        -DECK_D / 2 + 0.34,
+        Math.min(batP.z, amP.z, vmP.z) - 0.93
+      );
+
+      // 1. E(+) -> A(+)
+      pushWire(
         [
           t.batPos,
-          v3(t.batPos.x, t.batPos.y + 0.04, -0.68),
-          v3(t.batPos.x, LANE_Y, -0.62),
-          v3(t.amPos.x, LANE_Y, -0.62),
-          v3(t.amPos.x, t.amPos.y, -0.78),
+          v3(t.batPos.x, t.batPos.y + 0.03, t.batPos.z + 0.30),
+          v3(t.batPos.x, LANE_Y, zFrontBackRow),
+          v3(t.amPos.x, LANE_Y, zFrontBackRow),
+          v3(t.amPos.x, t.amPos.y, t.amPos.z + 0.24),
           t.amPos,
         ],
         '#dc2626',
         'ammeter'
       );
 
-      // 2. Ammeter (-) -> Rheostat bottom-left cleanly down alley x = 0.06
-      this.addWire(
+      // 2. A(-) -> Rp(topRight)
+      const xRhExit = t.rhTopRight.x + 0.32;
+      pushWire(
         [
           t.amNeg,
-          v3(t.amNeg.x, t.amNeg.y, -0.78),
-          v3(t.amNeg.x, LANE_Y, -0.62),
-          v3(t.amNeg.x, LANE_Y, t.rhBottomLeft.z),
-          t.rhBottomLeft,
+          v3(t.amNeg.x, t.amNeg.y, t.amNeg.z + 0.24),
+          v3(t.amNeg.x, LANE_Y, zMid),
+          v3(xRhExit, LANE_Y, zMid),
+          v3(xRhExit, t.rhTopRight.y, t.rhTopRight.z),
+          t.rhTopRight,
         ],
         '#dc2626',
         'ammeter'
       );
 
-      // 3. Rheostat top-right (wiper bar) -> Battery (-) along outer right & back perimeter
-      this.addWire(
+      // 3. Rp(bottomLeft) -> outer left edge -> E(-)
+      pushWire(
         [
-          t.rhTopRight,
-          v3(3.58, t.rhTopRight.y, t.rhTopRight.z),
-          v3(3.58, LANE_Y, t.rhTopRight.z),
-          v3(4.42, LANE_Y, t.rhTopRight.z),
-          v3(4.42, LANE_Y, -2.44),
-          v3(t.batNeg.x, LANE_Y, -2.44),
-          v3(t.batNeg.x, t.batNeg.y + 0.04, -2.18),
+          t.rhBottomLeft,
+          v3(t.rhBottomLeft.x, LANE_Y, zFrontEdge),
+          v3(xOuterLeft, LANE_Y, zFrontEdge),
+          v3(xOuterLeft, LANE_Y, t.batNeg.z),
+          v3(xOuterLeft, t.batNeg.y + 0.04, t.batNeg.z),
           t.batNeg,
         ],
         '#334155',
         'return'
       );
 
-      // 4. Voltmeter (+) in dedicated middle bus lane z = -0.10 (VISIBLY SWITCHES 外接 / 内接)
+      // 4. V(+) — nested inner back lane (外接) or direct to A(-) (内接)
       if (this.config.emfWiring === 'source-external') {
-        // 相对电源外接: V+ directly to Battery (+)
-        this.addWire(
+        // 相对电源外接: V(+) routes along inner back lane z = -2.22 to E(+)
+        const xAlleyR = Math.min(t.vmPos.x - 0.56, vmP.x - 0.94);
+        const zBackInner = Math.max(
+          -DECK_D / 2 + 0.58,
+          Math.min(batP.z, amP.z, vmP.z) - 0.67
+        );
+
+        pushWire(
           [
-            t.batPos,
-            v3(t.batPos.x, t.batPos.y + 0.04, -0.9),
-            v3(t.batPos.x, V_LANE_Y, -0.1),
-            v3(t.vmPos.x, V_LANE_Y, -0.1),
-            v3(t.vmPos.x, t.vmPos.y, -0.78),
             t.vmPos,
+            v3(t.vmPos.x, t.vmPos.y, t.vmPos.z + 0.22),
+            v3(xAlleyR, V_LANE_Y, t.vmPos.z + 0.22),
+            v3(xAlleyR, V_LANE_Y, zBackInner),
+            v3(t.batPos.x, V_LANE_Y, zBackInner),
+            v3(t.batPos.x, t.batPos.y + 0.04, batP.z - 0.56),
+            t.batPos,
           ],
           '#2563eb',
           'voltmeter'
         );
       } else {
-        // 相对电源内接: V+ jumps to outside Ammeter (amNeg)
-        this.addWire(
+        // 相对电源内接: V(+) connects directly to A(-)
+        const zDirect = Math.max(t.vmPos.z, t.amNeg.z) + 0.44;
+        pushWire(
           [
-            t.amNeg,
-            v3(t.amNeg.x, t.amNeg.y, -0.78),
-            v3(t.amNeg.x, V_LANE_Y, -0.1),
-            v3(t.vmPos.x, V_LANE_Y, -0.1),
-            v3(t.vmPos.x, t.vmPos.y, -0.78),
             t.vmPos,
+            v3(t.vmPos.x, t.vmPos.y, t.vmPos.z + 0.24),
+            v3(t.vmPos.x, V_LANE_Y, zDirect),
+            v3(t.amNeg.x + 0.12, V_LANE_Y, zDirect),
+            v3(t.amNeg.x + 0.08, t.amNeg.y, t.amNeg.z + 0.24),
+            t.amNeg,
           ],
           '#2563eb',
           'voltmeter'
         );
       }
 
-      // 5. Voltmeter (-) in dedicated middle bus lane z = 0.30 -> Battery (-)
-      this.addWire(
+      // 5. V(-) -> outer back lane z = -2.48 -> E(-) (zero crossings in both modes)
+      pushWire(
         [
           t.vmNeg,
-          v3(t.vmNeg.x, t.vmNeg.y, -0.78),
-          v3(t.vmNeg.x, V_LANE_Y, 0.3),
-          v3(t.batNeg.x, V_LANE_Y, 0.3),
-          v3(t.batNeg.x, V_LANE_Y, -0.82),
-          v3(t.batNeg.x, t.batNeg.y + 0.04, -0.96),
+          v3(t.vmNeg.x, t.vmNeg.y, t.vmNeg.z + 0.22),
+          v3(xOuterRight, V_LANE_Y, t.vmNeg.z + 0.22),
+          v3(xOuterRight, V_LANE_Y, zBackOuter),
+          v3(t.batNeg.x, V_LANE_Y, zBackOuter),
+          v3(t.batNeg.x, t.batNeg.y + 0.04, batP.z - 0.56),
           t.batNeg,
         ],
         '#0284c7',
@@ -1053,10 +1243,9 @@ export class CircuitMeasurementScene {
     // Show/hide R_x subtly depending on mode
     this.rxGroup.visible = this.config.mode === 'resistance';
 
-    // Update wiper 3D position
-    const wx = this.wiperPosToX(this.config.wiperPos);
-    this.wiperGroup.position.x = wx;
-    this.labelAnchors.wiper.x = wx + 0.14;
+    // Update wiper local X position & world label anchor
+    this.wiperGroup.position.x = this.wiperPosToLocalX(this.config.wiperPos);
+    this.updateWorldAnchors();
 
     // Update analog meter dial scales if full-scale range changed
     if (this.ammeterRangeRendered !== this.telemetry.ammeterMaxA) {
@@ -1127,23 +1316,63 @@ export class CircuitMeasurementScene {
     return this.raycaster.intersectObjects(this.wiperHitTargets, false).length > 0;
   }
 
+  private hitTestInstrument(): InstrumentId | null {
+    this.raycaster.setFromCamera(this.pointerNDC, this.stage.camera);
+    const targets: THREE.Object3D[] = [];
+    const ids: InstrumentId[] = ['battery', 'ammeter', 'voltmeter', 'rx', 'rheostat'];
+
+    for (const id of ids) {
+      const rig = this.instruments[id];
+      if (!rig.group.visible) continue;
+      for (const obj of rig.hitTargets) {
+        obj.userData.instrumentId = id;
+        targets.push(obj);
+      }
+    }
+
+    const hits = this.raycaster.intersectObjects(targets, false);
+    if (hits.length === 0) return null;
+    return (hits[0].object.userData.instrumentId as InstrumentId) ?? null;
+  }
+
   private handlePointerDown = (e: PointerEvent): void => {
     this.pointerDownOnCanvas = true;
     this.updatePointerNDC(e);
+
+    // Priority 1: Blue rheostat wiper slider P
     if (this.hitTestWiper()) {
       this.isDraggingWiper = true;
       this.cameraRig.setEnabled(false);
       this.stage.renderer.domElement.style.cursor = 'grabbing';
       this.stage.renderer.domElement.setPointerCapture(e.pointerId);
+      return;
+    }
+
+    // Priority 2: Any of the 5 lab instruments on the workbench
+    const hitId = this.hitTestInstrument();
+    if (hitId) {
+      this.raycaster.setFromCamera(this.pointerNDC, this.stage.camera);
+      if (this.raycaster.ray.intersectPlane(this.deckDragPlane, this.dragHitPoint)) {
+        const rig = this.instruments[hitId];
+        this.draggingInstrument = hitId;
+        this.dragOffsetX = rig.group.position.x - this.dragHitPoint.x;
+        this.dragOffsetZ = rig.group.position.z - this.dragHitPoint.z;
+        this.cameraRig.setEnabled(false);
+        this.stage.renderer.domElement.style.cursor = 'grabbing';
+        this.stage.renderer.domElement.setPointerCapture(e.pointerId);
+      }
     }
   };
 
   private handlePointerMove = (e: PointerEvent): void => {
     this.updatePointerNDC(e);
+
     if (this.isDraggingWiper) {
       this.raycaster.setFromCamera(this.pointerNDC, this.stage.camera);
-      if (this.raycaster.ray.intersectPlane(this.dragPlane, this.dragHitPoint)) {
-        const nextPos = Number(this.xToWiperPos(this.dragHitPoint.x).toFixed(3));
+      if (this.raycaster.ray.intersectPlane(this.wiperDragPlane, this.dragHitPoint)) {
+        const localX =
+          this.dragHitPoint.x - this.instruments.rheostat.group.position.x;
+        const nextPos = Number(this.localXToWiperPos(localX).toFixed(3));
         if (Math.abs(nextPos - this.config.wiperPos) > 0.002) {
           this.config.wiperPos = nextPos;
           this.syncVisualState(false);
@@ -1153,20 +1382,61 @@ export class CircuitMeasurementScene {
       return;
     }
 
-    const hovered = this.hitTestWiper();
-    if (hovered !== this.isHoveringWiper) {
-      this.isHoveringWiper = hovered;
-      this.stage.renderer.domElement.style.cursor = hovered ? 'grab' : '';
+    if (this.draggingInstrument) {
+      this.raycaster.setFromCamera(this.pointerNDC, this.stage.camera);
+      if (this.raycaster.ray.intersectPlane(this.deckDragPlane, this.dragHitPoint)) {
+        const rig = this.instruments[this.draggingInstrument];
+        const minX = -DECK_W / 2 + rig.halfW + DECK_DRAG_MARGIN;
+        const maxX = DECK_W / 2 - rig.halfW - DECK_DRAG_MARGIN;
+        const minZ = -DECK_D / 2 + rig.halfD + DECK_DRAG_MARGIN;
+        const maxZ = DECK_D / 2 - rig.halfD - DECK_DRAG_MARGIN;
+
+        const nextX = THREE.MathUtils.clamp(
+          this.dragHitPoint.x + this.dragOffsetX,
+          minX,
+          maxX
+        );
+        const nextZ = THREE.MathUtils.clamp(
+          this.dragHitPoint.z + this.dragOffsetZ,
+          minZ,
+          maxZ
+        );
+
+        if (
+          Math.abs(nextX - rig.group.position.x) > 1e-4 ||
+          Math.abs(nextZ - rig.group.position.z) > 1e-4
+        ) {
+          rig.group.position.x = nextX;
+          rig.group.position.z = nextZ;
+          this.updateWorldAnchors();
+          this.rebuildWiresIfNeeded(true);
+        }
+      }
+      return;
+    }
+
+    const wiperHovered = this.hitTestWiper();
+    const instHovered = wiperHovered ? null : this.hitTestInstrument();
+    if (
+      wiperHovered !== this.isHoveringWiper ||
+      instHovered !== this.hoveredInstrument
+    ) {
+      this.isHoveringWiper = wiperHovered;
+      this.hoveredInstrument = instHovered;
+      this.stage.renderer.domElement.style.cursor =
+        wiperHovered || instHovered !== null ? 'grab' : '';
     }
   };
 
   private handlePointerUp = (e: PointerEvent): void => {
     if (!this.pointerDownOnCanvas) return;
     this.pointerDownOnCanvas = false;
-    if (this.isDraggingWiper) {
+    if (this.isDraggingWiper || this.draggingInstrument !== null) {
       this.isDraggingWiper = false;
+      this.draggingInstrument = null;
       this.cameraRig.setEnabled(true);
-      this.stage.renderer.domElement.style.cursor = this.isHoveringWiper ? 'grab' : '';
+      this.stage.renderer.domElement.style.cursor =
+        this.isHoveringWiper || this.hoveredInstrument !== null ? 'grab' : '';
       if (this.stage.renderer.domElement.hasPointerCapture(e.pointerId)) {
         this.stage.renderer.domElement.releasePointerCapture(e.pointerId);
       }
@@ -1189,6 +1459,16 @@ export class CircuitMeasurementScene {
   public updateConfig(nextConfig: CircuitMeasurementConfig): void {
     this.config = { ...nextConfig };
     this.syncVisualState(false);
+  }
+
+  public resetInstrumentPositions(): void {
+    const ids: InstrumentId[] = ['battery', 'ammeter', 'voltmeter', 'rx', 'rheostat'];
+    for (const id of ids) {
+      const rig = this.instruments[id];
+      rig.group.position.set(rig.defaultPos.x, 0, rig.defaultPos.z);
+    }
+    this.updateWorldAnchors();
+    this.rebuildWiresIfNeeded(true);
   }
 
   public setCameraPreset(presetId: CircuitCameraPresetId): void {
@@ -1231,7 +1511,6 @@ export class CircuitMeasurementScene {
         if (stream.role === 'ammeter') branchI = this.telemetry.iMeasuredA;
         else if (stream.role === 'voltmeter') branchI = this.telemetry.iVoltmeterA;
 
-        // Visible yet proportional speed so shunt current I_V is visibly slower when Rv >> Rx
         const rel = THREE.MathUtils.clamp(branchI / iRef, 0.05, 1.2);
         const speed = branchI > 1e-5 ? 0.14 + 0.36 * Math.pow(rel, 0.45) : 0;
 

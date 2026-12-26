@@ -205,11 +205,11 @@ export function createBatteryPanelTexture(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  ctx.fillStyle = '#f87171';
-  ctx.fillText('+', width * 0.14, height * 0.5);
-
   ctx.fillStyle = '#94a3b8';
-  ctx.fillText('−', width * 0.86, height * 0.5);
+  ctx.fillText('−', width * 0.14, height * 0.5);
+
+  ctx.fillStyle = '#f87171';
+  ctx.fillText('+', width * 0.86, height * 0.5);
 
   ctx.fillStyle = '#f8fafc';
   ctx.font = `600 ${Math.round(height * 0.28)}px ${FONT_STACK}`;
