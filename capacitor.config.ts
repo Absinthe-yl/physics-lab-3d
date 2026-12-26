@@ -13,6 +13,7 @@ const config: CapacitorConfig = {
       // Managed manually by src/core/native/capacitorBridge.ts against https://physics.sinthmux.cn/ota/version.json
       autoUpdate: false,
       statsUrl: '',
+      shakeMenu: false,
       appReadyTimeout: 10000,
       autoDeleteFailed: true,
       autoDeletePrevious: true,
