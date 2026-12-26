@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Atom,
@@ -103,6 +103,23 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [filter, setFilter] = useState<SectionFilter>(initial.filter);
   const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>(initial.subjectFilter);
   const [searchQuery, setSearchQuery] = useState(initial.searchQuery);
+  const [isMobileOrApp, setIsMobileOrApp] = useState<boolean>(() => {
+    if (isNativeApp()) return true;
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(max-width: 767px)').matches;
+  });
+
+  useEffect(() => {
+    if (isNativeApp()) {
+      setIsMobileOrApp(true);
+      return;
+    }
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileOrApp(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   useLayoutEffect(() => {
     const el = scrollContainerRef.current;
@@ -147,6 +164,47 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   const renderModuleCard = (mod: PhysicsModuleDefinition) => {
     const isExam = mod.category === 'exam';
+
+    if (isMobileOrApp) {
+      return (
+        <button
+          key={mod.id}
+          type="button"
+          onClick={() => handleCardClick(mod.id)}
+          className="liquid-glass-sheet group flex flex-col overflow-hidden rounded-[16px] p-1.5 text-left transition-all duration-200 active:scale-[0.97] cursor-pointer"
+        >
+          {/* Compact 4:3 Preview Stage for 3-column mobile/app grid */}
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[12px] bg-[#edf0f5] ring-1 ring-slate-900/[0.05]">
+            <ModulePreview moduleId={mod.id} category={mod.category} />
+
+            {mod.tag && (
+              <span
+                className={`liquid-glass absolute left-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-[9px] font-semibold leading-none ${
+                  isExam ? 'text-blue-700' : 'text-rose-700'
+                }`}
+              >
+                {mod.tag}
+              </span>
+            )}
+          </div>
+
+          {/* Crisp Compact Card Footer */}
+          <div className="px-1 pb-0.5 pt-1.5">
+            <h3 className="line-clamp-2 text-[11.5px] font-semibold leading-[1.32] tracking-tight text-slate-900">
+              {mod.title}
+            </h3>
+            {mod.examMeta && (
+              <p
+                title={`${mod.examMeta.paperName} ${mod.examMeta.questionNumber}`}
+                className="mt-0.5 truncate text-[9.5px] font-medium leading-tight text-slate-500"
+              >
+                {mod.examMeta.paperName}
+              </p>
+            )}
+          </div>
+        </button>
+      );
+    }
 
     return (
       <button
@@ -384,7 +442,13 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               {filteredPhysicsModels.length > 0 ? (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+                <div
+                  className={
+                    isMobileOrApp
+                      ? 'grid grid-cols-3 gap-2 sm:gap-3'
+                      : 'grid grid-cols-2 gap-5 lg:grid-cols-3 lg:gap-6'
+                  }
+                >
                   {filteredPhysicsModels.map(renderModuleCard)}
                 </div>
               ) : (
@@ -441,7 +505,13 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               {examModels.length > 0 ? (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+                <div
+                  className={
+                    isMobileOrApp
+                      ? 'grid grid-cols-3 gap-2 sm:gap-3'
+                      : 'grid grid-cols-2 gap-5 lg:grid-cols-3 lg:gap-6'
+                  }
+                >
                   {examModels.map(renderModuleCard)}
                 </div>
               ) : (

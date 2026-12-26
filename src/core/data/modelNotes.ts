@@ -982,6 +982,112 @@ export const DEFAULT_MODEL_NOTES: Record<string, PhysicsNoteItem[]> = {
         '处理斜面问题先判运动状态，再决定摩擦力取静摩擦还是滑动摩擦',
     },
   ],
+  '2025-hlj-jl-ln-nm-kepler-field': [
+    {
+      id: 'hlj25-1',
+      kind: 'conclusion',
+      title: '三问标准答案速查',
+      body:
+        '(1) v₁ = 2qBy₀ / m，t₁ = πm / (3qB)\n' +
+        '(2) 负电荷固定于圆心 O₁(-√3 y₀, 0)，v₂ = 6kq / (By₀²)\n' +
+        '(3) 首次速度反向位于椭圆远点，t₂ = 2√3πBy₀³ / (3kq)',
+    },
+    {
+      id: 'hlj25-2',
+      kind: 'formula',
+      title: '同轨双力与开普勒半周期',
+      body:
+        '轨迹半径 R = y₀ / sin30° = 2y₀，圆心角 60°\n' +
+        '复合场向心力：qv₂B + k(48q)q / R² = mv₂² / R ⇒ v₂ = 6kq / (By₀²)\n' +
+        '出磁场后机械能 E = mv₂²/2 - 48kq²/R = -48kq²/(2a) ⇒ a = 4y₀，t₂ = T / 2',
+    },
+    {
+      id: 'hlj25-3',
+      kind: 'note',
+      title: '破题关键：N 点即椭圆近点',
+      body:
+        '负电荷在圆心 O₁ 处，故在 N 点速度与连线 O₁N 垂直，且 rN = 2y₀ < a = 4y₀\n' +
+        '因此 N 点恰好是椭圆近点，首次速度与 N 点反向的位置必为远点，用时恰为半周期',
+    },
+  ],
+  'vertical-cylinder-piston': [
+    {
+      id: 'vcp-1',
+      kind: 'conclusion',
+      title: '活塞受力平衡求封闭气压',
+      body:
+        '无弹簧正放：p = p₀ + (m + Δm)g / S\n' +
+        '联动栓接弹簧：p = p₀ + [(m + Δm)g + k(h - l₀)] / S，p - V 图为斜率 k / S² 的斜直线',
+    },
+    {
+      id: 'vcp-2',
+      kind: 'formula',
+      title: '气体方程与热力学第一定律',
+      body:
+        '状态方程：pV / T = C（T = t + 273 K）\n' +
+        '热一：ΔU = Q + W（压缩外界做正功 W > 0，膨胀对外做功 W < 0）\n' +
+        '弹簧过程对外做功看 p - V 梯形面积：W对外 = ½(p₁ + p₂)(V₂ - V₁)',
+    },
+    {
+      id: 'vcp-3',
+      kind: 'note',
+      title: '高考两大高频易错点',
+      body:
+        '膨胀做功须用封闭气压 p 而非大气压 p₀；活塞碰到限位卡槽后立刻转为等容过程（p - V 图变竖直线）',
+    },
+  ],
+  'semicircle-refraction': [
+    {
+      id: 'sr-1',
+      kind: 'conclusion',
+      title: '全反射两个必要条件',
+      body:
+        '① 光从光密介质射向光疏介质（如玻璃 → 空气）\n' +
+        '② 入射角大于等于临界角：i ≥ C（sin C = 1 / n）',
+    },
+    {
+      id: 'sr-2',
+      kind: 'formula',
+      title: '半圆玻璃砖与折射定律',
+      body:
+        '沿半径从弧面射向圆心 O 时垂直入射不偏折，直接在平界面 O 处折射或全反射\n' +
+        '玻璃射向空气：n sin i = sin r；n = √2 时 C = 45°，n = 1.5 时 C ≈ 41.8°',
+    },
+    {
+      id: 'sr-3',
+      kind: 'note',
+      title: '红紫复色光临界角对比',
+      body:
+        '折射率 n紫 > n红 ⇒ 临界角 C紫 < C红\n' +
+        '增大入射角时，紫光最先发生全反射而消失，红光最后消失',
+    },
+  ],
+  'bohr-hydrogen-atom': [
+    {
+      id: 'bha-1',
+      kind: 'conclusion',
+      title: '轨道变大时的五量变化',
+      body:
+        'n 增大（向高能级跃迁）：轨道半径 rn 增大、速度 vn 减小\n' +
+        '动能 Ek 减小、电势能 Ep 增大、总能量 En 增大（吸收光子）',
+    },
+    {
+      id: 'bha-2',
+      kind: 'formula',
+      title: '能级公式与跃迁频率条件',
+      body:
+        'En = -13.6 / n² eV（E₁ = -13.6 eV，E₂ = -3.4 eV，E₃ = -1.51 eV，E₄ = -0.85 eV）\n' +
+        '跃迁光子：hν = |Em - En|，巴耳末系（n → 2）前四条为可见光',
+    },
+    {
+      id: 'bha-3',
+      kind: 'note',
+      title: '一群与一个；光子与电子',
+      body:
+        '一群氢原子最多发出 n(n - 1) / 2 种光，一个氢原子最多 n - 1 种\n' +
+        '光子激发须严格满足 hν = Em - En（或电离）；电子碰撞只需 Ek ≥ Em - En 即可',
+    },
+  ],
 };
 
 export function getDefaultNotesForModule(moduleId: string): PhysicsNoteItem[] {

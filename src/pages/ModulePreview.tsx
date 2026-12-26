@@ -1230,6 +1230,145 @@ export const ModulePreview: React.FC<ModulePreviewProps> = ({
     );
   }
 
+  if (moduleId === '2025-hlj-jl-ln-nm-kepler-field') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="hljBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#hljBg)" />
+        {/* Right-half magnetic field B region */}
+        <rect x="256" y="24" width="116" height="182" rx="6" fill="#dbeafe" fillOpacity="0.58" stroke="#93c5fd" strokeWidth="1" />
+        <g stroke="#3b82f6" strokeOpacity="0.45" strokeWidth="1.4" strokeLinecap="round">
+          {[282, 314, 346].map((x) =>
+            [52, 92, 132, 172].map((y) => (
+              <g key={`${x}-${y}`}>
+                <line x1={x - 4} y1={y - 4} x2={x + 4} y2={y + 4} />
+                <line x1={x + 4} y1={y - 4} x2={x - 4} y2={y + 4} />
+              </g>
+            ))
+          )}
+        </g>
+        {/* y-axis boundary */}
+        <line x1="256" y1="22" x2="256" y2="208" stroke="#334155" strokeWidth="1.6" />
+        {/* Kepler ellipse in left half */}
+        <g transform="translate(154 134) rotate(-30)">
+          <ellipse cx="0" cy="0" rx="116" ry="96" fill="none" stroke="#2563eb" strokeWidth="2.2" strokeDasharray="5 4" />
+        </g>
+        {/* Circular arc M -> N inside magnetic field */}
+        <path d="M 256 142 A 54 54 0 0 0 256 84" fill="none" stroke="#be123c" strokeWidth="3.2" />
+        {/* Fixed negative charge -48q at O1 */}
+        <circle cx="209" cy="113" r="10" fill="#4f46e5" />
+        <text x="209" y="117" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="700">-</text>
+        {/* Points M, N, and moving positive particle */}
+        <circle cx="256" cy="142" r="4" fill="#be123c" />
+        <circle cx="256" cy="84" r="4.5" fill="#059669" />
+        <circle cx="106" cy="108" r="7" fill="#dc2626" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'vertical-cylinder-piston') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="vcpBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+          <linearGradient id="vcpGas" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fb923c" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#f97316" stopOpacity="0.38" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#vcpBg)" />
+        {/* Base */}
+        <rect x="86" y="182" width="136" height="12" rx="4" fill="#334155" />
+        {/* Cylinder walls */}
+        <rect x="114" y="48" width="80" height="134" rx="4" fill="#ffffff" fillOpacity="0.65" stroke="#64748b" strokeWidth="3" />
+        {/* Gas volume */}
+        <rect x="116" y="106" width="76" height="74" fill="url(#vcpGas)" />
+        {/* Internal helical spring */}
+        <path d="M 154 178 L 142 168 L 166 158 L 142 148 L 166 138 L 142 128 L 166 118 L 154 108" fill="none" stroke="#475569" strokeWidth="2.4" strokeLinejoin="round" />
+        {/* Piston & brass weight */}
+        <rect x="116" y="92" width="76" height="14" rx="2" fill="#475569" />
+        <rect x="134" y="72" width="40" height="20" rx="3" fill="#d97706" stroke="#92400e" strokeWidth="1.2" />
+        {/* Mini p-V chart on right */}
+        <rect x="242" y="58" width="112" height="108" rx="10" fill="#ffffff" fillOpacity="0.82" stroke="#cbd5e1" strokeWidth="1.2" />
+        <line x1="258" y1="150" x2="340" y2="150" stroke="#64748b" strokeWidth="1.5" />
+        <line x1="258" y1="74" x2="258" y2="150" stroke="#64748b" strokeWidth="1.5" />
+        <path d="M 272 130 L 328 88" fill="none" stroke="#be123c" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M 268 84 Q 290 124 334 136" fill="none" stroke="#2563eb" strokeWidth="1.6" strokeDasharray="4 3" />
+        <circle cx="304" cy="106" r="4.5" fill="#be123c" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'semicircle-refraction') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="srBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#srBg)" />
+        {/* Protractor dial */}
+        <circle cx="200" cy="116" r="88" fill="#ffffff" fillOpacity="0.86" stroke="#94a3b8" strokeWidth="1.8" />
+        {/* Normal line NN' */}
+        <line x1="200" y1="24" x2="200" y2="208" stroke="#64748b" strokeWidth="1.4" strokeDasharray="4 4" />
+        {/* Semicircular glass block (top half) */}
+        <path d="M 134 116 A 66 66 0 0 1 266 116 Z" fill="#38bdf8" fillOpacity="0.28" stroke="#0284c7" strokeWidth="2.2" />
+        {/* Incident laser ray (glass -> O) */}
+        <line x1="128" y1="48" x2="200" y2="116" stroke="#ef4444" strokeWidth="3.2" strokeLinecap="round" />
+        {/* Total internal reflected ray */}
+        <line x1="200" y1="116" x2="272" y2="48" stroke="#ef4444" strokeWidth="3" strokeLinecap="round" />
+        {/* Refracted faint grazing ray */}
+        <line x1="200" y1="116" x2="294" y2="132" stroke="#ef4444" strokeWidth="1.8" strokeOpacity="0.45" strokeDasharray="5 3" />
+        {/* Center O & laser pointer */}
+        <circle cx="200" cy="116" r="4" fill="#0f172a" />
+        <rect x="112" y="34" width="24" height="12" rx="3" transform="rotate(43 124 40)" fill="#334155" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'bohr-hydrogen-atom') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="bhaBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#bhaBg)" />
+        {/* Concentric quantized orbits */}
+        <circle cx="152" cy="116" r="24" fill="none" stroke="#94a3b8" strokeWidth="1.4" />
+        <circle cx="152" cy="116" r="46" fill="none" stroke="#3b82f6" strokeWidth="1.8" />
+        <circle cx="152" cy="116" r="68" fill="none" stroke="#94a3b8" strokeWidth="1.3" strokeDasharray="4 3" />
+        {/* Nucleus +e */}
+        <circle cx="152" cy="116" r="9" fill="#be123c" />
+        {/* Electron on n=2 */}
+        <circle cx="185" cy="84" r="6" fill="#2563eb" />
+        {/* Emitted photon wave */}
+        <path d="M 192 84 Q 200 76 208 84 T 224 84 T 240 84" fill="none" stroke="#ef4444" strokeWidth="2.4" strokeLinecap="round" />
+        {/* Mini Energy Level Diagram on right */}
+        <g stroke="#475569" strokeWidth="1.8">
+          <line x1="274" y1="54" x2="352" y2="54" />
+          <line x1="274" y1="74" x2="352" y2="74" />
+          <line x1="274" y1="108" x2="352" y2="108" stroke="#2563eb" strokeWidth="2.4" />
+          <line x1="274" y1="176" x2="352" y2="176" />
+        </g>
+        <line x1="312" y1="74" x2="312" y2="104" stroke="#ef4444" strokeWidth="2.4" />
+        <polygon points="312,108 307,99 317,99" fill="#ef4444" />
+      </svg>
+    );
+  }
+
   // Generic studio-grade fallback illustration for newly registered modules
   return (
     <svg

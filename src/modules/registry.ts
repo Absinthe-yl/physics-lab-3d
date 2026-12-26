@@ -1,9 +1,11 @@
 import { PhysicsModuleDefinition } from '../core/types';
+import { hljJlLnNmKeplerFieldModule } from './exams/2025-hlj-jl-ln-nm-kepler-field';
 import { jiangxiDecayFieldModule } from './exams/2026-jiangxi-decay-field';
 import { jiangxiSpringConveyorModule } from './exams/2026-jiangxi-spring-conveyor';
 import { acGeneratorModule } from './experiments/ac-generator';
 import { binaryStarModule } from './experiments/binary-star';
 import { blockPlankModule } from './experiments/block-plank';
+import { bohrHydrogenAtomModule } from './experiments/bohr-hydrogen-atom';
 import { brickClampingModule } from './experiments/brick-clamping';
 import { bulletBlockRampModule } from './experiments/bullet-block-ramp';
 import { caliperMicrometerModule } from './experiments/caliper-micrometer';
@@ -30,11 +32,13 @@ import { photoelectricEffectModule } from './experiments/photoelectric-effect';
 import { projectileMotionModule } from './experiments/projectile-motion';
 import { satelliteOrbitModule } from './experiments/satellite-orbit';
 import { selfInductionBulbModule } from './experiments/self-induction-bulb';
+import { semicircleRefractionModule } from './experiments/semicircle-refraction';
 import { simplePendulumModule } from './experiments/simple-pendulum';
 import { singleRodRailModule } from './experiments/single-rod-rail';
 import { slidingChainModule } from './experiments/sliding-chain';
 import { unequalDoubleRodModule } from './experiments/unequal-double-rod';
 import { verticalCircleModule } from './experiments/vertical-circle';
+import { verticalCylinderPistonModule } from './experiments/vertical-cylinder-piston';
 
 /**
  * 物理实验与试卷压轴题统一注册表
@@ -76,13 +80,17 @@ export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   circuitMeasurementModule,
   // 热学
   molecularForceModule,
+  verticalCylinderPistonModule,
   // 光学
   newtonsRingsModule,
   opticalDiffractionModule,
+  semicircleRefractionModule,
   // 原子物理
   photoelectricEffectModule,
   decayCloudChamberModule,
+  bohrHydrogenAtomModule,
   // 热门试题模型
+  hljJlLnNmKeplerFieldModule,
   jiangxiSpringConveyorModule,
   jiangxiDecayFieldModule,
 ];

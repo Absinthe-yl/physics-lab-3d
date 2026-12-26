@@ -3,6 +3,7 @@ import {
   Activity,
   BookOpen,
   Compass,
+  FileText,
   NotebookPen,
   RotateCcw,
   SlidersHorizontal,
@@ -10,6 +11,10 @@ import {
 import { applyProjectedStyle } from '../../../core/three/projection';
 import { BottomStageBar } from '../../../core/ui/BottomStageBar';
 import { NotesSheet } from '../../../core/ui/NotesSheet';
+import {
+  ExamQuestionContent,
+  QuestionSheet,
+} from '../../../core/ui/QuestionSheet';
 import { TimelineBar } from '../../../core/ui/TimelineBar';
 import { DecayFieldScene, DecayLabelAnchors } from './DecayFieldScene';
 import { DecayFieldSolver } from './solver';
@@ -23,6 +28,18 @@ import {
 import { ParamsPopover } from './components/ParamsPopover';
 import { SolutionSheet } from './components/SolutionSheet';
 import { TelemetrySheet } from './components/TelemetrySheet';
+
+const DECAY_EXAM_QUESTION: ExamQuestionContent = {
+  paperTitle: '2026届江西省名校联盟高三阶段性教学质量监测卷(一) 第14题',
+  stem: [
+    '14. 如图所示，一薄壁圆筒与一平行板电容器左右紧挨水平放置，圆筒底面直径与平行板电容器间距均为 d，圆筒和电容器的中心线共线，圆筒中存在方向水平向左、大小为 B 的匀强磁场，电容器中存在方向竖直向下的匀强电场。现有一静止的铀-238（²³⁸₉₂U）核在圆筒和电容器交界处的中心线上发生 α 衰变，产生的 α 粒子沿与中心线成 θ 角的方向射入电场中，产生的新核射入磁场中，α 粒子在竖直面内运动且运动轨迹恰与上极板相切，新核的运动轨迹与圆筒内侧壁相切。已知单位质量数的质量为 m，元电荷为 e，不计所有粒子重力和粒子间的相互作用，忽略边界效应，求：',
+  ],
+  subQuestions: [
+    '(1) 新核的质量和电荷量；',
+    '(2) 衰变后瞬间新核的速度大小 v₁；',
+    '(3) 电容器极板间的场强大小 E。',
+  ],
+};
 
 interface DecayExamViewProps {
   focusMode: boolean;
@@ -55,7 +72,7 @@ export const DecayExamView: React.FC<DecayExamViewProps> = ({
   const [showVectors, setShowVectors] = useState(false);
   const [activePreset, setActivePreset] = useState<DecayCameraPresetId>('overview');
   const [activePopover, setActivePopover] = useState<
-    'none' | 'notes' | 'solution' | 'telemetry' | 'params'
+    'none' | 'question' | 'notes' | 'solution' | 'telemetry' | 'params'
   >('none');
 
   const isCustomParams =
@@ -289,6 +306,21 @@ export const DecayExamView: React.FC<DecayExamViewProps> = ({
           <button
             type="button"
             onClick={() =>
+              setActivePopover((p) => (p === 'question' ? 'none' : 'question'))
+            }
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'question'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <FileText className="hidden sm:block h-3.5 w-3.5" />
+            题目
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
               setActivePopover((p) => (p === 'notes' ? 'none' : 'notes'))
             }
             className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
@@ -372,6 +404,15 @@ export const DecayExamView: React.FC<DecayExamViewProps> = ({
             <RotateCcw className="h-4 w-4" />
           </button>
         </div>
+
+        {activePopover === 'question' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <QuestionSheet
+              question={DECAY_EXAM_QUESTION}
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
 
         {activePopover === 'notes' && (
           <div className="flex w-full justify-center sm:justify-end">

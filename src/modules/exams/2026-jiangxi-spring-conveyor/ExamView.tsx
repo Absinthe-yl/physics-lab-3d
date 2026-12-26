@@ -3,6 +3,7 @@ import {
   Activity,
   BookOpen,
   Compass,
+  FileText,
   NotebookPen,
   RotateCcw,
   SlidersHorizontal,
@@ -10,6 +11,10 @@ import {
 import { applyProjectedStyle } from '../../../core/three/projection';
 import { BottomStageBar } from '../../../core/ui/BottomStageBar';
 import { NotesSheet } from '../../../core/ui/NotesSheet';
+import {
+  ExamQuestionContent,
+  QuestionSheet,
+} from '../../../core/ui/QuestionSheet';
 import { TimelineBar } from '../../../core/ui/TimelineBar';
 import { ExamPhysicsSolver } from './solver';
 import { SceneLabelAnchors, SpringConveyorScene } from './SpringConveyorScene';
@@ -23,6 +28,19 @@ import {
 import { ParamsPopover } from './components/ParamsPopover';
 import { SolutionSheet } from './components/SolutionSheet';
 import { TelemetrySheet } from './components/TelemetrySheet';
+
+const SPRING_CONVEYOR_QUESTION: ExamQuestionContent = {
+  paperTitle: '2026届江西省名校联盟高三阶段性教学质量监测卷(一) 第15题',
+  stem: [
+    '15. 如图所示，一高 H = 0.8 m 的水平高台上放置有两个质量分别为 m₁ = 1 kg 和 m₂ = 2 kg 的小物块 a、b，两者通过一长 l = 4.9 cm 的细线压缩一弹簧（弹簧与 a、b 不拴接），高台左侧嵌入一顺时针匀速转动的足够长水平传送带，其滚轮半径 r = 5 cm。现烧断细线，弹簧恢复原长时立即将其撤走，此时 a 恰好向左滑上传送带，b 恰好向右离开高台。a 最终恰停在高台最右端，b 每次与水平地面碰撞过程中竖直方向上的速度大小均减半。',
+    '已知 a 与高台和传送带间的动摩擦因数均为 μ₁ = 0.5，b 与高台间的动摩擦因数为 μ₂ = 0.25，与水平地面间的动摩擦因数为 μ₃ = 0.1，弹簧初始储存的弹性势能为 Ep = 4.2 J，b 第一次与地面碰撞的位置距离高台右端的水平距离 d₁ = 0.4 m，重力加速度 g 取 10 m/s²，a、b 均可视为质点，b 与地面碰撞时间极短，不计空气阻力。求：',
+  ],
+  subQuestions: [
+    '(1) a 滑上传送带时的速度大小 va；',
+    '(2) 弹簧的原长 L 及传送带滚轮转动的角速度大小 ω；',
+    '(3) b 最终停止运动时距离高台右端的水平距离 d₀。',
+  ],
+};
 
 interface ExamViewProps {
   focusMode: boolean;
@@ -52,7 +70,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
   const [speed, setSpeed] = useState(0.25);
   const [showVectors, setShowVectors] = useState(false);
   const [activePreset, setActivePreset] = useState<ExamCameraPresetId>('overview');
-  const [activePopover, setActivePopover] = useState<'none' | 'notes' | 'solution' | 'telemetry' | 'params'>('none');
+  const [activePopover, setActivePopover] = useState<'none' | 'question' | 'notes' | 'solution' | 'telemetry' | 'params'>('none');
 
   const isCustomParams =
     Math.abs(params.Ep - DEFAULT_EXAM_PARAMS.Ep) > 1e-4 ||
@@ -247,6 +265,21 @@ export const ExamView: React.FC<ExamViewProps> = ({
           <button
             type="button"
             onClick={() =>
+              setActivePopover((p) => (p === 'question' ? 'none' : 'question'))
+            }
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'question'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <FileText className="hidden sm:block h-3.5 w-3.5" />
+            题目
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
               setActivePopover((p) => (p === 'notes' ? 'none' : 'notes'))
             }
             className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
@@ -330,6 +363,15 @@ export const ExamView: React.FC<ExamViewProps> = ({
             <RotateCcw className="h-4 w-4" />
           </button>
         </div>
+
+        {activePopover === 'question' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <QuestionSheet
+              question={SPRING_CONVEYOR_QUESTION}
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
 
         {activePopover === 'notes' && (
           <div className="flex w-full justify-center sm:justify-end">
