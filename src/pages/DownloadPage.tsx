@@ -1,12 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {
-  ArrowLeft,
-  Compass,
-  Download,
-  RefreshCw,
-  Smartphone,
-  WifiOff,
-} from 'lucide-react';
+import { ArrowLeft, Compass, Download } from 'lucide-react';
 import { trackAnalyticsEvent } from '../core/analytics';
 
 interface DownloadPageProps {
@@ -17,8 +10,7 @@ const APK_DOWNLOAD_URL = '/download/sinth-physics-3d.apk';
 
 function detectInAppBrowser(): boolean {
   if (typeof navigator === 'undefined') return false;
-  const ua = navigator.userAgent;
-  return /MicroMessenger|QQ\/|Weibo|DingTalk/i.test(ua);
+  return /MicroMessenger|QQ\/|Weibo|DingTalk/i.test(navigator.userAgent);
 }
 
 export const DownloadPage: React.FC<DownloadPageProps> = ({ onBackHome }) => {
@@ -51,18 +43,16 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onBackHome }) => {
       {showBrowserGuide && (
         <div
           style={{ marginTop: 'env(safe-area-inset-top)' }}
-          className="fixed right-3 top-3 z-40 max-w-[270px] rounded-2xl bg-slate-900/92 px-4 py-3 text-[12.5px] leading-relaxed text-white shadow-xl backdrop-blur-md"
+          className="fixed right-3 top-3 z-40 max-w-[260px] rounded-2xl bg-slate-900/92 px-4 py-3 text-[12.5px] leading-relaxed text-white shadow-xl backdrop-blur-md"
         >
           <div className="flex items-start gap-2">
             <Compass className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
-            <span>
-              当前处于内置浏览器，请点击右上角菜单选择「在浏览器中打开」后再下载安装。
-            </span>
+            <span>请点击右上角选择「在浏览器中打开」后再下载安装</span>
           </div>
         </div>
       )}
 
-      <div className="relative mx-auto flex min-h-full max-w-[520px] flex-col justify-between px-5 pb-[max(32px,env(safe-area-inset-bottom))] pt-[max(20px,env(safe-area-inset-top))]">
+      <div className="relative mx-auto flex min-h-full max-w-[440px] flex-col justify-between px-5 pb-[max(32px,env(safe-area-inset-bottom))] pt-[max(20px,env(safe-area-inset-top))]">
         <div>
           <button
             type="button"
@@ -74,63 +64,39 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onBackHome }) => {
           </button>
         </div>
 
-        <main className="my-8">
-          <div className="liquid-glass-sheet rounded-[30px] p-6 sm:p-8">
-            <div className="flex items-center gap-4">
-              <div className="flex h-15 w-15 shrink-0 items-center justify-center rounded-[18px] bg-slate-900 text-white shadow-md">
-                <Smartphone className="h-7 w-7" />
-              </div>
-              <div>
-                <h1 className="text-[21px] font-semibold tracking-tight text-slate-900 sm:text-[23px]">
-                  Sinth物理3D实验室
-                </h1>
-                <p className="mt-1 text-[13px] font-medium text-slate-500">
-                  Android 正式版 v1.0.0 约 4.8 MB
-                </p>
-              </div>
-            </div>
+        <main className="my-10">
+          <div className="liquid-glass-sheet flex flex-col items-center rounded-[30px] px-7 py-9 text-center sm:px-9 sm:py-10">
+            <img
+              src="./app-logo.png"
+              alt="Sinth物理3D实验室"
+              className="h-20 w-20 rounded-[22px] shadow-[0_12px_28px_rgba(15,23,42,0.12)]"
+            />
 
-            <div className="mt-6 grid grid-cols-2 gap-2.5">
-              <div className="rounded-2xl bg-white/70 px-3.5 py-3 ring-1 ring-slate-900/[0.05]">
-                <WifiOff className="h-4 w-4 text-slate-700" />
-                <div className="mt-2 text-[13px] font-semibold text-slate-900">
-                  离线可做实验
-                </div>
-                <div className="mt-0.5 text-[11.5px] text-slate-500">
-                  内置全部 3D 模型
-                </div>
-              </div>
-              <div className="rounded-2xl bg-white/70 px-3.5 py-3 ring-1 ring-slate-900/[0.05]">
-                <RefreshCw className="h-4 w-4 text-slate-700" />
-                <div className="mt-2 text-[13px] font-semibold text-slate-900">
-                  新实验自动更新
-                </div>
-                <div className="mt-0.5 text-[11.5px] text-slate-500">
-                  无需重复下载安装包
-                </div>
-              </div>
-            </div>
+            <h1 className="mt-5 text-[22px] font-semibold tracking-tight text-slate-900">
+              Sinth物理3D实验室
+            </h1>
+
+            <p className="mt-2 text-[13.5px] text-slate-500">
+              离线可用，新实验自动更新
+            </p>
 
             <a
               href={APK_DOWNLOAD_URL}
               download="sinth-physics-3d.apk"
               onClick={handleDownloadClick}
-              className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-slate-900 text-[15px] font-semibold text-white shadow-[0_12px_28px_rgba(15,23,42,0.22)] transition hover:bg-slate-800 active:scale-[0.98]"
+              className="mt-7 flex h-11.5 w-full items-center justify-center gap-2 rounded-full bg-slate-900 text-[14.5px] font-medium text-white shadow-[0_10px_24px_rgba(15,23,42,0.18)] transition hover:bg-slate-800 active:scale-[0.98]"
             >
-              <Download className="h-4.5 w-4.5" />
+              <Download className="h-4 w-4" />
               下载安卓安装包
             </a>
 
-            <div className="mt-4 flex items-center justify-between border-t border-slate-900/[0.07] pt-3.5 text-[12px] text-slate-500">
-              <span>支持 Android 6.0 及以上</span>
-              <span>QQ群 720494299</span>
-            </div>
+            <p className="mt-5 text-[12px] text-slate-400">
+              QQ群 720494299
+            </p>
           </div>
         </main>
 
-        <footer className="text-center text-[11.5px] text-slate-400">
-          安装时如系统提示未知来源，允许浏览器安装即可
-        </footer>
+        <div className="h-4" />
       </div>
     </div>
   );
