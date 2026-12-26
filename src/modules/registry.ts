@@ -3,16 +3,30 @@ import { jiangxiDecayFieldModule } from './exams/2026-jiangxi-decay-field';
 import { jiangxiSpringConveyorModule } from './exams/2026-jiangxi-spring-conveyor';
 import { acGeneratorModule } from './experiments/ac-generator';
 import { binaryStarModule } from './experiments/binary-star';
+import { blockPlankModule } from './experiments/block-plank';
+import { brickClampingModule } from './experiments/brick-clamping';
+import { bulletBlockRampModule } from './experiments/bullet-block-ramp';
+import { caliperMicrometerModule } from './experiments/caliper-micrometer';
+import { circuitMeasurementModule } from './experiments/circuit-measurement';
+import { decayCloudChamberModule } from './experiments/decay-cloud-chamber';
 import { dryingRackModule } from './experiments/drying-rack';
 import { dualChargeFieldModule } from './experiments/dual-charge-field';
 import { dynamicEquilibriumModule } from './experiments/dynamic-equilibrium';
+import { fluidImpulseModule } from './experiments/fluid-impulse';
 import { hallEffectModule } from './experiments/hall-effect';
+import { inclinedConveyorModule } from './experiments/inclined-conveyor';
 import { isochronousCircleModule } from './experiments/isochronous-circle';
 import { leverBalanceModule } from './experiments/lever-balance';
+import { linkedRodProjectileModule } from './experiments/linked-rod-projectile';
+import { locomotiveStartupModule } from './experiments/locomotive-startup';
 import { molecularForceModule } from './experiments/molecular-force';
 import { newtonsRingsModule } from './experiments/newtons-rings';
+import { opticalDiffractionModule } from './experiments/optical-diffraction';
 import { photoelectricEffectModule } from './experiments/photoelectric-effect';
+import { selfInductionBulbModule } from './experiments/self-induction-bulb';
 import { simplePendulumModule } from './experiments/simple-pendulum';
+import { singleRodRailModule } from './experiments/single-rod-rail';
+import { slidingChainModule } from './experiments/sliding-chain';
 import { unequalDoubleRodModule } from './experiments/unequal-double-rod';
 
 /**
@@ -29,17 +43,31 @@ export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   dynamicEquilibriumModule,
   binaryStarModule,
   simplePendulumModule,
+  blockPlankModule,
+  inclinedConveyorModule,
+  bulletBlockRampModule,
+  linkedRodProjectileModule,
+  brickClampingModule,
+  locomotiveStartupModule,
+  slidingChainModule,
+  fluidImpulseModule,
+  caliperMicrometerModule,
   // 电磁学
   unequalDoubleRodModule,
   hallEffectModule,
   dualChargeFieldModule,
   acGeneratorModule,
+  singleRodRailModule,
+  selfInductionBulbModule,
+  circuitMeasurementModule,
   // 热学
   molecularForceModule,
   // 光学
   newtonsRingsModule,
+  opticalDiffractionModule,
   // 原子物理
   photoelectricEffectModule,
+  decayCloudChamberModule,
   // 热门试题模型
   jiangxiSpringConveyorModule,
   jiangxiDecayFieldModule,

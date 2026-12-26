@@ -1,0 +1,88 @@
+name: Deploy production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: physics-lab-production
+  cancel-in-progress: true
+
+jobs:
+  build-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build
+
+  deploy:
+    needs: build-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
+
+      - name: Deploy to production server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+
+          source_dir=/home/ubuntu/physics-lab-ci
+          repository=https://github.com/Absinthe-yl/physics-lab-3d.git
+
+          if [ ! -d "$source_dir/.git" ]; then
+            git clone --depth 1 --branch main "$repository" "$source_dir"
+          else
+            git -C "$source_dir" fetch --depth 1 origin main
+            git -C "$source_dir" reset --hard origin/main
+            git -C "$source_dir" clean -fdx
+          fi
+
+          cp /home/ubuntu/physics-lab-deploy/.env.production "$source_dir/.env.production"
+          sudo -n docker build -t physics-lab:latest "$source_dir"
+          sudo -n docker rm -f physics-lab 2>/dev/null || true
+          sudo -n docker run -d \
+            --name physics-lab \
+            --restart unless-stopped \
+            --network hello-web_default \
+            physics-lab:latest
+
+          for attempt in $(seq 1 20); do
+            if sudo -n docker inspect -f '{{.State.Running}}' physics-lab 2>/dev/null | grep -qx true; then
+              exit 0
+            fi
+            sleep 3
+          done
+
+          echo 'physics-lab container did not become ready' >&2
+          sudo -n docker logs --tail 80 physics-lab >&2 || true
+          exit 1
+          REMOTE
+

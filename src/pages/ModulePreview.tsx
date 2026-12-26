@@ -755,6 +755,319 @@ export const ModulePreview: React.FC<ModulePreviewProps> = ({
     );
   }
 
+  if (moduleId === 'block-plank') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="bpBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#bpBg)" />
+        <line x1="36" y1="176" x2="364" y2="176" stroke="#94a3b8" strokeWidth="2" />
+        <rect x="82" y="148" width="224" height="26" rx="5" fill="#cbd5e1" stroke="#64748b" strokeWidth="1.2" />
+        <rect x="148" y="106" width="68" height="42" rx="6" fill="#be123c" />
+        <text x="182" y="132" textAnchor="middle" fill="#fff" fontSize="14" fontWeight="700">m</text>
+        <text x="278" y="166" textAnchor="middle" fill="#334155" fontSize="13" fontWeight="700">M</text>
+        <line x1="218" y1="127" x2="296" y2="127" stroke="#2563eb" strokeWidth="3.2" strokeLinecap="round" />
+        <polygon points="304,127 291,121 291,133" fill="#2563eb" />
+        <text x="268" y="116" textAnchor="middle" fill="#2563eb" fontSize="13" fontWeight="700">F</text>
+        <path d="M 64 88 L 116 62 L 154 34" fill="none" stroke="#be123c" strokeWidth="2" />
+        <path d="M 64 88 L 116 62 L 160 62" fill="none" stroke="#475569" strokeWidth="2" strokeDasharray="4 3" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'inclined-conveyor') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="icBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#icBg)" />
+        <line x1="42" y1="186" x2="358" y2="186" stroke="#94a3b8" strokeWidth="1.5" />
+        <g transform="rotate(-24 200 130)">
+          <rect x="78" y="114" width="244" height="32" rx="16" fill="#334155" />
+          <circle cx="96" cy="130" r="11" fill="#cbd5e1" />
+          <circle cx="304" cy="130" r="11" fill="#cbd5e1" />
+          <line x1="126" y1="114" x2="210" y2="114" stroke="#f59e0b" strokeWidth="3.5" strokeLinecap="round" />
+          <rect x="206" y="84" width="44" height="30" rx="5" fill="#2563eb" />
+          <line x1="258" y1="100" x2="296" y2="100" stroke="#0284c7" strokeWidth="2.6" strokeLinecap="round" />
+          <polygon points="303,100 292,95 292,105" fill="#0284c7" />
+        </g>
+        <text x="108" y="176" fill="#475569" fontSize="13" fontWeight="600">θ</text>
+      </svg>
+    );
+  }
+
+  if (moduleId === 'bullet-block-ramp') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="bbrBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#bbrBg)" />
+        <line x1="40" y1="176" x2="360" y2="176" stroke="#94a3b8" strokeWidth="2" />
+        <path d="M 192 176 L 320 176 L 320 76 Q 272 174 192 176 Z" fill="#cbd5e1" stroke="#64748b" strokeWidth="1.4" />
+        <rect x="116" y="140" width="54" height="36" rx="5" fill="#d97706" />
+        <path d="M 52 158 L 86 158 L 96 154 L 86 150 L 52 150 Z" fill="#b45309" />
+        <line x1="56" y1="154" x2="108" y2="154" stroke="#be123c" strokeWidth="2.4" strokeDasharray="5 3" />
+        <circle cx="272" cy="130" r="10" fill="#2563eb" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'single-rod-rail') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="srrBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#srrBg)" />
+        <line x1="92" y1="74" x2="338" y2="74" stroke="#64748b" strokeWidth="4.5" strokeLinecap="round" />
+        <line x1="92" y1="158" x2="338" y2="158" stroke="#64748b" strokeWidth="4.5" strokeLinecap="round" />
+        <line x1="92" y1="74" x2="92" y2="104" stroke="#475569" strokeWidth="3" />
+        <line x1="92" y1="128" x2="92" y2="158" stroke="#475569" strokeWidth="3" />
+        <line x1="74" y1="104" x2="110" y2="104" stroke="#2563eb" strokeWidth="4" />
+        <line x1="74" y1="128" x2="110" y2="128" stroke="#2563eb" strokeWidth="4" />
+        <rect x="218" y="64" width="12" height="104" rx="4" fill="#c47848" />
+        <line x1="234" y1="116" x2="294" y2="116" stroke="#be123c" strokeWidth="3" strokeLinecap="round" />
+        <polygon points="302,116 290,110 290,122" fill="#be123c" />
+        <g fill="#0284c7" fontSize="14" fontWeight="600" opacity="0.55">
+          <text x="150" y="102">×</text>
+          <text x="150" y="142">×</text>
+          <text x="270" y="102">×</text>
+          <text x="270" y="142">×</text>
+        </g>
+      </svg>
+    );
+  }
+
+  if (moduleId === 'self-induction-bulb') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="sibBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+          <radialGradient id="sibGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#fde047" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#sibBg)" />
+        <rect x="88" y="64" width="224" height="104" rx="10" fill="none" stroke="#475569" strokeWidth="2.8" />
+        <path d="M 142 64 Q 152 44 162 64 Q 172 44 182 64 Q 192 44 202 64 Q 212 44 222 64 Q 232 44 242 64" fill="none" stroke="#b45309" strokeWidth="3.5" />
+        <circle cx="200" cy="168" r="30" fill="url(#sibGlow)" />
+        <circle cx="200" cy="168" r="14" fill="#fef08a" stroke="#d97706" strokeWidth="2.2" />
+        <text x="200" y="92" textAnchor="middle" fill="#b45309" fontSize="13" fontWeight="700">L</text>
+      </svg>
+    );
+  }
+
+  if (moduleId === 'linked-rod-projectile') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="lrpBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#lrpBg)" />
+        <line x1="76" y1="42" x2="76" y2="184" stroke="#64748b" strokeWidth="4" />
+        <line x1="76" y1="184" x2="210" y2="184" stroke="#64748b" strokeWidth="4" />
+        <line x1="76" y1="76" x2="178" y2="184" stroke="#334155" strokeWidth="5" strokeLinecap="round" />
+        <circle cx="76" cy="76" r="8" fill="#be123c" />
+        <circle cx="178" cy="184" r="8" fill="#2563eb" />
+        <path d="M 224 72 L 348 184 L 224 184 Z" fill="#cbd5e1" fillOpacity="0.55" stroke="#64748b" strokeWidth="1.5" />
+        <path d="M 224 72 Q 288 74 316 154" fill="none" stroke="#2563eb" strokeWidth="2.6" strokeDasharray="5 3" />
+        <circle cx="316" cy="154" r="6" fill="#2563eb" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'optical-diffraction') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="odBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#odBg)" />
+        <rect x="44" y="102" width="46" height="26" rx="4" fill="#334155" />
+        <line x1="90" y1="115" x2="178" y2="115" stroke="#ef4444" strokeWidth="3.5" />
+        <rect x="176" y="64" width="8" height="44" fill="#475569" />
+        <rect x="176" y="122" width="8" height="44" fill="#475569" />
+        <polygon points="184,115 316,58 316,172" fill="#ef4444" fillOpacity="0.16" />
+        <rect x="316" y="52" width="38" height="126" rx="4" fill="#0f172a" />
+        <rect x="328" y="96" width="14" height="38" rx="4" fill="#ef4444" />
+        <rect x="331" y="74" width="8" height="14" rx="2" fill="#ef4444" fillOpacity="0.6" />
+        <rect x="331" y="142" width="8" height="14" rx="2" fill="#ef4444" fillOpacity="0.6" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'decay-cloud-chamber') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="dccBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#dccBg)" />
+        <circle cx="200" cy="116" r="82" fill="#1e293b" stroke="#64748b" strokeWidth="4" />
+        <circle cx="156" cy="116" r="22" fill="none" stroke="#38bdf8" strokeWidth="3" />
+        <circle cx="222" cy="116" r="44" fill="none" stroke="#f59e0b" strokeWidth="3" />
+        <circle cx="178" cy="116" r="5" fill="#f43f5e" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'brick-clamping') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="bcBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#bcBg)" />
+        <rect x="112" y="64" width="16" height="106" rx="3" fill="#475569" />
+        <rect x="272" y="64" width="16" height="106" rx="3" fill="#475569" />
+        {[132, 166, 200, 234].map((x, idx) => (
+          <rect key={x} x={x} y="76" width="30" height="82" rx="4" fill={idx === 1 || idx === 2 ? '#d97706' : '#b45309'} stroke="#fff" strokeWidth="1.5" />
+        ))}
+        <line x1="60" y1="116" x2="104" y2="116" stroke="#2563eb" strokeWidth="3.5" strokeLinecap="round" />
+        <polygon points="110,116 98,110 98,122" fill="#2563eb" />
+        <line x1="340" y1="116" x2="296" y2="116" stroke="#2563eb" strokeWidth="3.5" strokeLinecap="round" />
+        <polygon points="290,116 302,110 302,122" fill="#2563eb" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'locomotive-startup') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="lsBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#lsBg)" />
+        <line x1="36" y1="168" x2="364" y2="168" stroke="#64748b" strokeWidth="3" />
+        <path d="M 96 154 L 96 112 Q 96 102 108 102 L 246 102 Q 284 102 308 142 L 308 154 Z" fill="#1e293b" />
+        <path d="M 244 112 L 284 134 L 244 134 Z" fill="#38bdf8" />
+        <rect x="116" y="114" width="38" height="16" rx="3" fill="#e2e8f0" />
+        <rect x="166" y="114" width="38" height="16" rx="3" fill="#e2e8f0" />
+        <circle cx="132" cy="158" r="10" fill="#94a3b8" stroke="#334155" strokeWidth="2.5" />
+        <circle cx="182" cy="158" r="10" fill="#94a3b8" stroke="#334155" strokeWidth="2.5" />
+        <circle cx="268" cy="158" r="10" fill="#94a3b8" stroke="#334155" strokeWidth="2.5" />
+        <path d="M 60 82 L 106 54 Q 140 36 184 36" fill="none" stroke="#2563eb" strokeWidth="2.4" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'sliding-chain') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="scBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#scBg)" />
+        <polygon points="74,184 246,84 246,184" fill="#cbd5e1" stroke="#64748b" strokeWidth="1.5" />
+        <path d="M 142 144 L 246 84 L 246 168" fill="none" stroke="#334155" strokeWidth="6" strokeDasharray="8 4" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="246" cy="84" r="6" fill="#94a3b8" stroke="#334155" strokeWidth="1.5" />
+        <circle cx="220" cy="126" r="6" fill="#f59e0b" />
+        <line x1="220" y1="126" x2="220" y2="154" stroke="#f59e0b" strokeWidth="2" strokeDasharray="3 3" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'fluid-impulse') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="fiBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#fiBg)" />
+        <rect x="186" y="176" width="28" height="16" rx="3" fill="#475569" />
+        <path d="M 192 176 L 184 96 L 216 96 L 208 176 Z" fill="#38bdf8" fillOpacity="0.65" />
+        <rect x="136" y="84" width="128" height="12" rx="5" fill="#1e293b" />
+        <path d="M 184 96 Q 154 98 134 120" fill="none" stroke="#0284c7" strokeWidth="2.5" strokeDasharray="4 3" />
+        <path d="M 216 96 Q 246 98 266 120" fill="none" stroke="#0284c7" strokeWidth="2.5" strokeDasharray="4 3" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'circuit-measurement') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="cmBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#cmBg)" />
+        <rect x="84" y="66" width="232" height="106" rx="8" fill="none" stroke="#475569" strokeWidth="2.6" />
+        <circle cx="150" cy="66" r="18" fill="#ffffff" stroke="#be123c" strokeWidth="2.6" />
+        <text x="150" y="72" textAnchor="middle" fill="#be123c" fontSize="15" fontWeight="700">A</text>
+        <rect x="214" y="54" width="54" height="24" rx="4" fill="#ffffff" stroke="#334155" strokeWidth="2.4" />
+        <text x="241" y="70" textAnchor="middle" fill="#334155" fontSize="12" fontWeight="700">Rx</text>
+        <path d="M 200 66 L 200 120 L 282 120 L 282 66" fill="none" stroke="#2563eb" strokeWidth="2.2" />
+        <circle cx="241" cy="120" r="17" fill="#ffffff" stroke="#2563eb" strokeWidth="2.6" />
+        <text x="241" y="126" textAnchor="middle" fill="#2563eb" fontSize="15" fontWeight="700">V</text>
+      </svg>
+    );
+  }
+
+  if (moduleId === 'caliper-micrometer') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="calBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#calBg)" />
+        <path d="M 72 78 L 344 78 L 344 106 L 96 106 L 96 168 L 72 152 Z" fill="#cbd5e1" stroke="#475569" strokeWidth="1.6" />
+        <path d="M 152 106 L 252 106 L 252 132 L 176 132 L 176 168 L 152 152 Z" fill="#94a3b8" stroke="#334155" strokeWidth="1.6" />
+        <rect x="96" y="124" width="56" height="32" rx="4" fill="#d97706" />
+        <g stroke="#1e293b" strokeWidth="1.2">
+          {[100, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300, 320].map((x) => (
+            <line key={x} x1={x} y1="96" x2={x} y2="106" />
+          ))}
+        </g>
+        <line x1="200" y1="106" x2="200" y2="132" stroke="#be123c" strokeWidth="2.2" />
+      </svg>
+    );
+  }
+
   // Generic studio-grade fallback illustration for newly registered modules
   return (
     <svg
