@@ -7,7 +7,7 @@ export const brickClampingModule: PhysicsModuleDefinition = {
   category: 'experiment',
   subject: 'mechanics',
   tag: '力学',
-  formula: 'f_k = |N/2 - k| mg',
+  formula: 'fk = |N/2 - k| mg',
   summary: '整体法隔离法 奇偶对称 内外滑落临界',
   component: BrickClampingExperiment,
 };

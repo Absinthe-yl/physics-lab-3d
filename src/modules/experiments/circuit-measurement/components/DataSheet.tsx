@@ -188,8 +188,8 @@ export const DataSheet: React.FC<DataSheetProps> = ({
           <div className="mt-2.5 flex items-center justify-between gap-2 rounded-[16px] bg-white/60 px-3 py-2 ring-1 ring-white/80 text-[11.5px]">
             <span className="font-semibold text-slate-700">
               {config.emfWiring === 'source-external'
-                ? 'E_测 < E_真  r_测 < r_真'
-                : 'E_测 = E_真  r_测 > r_真'}
+                ? 'E测 < E真，r测 < r真'
+                : 'E测 = E真，r测 > r真'}
             </span>
             <span className="text-slate-500">
               {config.emfWiring === 'source-external'

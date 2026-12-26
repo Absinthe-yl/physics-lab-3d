@@ -1,8 +1,13 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ChevronLeft, RefreshCw, X } from 'lucide-react';
 import { PHYSICS_MODULES } from './modules/registry';
 import { HomePage } from './pages/HomePage';
 import { trackAnalyticsEvent } from './core/analytics';
+import {
+  applyOtaBundleNow,
+  type ReadyOtaBundle,
+  subscribeNativeLifecycle,
+} from './core/native/capacitorBridge';
 
 function getModuleIdFromHash(): string | null {
   const raw = window.location.hash.replace(/^#\/?/, '').trim();
@@ -14,6 +19,14 @@ function getModuleIdFromHash(): string | null {
 export const App: React.FC = () => {
   const [activeId, setActiveId] = useState<string | null>(() => getModuleIdFromHash());
   const [focusMode, setFocusMode] = useState(false);
+  const [pendingUpdate, setPendingUpdate] = useState<ReadyOtaBundle | null>(null);
+  const [exitHintVisible, setExitHintVisible] = useState(false);
+  const activeIdRef = useRef<string | null>(activeId);
+  const exitHintTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    activeIdRef.current = activeId;
+  }, [activeId]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -62,12 +75,80 @@ export const App: React.FC = () => {
     }
   }, []);
 
+  useEffect(() => {
+    const unsubscribe = subscribeNativeLifecycle({
+      isInModule: () => activeIdRef.current !== null,
+      onGoHome: handleGoHome,
+      onExitHint: () => {
+        setExitHintVisible(true);
+        if (exitHintTimerRef.current !== null) {
+          window.clearTimeout(exitHintTimerRef.current);
+        }
+        exitHintTimerRef.current = window.setTimeout(() => {
+          setExitHintVisible(false);
+        }, 1800);
+      },
+      onUpdateReady: (bundle) => {
+        setPendingUpdate(bundle);
+      },
+    });
+
+    return () => {
+      unsubscribe();
+      if (exitHintTimerRef.current !== null) {
+        window.clearTimeout(exitHintTimerRef.current);
+      }
+    };
+  }, [handleGoHome]);
+
+  const nativeOverlays = (
+    <>
+      {pendingUpdate && (
+        <div
+          style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
+          className="liquid-glass fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-full px-3.5 py-2 text-[13px] text-slate-800 shadow-lg"
+        >
+          <span className="whitespace-nowrap font-medium">新实验已就绪</span>
+          <button
+            type="button"
+            onClick={() => {
+              void applyOtaBundleNow(pendingUpdate.id);
+            }}
+            className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-3 py-1 text-[12px] font-medium text-white transition active:scale-95 cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            刷新
+          </button>
+          <button
+            type="button"
+            aria-label="稍后更新"
+            onClick={() => setPendingUpdate(null)}
+            className="flex h-6 w-6 items-center justify-center rounded-full text-slate-500 hover:text-slate-800 cursor-pointer"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+      {exitHintVisible && (
+        <div
+          style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
+          className="liquid-glass fixed bottom-16 left-1/2 z-50 -translate-x-1/2 rounded-full px-4 py-1.5 text-[12px] font-medium text-slate-700"
+        >
+          再按一次退出
+        </div>
+      )}
+    </>
+  );
+
   if (!currentModule) {
     return (
-      <HomePage
-        modules={PHYSICS_MODULES}
-        onOpenModule={handleOpenModule}
-      />
+      <>
+        <HomePage
+          modules={PHYSICS_MODULES}
+          onOpenModule={handleOpenModule}
+        />
+        {nativeOverlays}
+      </>
     );
   }
 
@@ -94,6 +175,7 @@ export const App: React.FC = () => {
         focusMode={focusMode}
         onToggleFocus={() => setFocusMode((v) => !v)}
       />
+      {nativeOverlays}
     </div>
   );
 };

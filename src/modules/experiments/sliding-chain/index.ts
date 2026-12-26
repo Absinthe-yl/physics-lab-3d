@@ -7,7 +7,7 @@ export const slidingChainModule: PhysicsModuleDefinition = {
   category: 'experiment',
   subject: 'mechanics',
   tag: '力学',
-  formula: 'v = √(2g Δh_C)',
+  formula: 'v = √(2g Δh)',
   summary: '重心位移法 分段等效 机械能守恒',
   component: SlidingChainExperiment,
 };

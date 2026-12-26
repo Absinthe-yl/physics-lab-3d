@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sinth物理3D实验室</string>
+    <string name="title_activity_main">Sinth物理3D实验室</string>
+    <string name="package_name">cn.sinthmux.physics</string>
+    <string name="custom_url_scheme">cn.sinthmux.physics</string>
+</resources>

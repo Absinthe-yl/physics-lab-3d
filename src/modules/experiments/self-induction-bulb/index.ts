@@ -7,7 +7,7 @@ export const selfInductionBulbModule: PhysicsModuleDefinition = {
   category: 'experiment',
   subject: 'electromagnetism',
   tag: '电磁学',
-  formula: 'E_L = L ΔI / Δt',
+  formula: 'EL = L ΔI / Δt',
   summary: '通电缓亮 断电闪亮 电流反向',
   component: SelfInductionExperiment,
 };

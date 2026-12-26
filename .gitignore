@@ -5,3 +5,7 @@ dist/
 .env.*
 !.env.example
 .agents/
+*.jks
+*.keystore
+android/app/release.keystore
+android/local.properties

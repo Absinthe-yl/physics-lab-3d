@@ -102,7 +102,7 @@ export const TelemetrySheet: React.FC<TelemetrySheetProps> = ({
 
         <div className="rounded-[18px] bg-white/60 px-3.5 py-2 ring-1 ring-white/80">
           <div className="text-[11px] font-medium text-sky-700">
-            {isResistor ? '累计电荷量 q' : '电容电压 U_C'}
+            {isResistor ? '累计电荷量 q' : '电容电压 UC'}
           </div>
           <div className="mt-0.5 flex items-baseline gap-1">
             <span className="text-[17px] font-semibold text-slate-900">

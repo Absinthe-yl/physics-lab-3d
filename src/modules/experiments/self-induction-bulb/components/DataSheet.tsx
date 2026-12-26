@@ -22,17 +22,17 @@ const CUTOFF_PRESETS: {
 }[] = [
   {
     id: 'flash',
-    label: 'I_L > I_灯 闪亮',
+    label: 'IL > I灯 闪亮',
     patch: { mode: 'cutoff', coilResistanceOhm: 4, bulbResistanceOhm: 12, inductanceH: 2.0 },
   },
   {
     id: 'smooth',
-    label: 'I_L = I_灯 缓暗',
+    label: 'IL = I灯 缓暗',
     patch: { mode: 'cutoff', coilResistanceOhm: 12, bulbResistanceOhm: 12, inductanceH: 2.0 },
   },
   {
     id: 'drop',
-    label: 'I_L < I_灯 骤暗',
+    label: 'IL < I灯 骤暗',
     patch: { mode: 'cutoff', coilResistanceOhm: 18, bulbResistanceOhm: 8, inductanceH: 2.0 },
   },
 ];
@@ -100,16 +100,16 @@ export const DataSheet: React.FC<DataSheetProps> = ({
   const conditionBadge = isCutoff
     ? telemetry.flashOutcome === 'flash'
       ? {
-          text: 'I_L > I_灯 闪亮',
+          text: 'IL > I灯 闪亮',
           cls: 'bg-amber-500/15 text-amber-800 ring-amber-500/30',
         }
       : telemetry.flashOutcome === 'smooth'
         ? {
-            text: 'I_L = I_灯 不闪亮（缓暗）',
+            text: 'IL = I灯 不闪亮（缓暗）',
             cls: 'bg-slate-900/[0.06] text-slate-700 ring-slate-900/10',
           }
         : {
-            text: 'I_L < I_灯 不闪亮（骤暗）',
+            text: 'IL < I灯 不闪亮（骤暗）',
             cls: 'bg-rose-500/12 text-rose-700 ring-rose-500/25',
           }
     : {
@@ -148,7 +148,7 @@ export const DataSheet: React.FC<DataSheetProps> = ({
       <div className="grid grid-cols-2 gap-2.5">
         <div className="rounded-[18px] bg-white/70 px-3.5 py-2.5 ring-1 ring-white/85">
           <div className="text-[11px] font-semibold text-blue-700">
-            {isCutoff ? '线圈电流 i_L' : '支路 A 电流 i_A'}
+            {isCutoff ? '线圈电流 iL' : '支路 A 电流 iA'}
           </div>
           <div className="mt-1 text-[22px] font-bold tracking-tight text-slate-900 tabular-nums">
             {telemetry.iInductorA.toFixed(2)}
@@ -167,9 +167,9 @@ export const DataSheet: React.FC<DataSheetProps> = ({
           >
             {isCutoff
               ? telemetry.iBulbA < -0.01
-                ? '灯泡电流 i_灯（反向）'
-                : '灯泡电流 i_灯'
-              : '支路 B 电流 i_B'}
+                ? '灯泡电流 i灯（反向）'
+                : '灯泡电流 i灯'
+              : '支路 B 电流 iB'}
           </div>
           <div
             className={`mt-1 text-[22px] font-bold tracking-tight tabular-nums ${
@@ -203,10 +203,10 @@ export const DataSheet: React.FC<DataSheetProps> = ({
           <span className="font-semibold text-slate-700">i - t 波形图</span>
           <div className="flex items-center gap-3 font-medium">
             <span className="text-blue-700">
-              {isCutoff ? '━ i_L' : '━ i_A'}
+              {isCutoff ? '━ iL' : '━ iA'}
             </span>
             <span className="text-amber-600">
-              {isCutoff ? '━ i_灯' : '━ i_B'}
+              {isCutoff ? '━ i灯' : '━ iB'}
             </span>
           </div>
         </div>

@@ -190,7 +190,7 @@ export function createVoltmeterDisplay(
     ctx.font = `600 ${Math.round(height * 0.11)}px ${FONT_STACK}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('霍尔电压 U_MN', padX, Math.round(height * 0.09));
+    ctx.fillText('霍尔电压 UMN', padX, Math.round(height * 0.09));
 
     ctx.fillStyle = config.carrierType === 'electron' ? '#60a5fa' : '#fb7185';
     ctx.textAlign = 'right';
