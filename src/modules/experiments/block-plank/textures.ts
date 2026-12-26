@@ -36,7 +36,6 @@ export function createTrackFrontTexture(
   const pxPerM = pxPerWorld * worldScale;
   const trackPx = trackLengthM * pxPerM;
   const startX = (width - trackPx) / 2;
-  const centerX = width / 2;
 
   const totalSteps = Math.round(trackLengthM * 10); // every 0.1 m
   for (let i = 0; i <= totalSteps; i++) {
@@ -44,9 +43,6 @@ export function createTrackFrontTexture(
     const x = startX + xM * pxPerM;
     const isMeter = i % 10 === 0;
     const isHalf = i % 5 === 0;
-
-    // Leave center zone clean for the dedicated 3D nameplate plaque
-    const inPlaqueZone = Math.abs(x - centerX) < width * 0.105;
 
     const tickH = isMeter ? height * 0.34 : isHalf ? height * 0.24 : height * 0.15;
     ctx.strokeStyle = isMeter ? '#0f172a' : '#64748b';
@@ -56,12 +52,12 @@ export function createTrackFrontTexture(
     ctx.lineTo(x, 6 + tickH);
     ctx.stroke();
 
-    if (isMeter && !inPlaqueZone) {
+    if (isMeter) {
       ctx.fillStyle = '#0f172a';
-      ctx.font = `700 ${Math.round(height * 0.36)}px ${FONT_STACK}`;
+      ctx.font = `700 ${Math.round(height * 0.38)}px ${FONT_STACK}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(`${xM.toFixed(0)} m`, x, height - 12);
+      ctx.fillText(`${xM.toFixed(0)} m`, x, height - 10);
     }
   }
 

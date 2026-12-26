@@ -74,7 +74,7 @@ export const INITIAL_BLOCK_PLANK_CONFIG: BlockPlankConfig = {
   plankLengthM: 2.4,
   mu1: 0.2,
   mu2: 0.0,
-  forceN: 4.0,
+  forceN: 6.0,
   gravity: 10,
   showForces: true,
 };
@@ -83,19 +83,19 @@ export const BLOCK_PLANK_CAMERA_PRESETS: CameraPresetConfig[] = [
   {
     id: 'front',
     label: '正视',
-    position: [0, 2.35, 11.4],
-    target: [0, 0.72, 0],
+    position: [0, 2.65, 13.0],
+    target: [0, 0.55, 0],
   },
   {
     id: 'oblique',
     label: '斜视',
-    position: [4.8, 3.6, 9.6],
-    target: [0.3, 0.65, 0],
+    position: [5.2, 3.85, 10.8],
+    target: [0.2, 0.58, 0],
   },
   {
     id: 'top',
     label: '俯视',
-    position: [0, 10.6, 2.6],
-    target: [0, 0.4, 0],
+    position: [0, 11.4, 2.8],
+    target: [0, 0.45, 0],
   },
 ];

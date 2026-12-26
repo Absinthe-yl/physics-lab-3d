@@ -90,9 +90,11 @@ export function computeAvailableSlideM(plankLengthM: number): number {
 
 /**
  * Maximum forward travel of plank B along the 0-6 m calibrated track.
+ * Reserves >= 0.78 m clearance before the 6 m stopper so the brass eyelet,
+ * coil spring, and pull handle never clip through the right stopper.
  */
 export function computeMaxPlankTravelM(plankLengthM: number): number {
-  return Math.max(0.6, TRACK_LENGTH_M - PLANK_START_LEFT_M - plankLengthM - 0.2);
+  return Math.max(0.6, TRACK_LENGTH_M - PLANK_START_LEFT_M - plankLengthM - 0.78);
 }
 
 /**

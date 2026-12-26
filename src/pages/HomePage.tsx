@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Atom,
@@ -43,13 +43,84 @@ const SUBJECT_ICON: Record<PhysicsSubject, React.ReactNode> = {
   atomic: <Atom className="h-5 w-5" />,
 };
 
+interface SavedHomeState {
+  scrollTop: number;
+  filter: SectionFilter;
+  subjectFilter: SubjectFilter;
+  searchQuery: string;
+}
+
+const HOME_STATE_KEY = 'physics-lab-home-state-v1';
+
+let cachedHomeState: SavedHomeState | null = null;
+
+function readSavedHomeState(): SavedHomeState {
+  if (cachedHomeState) return cachedHomeState;
+  try {
+    const raw = window.sessionStorage.getItem(HOME_STATE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<SavedHomeState>;
+      cachedHomeState = {
+        scrollTop: typeof parsed.scrollTop === 'number' ? parsed.scrollTop : 0,
+        filter:
+          parsed.filter === 'experiment' || parsed.filter === 'exam'
+            ? parsed.filter
+            : 'all',
+        subjectFilter:
+          parsed.subjectFilter &&
+          ['all', 'mechanics', 'electromagnetism', 'thermodynamics', 'optics', 'atomic'].includes(
+            parsed.subjectFilter
+          )
+            ? parsed.subjectFilter
+            : 'all',
+        searchQuery: typeof parsed.searchQuery === 'string' ? parsed.searchQuery : '',
+      };
+      return cachedHomeState;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return { scrollTop: 0, filter: 'all', subjectFilter: 'all', searchQuery: '' };
+}
+
+function persistHomeState(next: SavedHomeState): void {
+  cachedHomeState = next;
+  try {
+    window.sessionStorage.setItem(HOME_STATE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage write errors
+  }
+}
+
 export const HomePage: React.FC<HomePageProps> = ({
   modules,
   onOpenModule,
 }) => {
-  const [filter, setFilter] = useState<SectionFilter>('all');
-  const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const initial = readSavedHomeState();
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const [filter, setFilter] = useState<SectionFilter>(initial.filter);
+  const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>(initial.subjectFilter);
+  const [searchQuery, setSearchQuery] = useState(initial.searchQuery);
+
+  useLayoutEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const saved = readSavedHomeState();
+    if (saved.scrollTop > 0) {
+      el.scrollTop = saved.scrollTop;
+      requestAnimationFrame(() => {
+        if (scrollContainerRef.current) {
+          scrollContainerRef.current.scrollTop = saved.scrollTop;
+        }
+      });
+    }
+  }, []);
+
+  const handleCardClick = (id: string) => {
+    const scrollTop = scrollContainerRef.current?.scrollTop ?? 0;
+    persistHomeState({ scrollTop, filter, subjectFilter, searchQuery });
+    onOpenModule(id);
+  };
 
   const hasQuery = searchQuery.trim().length > 0;
   const matchedModules = hasQuery
@@ -79,7 +150,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <button
         key={mod.id}
         type="button"
-        onClick={() => onOpenModule(mod.id)}
+        onClick={() => handleCardClick(mod.id)}
         className="liquid-glass-sheet group flex flex-col overflow-hidden rounded-[26px] p-2.5 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_28px_64px_rgba(15,23,42,0.12)] active:scale-[0.99] cursor-pointer"
       >
         {/* 16:10 Apparatus Preview Stage */}
@@ -136,7 +207,18 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div className="lab-scroll relative h-[100dvh] w-screen overflow-y-auto overscroll-y-contain bg-[#eff1f5] text-slate-900 select-none">
+    <div
+      ref={scrollContainerRef}
+      onScroll={(e) => {
+        persistHomeState({
+          scrollTop: e.currentTarget.scrollTop,
+          filter,
+          subjectFilter,
+          searchQuery,
+        });
+      }}
+      className="lab-scroll relative h-[100dvh] w-screen overflow-y-auto overscroll-y-contain bg-[#eff1f5] text-slate-900 select-none"
+    >
       {/* Subtle Architectural Laboratory Grid Backdrop */}
       <div
         aria-hidden="true"

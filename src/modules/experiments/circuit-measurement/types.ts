@@ -80,20 +80,20 @@ export const CIRCUIT_CAMERA_PRESETS: CameraPresetConfig[] = [
   {
     id: 'front',
     label: '正视',
-    position: [0.0, 5.2, 8.2],
-    target: [0.0, 0.55, 0.1],
+    position: [0.0, 6.4, 10.8],
+    target: [0.0, 0.35, 0.05],
   },
   {
     id: 'top',
     label: '俯视',
-    position: [0.0, 9.6, 1.45],
-    target: [0.0, 0.25, 0.0],
+    position: [0.0, 11.4, 1.8],
+    target: [0.0, 0.2, 0.0],
   },
   {
     id: 'meters',
     label: '表盘',
-    position: [0.0, 3.05, 4.25],
-    target: [0.0, 1.05, -0.75],
+    position: [0.0, 3.6, 5.4],
+    target: [0.0, 0.72, -1.25],
   },
 ];
 

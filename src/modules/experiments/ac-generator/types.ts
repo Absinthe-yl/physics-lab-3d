@@ -71,19 +71,19 @@ export const AC_GENERATOR_CAMERA_PRESETS: CameraPresetConfig[] = [
   {
     id: 'angle',
     label: '三维斜视',
-    position: [5.4, 4.9, 9.8],
-    target: [0.35, 2.0, 0.15],
+    position: [6.8, 5.9, 13.2],
+    target: [0.25, 1.4, 0.1],
   },
   {
     id: 'front',
     label: '正视线圈',
-    position: [0.25, 2.65, 10.6],
-    target: [0.25, 2.05, 0.0],
+    position: [0.2, 2.9, 13.4],
+    target: [0.2, 1.45, 0.0],
   },
   {
     id: 'end',
     label: '端面看角度',
-    position: [0.0, 2.35, 6.2],
-    target: [0.0, 2.35, -0.55],
+    position: [0.0, 2.35, 7.6],
+    target: [0.0, 2.05, -0.55],
   },
 ];

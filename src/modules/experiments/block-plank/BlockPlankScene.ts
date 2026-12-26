@@ -3,7 +3,12 @@ import { CameraRig } from '../../../core/three/cameraRig';
 import { projectWorldToScreen } from '../../../core/three/projection';
 import { createStudioStage, StudioStage } from '../../../core/three/studioStage';
 import { ProjectedPoint } from '../../../core/types';
-import { solveBlockPlankAtTime } from './physics';
+import {
+  computeAvailableSlideM,
+  computeMaxPlankTravelM,
+  evaluateDynamicsAtForce,
+  solveBlockPlankAtTime,
+} from './physics';
 import {
   createBlockFaceTexture,
   createFrictionPadTexture,
@@ -35,15 +40,18 @@ export interface BlockPlankSceneCallbacks {
   onTelemetry: (t: BlockPlankTelemetry) => void;
   onLabels: (labels: BlockPlankLabels) => void;
   onForceDrag: (forceN: number) => void;
+  onForceSweepUpdate?: (forceN: number, isAtCritical: boolean) => void;
+  onForceSweepEnd?: () => void;
   onTogglePlay: () => void;
   onPlaybackEnd: () => void;
 }
 
 const WORLD_SCALE = 1.6;
+const PLINTH_H = 0.28;
 const TRACK_WORLD_W = 10.4;
-const TRACK_WORLD_H = 0.38;
+const TRACK_WORLD_H = 0.36;
 const TRACK_WORLD_D = 1.65;
-const TRACK_TOP_Y = TRACK_WORLD_H;
+const TRACK_TOP_Y = PLINTH_H + TRACK_WORLD_H;
 
 const PLANK_H = 0.18;
 const PLANK_D = 0.92;
@@ -57,6 +65,8 @@ interface VectorArrow3D {
   group: THREE.Group;
   shaft: THREE.Mesh;
   head: THREE.Mesh;
+  head2?: THREE.Mesh;
+  mat: THREE.MeshStandardMaterial;
 }
 
 function createVectorArrow(color: string): VectorArrow3D {
@@ -78,7 +88,36 @@ function createVectorArrow(color: string): VectorArrow3D {
   const head = new THREE.Mesh(headGeo, mat);
 
   group.add(shaft, head);
-  return { group, shaft, head };
+  return { group, shaft, head, mat };
+}
+
+/**
+ * Double-arrowhead kinematic vector (>>) for 3D acceleration arrows (a_A, a_B),
+ * immediately distinguishable from single-headed force arrows (F, f).
+ */
+function createAccelArrow(color: string, emissive: string): VectorArrow3D {
+  const group = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({
+    color,
+    emissive,
+    emissiveIntensity: 0.18,
+    roughness: 0.28,
+    metalness: 0.2,
+  });
+
+  const shaftGeo = new THREE.CylinderGeometry(0.024, 0.024, 1, 16);
+  shaftGeo.rotateZ(-Math.PI / 2);
+  shaftGeo.translate(0.5, 0, 0);
+  const shaft = new THREE.Mesh(shaftGeo, mat);
+
+  const headGeo = new THREE.ConeGeometry(0.064, 0.16, 18);
+  headGeo.rotateZ(-Math.PI / 2);
+  headGeo.translate(0.08, 0, 0);
+  const head = new THREE.Mesh(headGeo, mat);
+  const head2 = new THREE.Mesh(headGeo, mat);
+
+  group.add(shaft, head, head2);
+  return { group, shaft, head, head2, mat };
 }
 
 function updateVectorArrow(
@@ -92,9 +131,16 @@ function updateVectorArrow(
   if (!arrow.group.visible) return;
   arrow.group.position.copy(origin);
   arrow.group.rotation.y = dirSign === 1 ? 0 : Math.PI;
-  const shaftLen = Math.max(0.06, length - 0.19);
-  arrow.shaft.scale.set(shaftLen, 1, 1);
-  arrow.head.position.set(shaftLen, 0, 0);
+  if (arrow.head2) {
+    const shaftLen = Math.max(0.08, length - 0.26);
+    arrow.shaft.scale.set(shaftLen, 1, 1);
+    arrow.head.position.set(shaftLen, 0, 0);
+    arrow.head2.position.set(shaftLen + 0.11, 0, 0);
+  } else {
+    const shaftLen = Math.max(0.06, length - 0.19);
+    arrow.shaft.scale.set(shaftLen, 1, 1);
+    arrow.head.position.set(shaftLen, 0, 0);
+  }
 }
 
 function createSpringHelixGeometry(): THREE.TubeGeometry {
@@ -146,11 +192,23 @@ export class BlockPlankScene {
   private pullHandleHitMesh!: THREE.Mesh;
   private handleRingMat!: THREE.MeshStandardMaterial;
 
-  // 3D Force Vectors
+  // 3D Force Vectors & Acceleration Vectors
   private arrowF = createVectorArrow('#0f172a');
   private arrowFAB = createVectorArrow('#be123c');
   private arrowFBA = createVectorArrow('#d97706');
   private arrowFGround = createVectorArrow('#475569');
+  private arrowAA = createAccelArrow('#e11d48', '#be123c');
+  private arrowAB = createAccelArrow('#2563eb', '#1d4ed8');
+
+  // Force Sweep Demo state (6 s smooth 0 -> F2 [pulse] -> 8.0 N)
+  private sweepActive = false;
+  private sweepElapsed = 0;
+  private sweepAtCritical = false;
+  private sweepXA = 0;
+  private sweepXB = 0;
+  private sweepVA = 0;
+  private sweepVB = 0;
+  private lastSweepForceEmit = -1;
 
   // Interaction state
   private raycaster = new THREE.Raycaster();
@@ -245,6 +303,23 @@ export class BlockPlankScene {
       metalness: 0.06,
     });
 
+    // Lower stepped anodized base plinth (y = 0 .. PLINTH_H)
+    const plinthW = TRACK_WORLD_W + 0.16;
+    const plinthD = TRACK_WORLD_D + 0.12;
+    const plinthMat = new THREE.MeshStandardMaterial({
+      color: '#334155',
+      roughness: 0.56,
+      metalness: 0.28,
+    });
+    const plinthMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(plinthW, PLINTH_H, plinthD),
+      plinthMat
+    );
+    plinthMesh.position.set(0, PLINTH_H / 2, 0);
+    plinthMesh.receiveShadow = true;
+    plinthMesh.castShadow = true;
+    this.stage.scene.add(plinthMesh);
+
     const baseGeo = new THREE.BoxGeometry(TRACK_WORLD_W, TRACK_WORLD_H, TRACK_WORLD_D);
     const baseMesh = new THREE.Mesh(baseGeo, [
       sideMat,
@@ -254,7 +329,7 @@ export class BlockPlankScene {
       frontMat,
       sideMat,
     ]);
-    baseMesh.position.set(0, TRACK_WORLD_H / 2, 0);
+    baseMesh.position.set(0, PLINTH_H + TRACK_WORLD_H / 2, 0);
     baseMesh.receiveShadow = true;
     baseMesh.castShadow = true;
     this.stage.scene.add(baseMesh);
@@ -288,9 +363,9 @@ export class BlockPlankScene {
     rightStop.castShadow = true;
     this.stage.scene.add(leftStop, rightStop);
 
-    // Dedicated 1:1 aspect ratio 3D nameplate plaque (ONLY apparatus title)
-    const plaqueW = 2.05;
-    const plaqueH = 0.28;
+    // Dedicated 1:1 aspect ratio 3D nameplate plaque on lower plinth (NEVER covers 3 m ruler mark)
+    const plaqueW = 1.92;
+    const plaqueH = 0.21;
     const plaqueTex = createNameplateTexture(plaqueW, plaqueH, this.anisotropy);
     const plaqueFrameMat = new THREE.MeshStandardMaterial({
       color: '#1e293b',
@@ -303,7 +378,7 @@ export class BlockPlankScene {
       metalness: 0.25,
     });
     const plaque = new THREE.Mesh(
-      new THREE.BoxGeometry(plaqueW, plaqueH, 0.036),
+      new THREE.BoxGeometry(plaqueW, plaqueH, 0.032),
       [
         plaqueFrameMat,
         plaqueFrameMat,
@@ -313,7 +388,7 @@ export class BlockPlankScene {
         plaqueFrameMat,
       ]
     );
-    plaque.position.set(0, TRACK_WORLD_H * 0.5, TRACK_WORLD_D / 2 + 0.018);
+    plaque.position.set(0, PLINTH_H * 0.5, plinthD / 2 + 0.016);
     plaque.castShadow = true;
     this.stage.scene.add(plaque);
   }
@@ -520,7 +595,9 @@ export class BlockPlankScene {
       this.arrowF.group,
       this.arrowFAB.group,
       this.arrowFBA.group,
-      this.arrowFGround.group
+      this.arrowFGround.group,
+      this.arrowAA.group,
+      this.arrowAB.group
     );
   }
 
@@ -562,22 +639,25 @@ export class BlockPlankScene {
       this.heatTrailMesh.visible = false;
     }
 
-    // Spring-dynamometer & interactive pull handle
+    // Compact spring-dynamometer & interactive pull handle (never clips 6 m stopper)
     const eyeletWorldX = plankWorldX + plankW / 2 + 0.11;
-    const springLen = 0.36 + (this.config.forceN / FORCE_MAX_N) * 0.95;
+    const springLen = 0.24 + (this.config.forceN / FORCE_MAX_N) * 0.56;
     this.pullRigGroup.position.set(eyeletWorldX, plankY, 0);
     this.springMesh.scale.set(springLen, 1, 1);
     this.pullHandleGroup.position.set(springLen + 0.11, 0, 0);
 
-    // 3D Force Vectors
+    // 3D Force Vectors (clamped so F arrow never clips right stopper or exits viewport)
     const showF = this.config.showForces;
-    const forceScale = 0.19; // world units per Newton
+    const forceScale = 0.14; // world units per Newton
+    const arrowFStartX = eyeletWorldX + springLen + 0.24;
+    const maxArrowFLen = Math.max(0.28, 5.28 - arrowFStartX);
+    const arrowFLen = Math.min(this.config.forceN * forceScale, maxArrowFLen);
 
     updateVectorArrow(
       this.arrowF,
-      new THREE.Vector3(eyeletWorldX + springLen + 0.24, plankY, 0),
+      new THREE.Vector3(arrowFStartX, plankY + 0.06, 0),
       1,
-      this.config.forceN * forceScale,
+      arrowFLen,
       showF && this.config.forceN > 0.05
     );
 
@@ -605,6 +685,37 @@ export class BlockPlankScene {
       t.fGround * forceScale,
       showF && t.fGround > 0.05
     );
+
+    // 3D Acceleration Vectors (double-chevron arrows for immediate a_A vs a_B comparison)
+    const accelScale = 0.2;
+    const aaLen = Math.min(2.0, t.aA * accelScale);
+    const abLen = Math.min(2.4, t.aB * accelScale);
+
+    // Subtle emissive pulse on a_A when at the F₂ critical inflection point
+    const critPulse = this.sweepAtCritical
+      ? 0.48 + 0.32 * Math.sin(performance.now() * 0.014)
+      : 0.18;
+    this.arrowAA.mat.emissiveIntensity = critPulse;
+
+    updateVectorArrow(
+      this.arrowAA,
+      new THREE.Vector3(blockWorldX - aaLen * 0.35, blockY + BLOCK_H / 2 + 0.24, 0),
+      1,
+      aaLen,
+      t.aA > 0.02
+    );
+
+    updateVectorArrow(
+      this.arrowAB,
+      new THREE.Vector3(
+        plankWorldX - plankW * 0.34,
+        plankY + PLANK_H / 2 + 0.22,
+        PLANK_D / 2 + 0.08
+      ),
+      1,
+      abLen,
+      t.aB > 0.02
+    );
   }
 
   private emitLabels(): void {
@@ -616,31 +727,55 @@ export class BlockPlankScene {
     const plankY = this.plankGroup.position.y;
     const blockX = this.blockGroup.position.x;
     const blockY = this.blockGroup.position.y;
+    const contactY = plankY + PLANK_H / 2 + PAD_H;
 
-    const springLen = 0.36 + (this.config.forceN / FORCE_MAX_N) * 0.95;
-    const forceArrowLen = this.config.forceN * 0.19;
-    const forceTipX = plankX + plankW / 2 + 0.11 + springLen + 0.24 + forceArrowLen + 0.22;
+    const springLen = 0.24 + (this.config.forceN / FORCE_MAX_N) * 0.56;
+    const arrowFStartX = plankX + plankW / 2 + 0.11 + springLen + 0.24;
+    const maxArrowFLen = Math.max(0.28, 5.28 - arrowFStartX);
+    const arrowFLen = Math.min(this.config.forceN * 0.14, maxArrowFLen);
+    const forceLabelX = Math.min(5.05, arrowFStartX + arrowFLen * 0.65);
 
     const showFriction = this.config.showForces && t.fAB > 0.05;
+    const fABLen = t.fAB * 0.14;
 
     const labels: BlockPlankLabels = {
-      blockA: projectWorldToScreen(new THREE.Vector3(blockX, blockY + BLOCK_H / 2 + 0.28, 0), cam, el),
-      plankB: projectWorldToScreen(
-        new THREE.Vector3(plankX - plankW * 0.12, plankY - 0.34, PLANK_D / 2 + 0.1),
+      // High above block A & its a_A vector arrow (zero overlap with A)
+      blockA: projectWorldToScreen(
+        new THREE.Vector3(blockX, blockY + BLOCK_H / 2 + 0.56, 0),
         cam,
         el
       ),
-      forceF: projectWorldToScreen(new THREE.Vector3(forceTipX, plankY + 0.26, 0), cam, el),
+      // Cleanly below the lower plinth (zero overlap with 1 m / 3 m ruler marks or center plaque)
+      plankB: projectWorldToScreen(
+        new THREE.Vector3(plankX - plankW * 0.22, -0.14, TRACK_WORLD_D / 2 + 0.18),
+        cam,
+        el
+      ),
+      forceF: projectWorldToScreen(
+        new THREE.Vector3(forceLabelX, plankY + 0.38, 0),
+        cam,
+        el
+      ),
+      // Offset cleanly to the RIGHT of block A
       fAB: showFriction
         ? projectWorldToScreen(
-            new THREE.Vector3(blockX + t.fAB * 0.19 * 0.55, plankY + PLANK_H / 2 + 0.34, BLOCK_D / 2 + 0.08),
+            new THREE.Vector3(
+              blockX + BLOCK_W / 2 + Math.max(0.32, fABLen * 0.55),
+              contactY + 0.28,
+              BLOCK_D / 2 + 0.08
+            ),
             cam,
             el
           )
         : { x: 0, y: 0, visible: false },
+      // Offset cleanly to the LEFT of block A, well above the ruler
       fBA: showFriction
         ? projectWorldToScreen(
-            new THREE.Vector3(blockX - t.fAB * 0.19 * 0.55, plankY - 0.28, PLANK_D / 2 + 0.08),
+            new THREE.Vector3(
+              blockX - BLOCK_W / 2 - Math.max(0.36, fABLen * 0.55),
+              contactY + 0.08,
+              PLANK_D / 2 + 0.08
+            ),
             cam,
             el
           )
@@ -669,6 +804,9 @@ export class BlockPlankScene {
       // 1. Check pull handle hit first -> direct force dragging
       const handleHits = this.raycaster.intersectObject(this.pullHandleGroup, true);
       if (handleHits.length > 0) {
+        if (this.sweepActive) {
+          this.stopForceSweep(true);
+        }
         this.dragMode = 'force';
         this.dragStartForceN = this.config.forceN;
         this.raycaster.ray.intersectPlane(this.dragPlane, this.dragIntersect);
@@ -774,20 +912,38 @@ export class BlockPlankScene {
 
   public updateConfig(next: BlockPlankConfig): void {
     const lengthChanged = Math.abs(next.plankLengthM - this.config.plankLengthM) > 1e-4;
+    // Ignore no-op force echo during an active force sweep
+    if (
+      this.sweepActive &&
+      !lengthChanged &&
+      next.blockMassKg === this.config.blockMassKg &&
+      next.plankMassKg === this.config.plankMassKg &&
+      next.mu1 === this.config.mu1 &&
+      next.mu2 === this.config.mu2 &&
+      next.gravity === this.config.gravity &&
+      next.showForces === this.config.showForces
+    ) {
+      return;
+    }
     this.config = { ...next };
     if (lengthChanged) {
       this.rebuildPlankGeometry(next.plankLengthM);
     }
-    const nextTelem = solveBlockPlankAtTime(this.config, this.currentTime);
-    if (this.currentTime > nextTelem.duration) {
-      this.currentTime = nextTelem.duration;
+    if (!this.sweepActive) {
+      const nextTelem = solveBlockPlankAtTime(this.config, this.currentTime);
+      if (this.currentTime > nextTelem.duration) {
+        this.currentTime = nextTelem.duration;
+      }
+      this.telemetry = solveBlockPlankAtTime(this.config, this.currentTime);
     }
-    this.telemetry = solveBlockPlankAtTime(this.config, this.currentTime);
     this.applyGeometryState();
     this.callbacks.onTelemetry(this.telemetry);
   }
 
   public setPlayback(playing: boolean, speed: number): void {
+    if (playing && this.sweepActive) {
+      this.stopForceSweep(true);
+    }
     this.playing = playing;
     this.playbackSpeed = speed;
     if (playing && this.currentTime >= this.telemetry.duration - 1e-4) {
@@ -798,7 +954,38 @@ export class BlockPlankScene {
     }
   }
 
+  public startForceSweep(): void {
+    this.playing = false;
+    this.currentTime = 0;
+    this.sweepActive = true;
+    this.sweepElapsed = 0;
+    this.sweepAtCritical = false;
+    this.sweepXA = 0;
+    this.sweepXB = 0;
+    this.sweepVA = 0;
+    this.sweepVB = 0;
+    this.lastSweepForceEmit = -1;
+    this.config = { ...this.config, forceN: 0 };
+    this.telemetry = solveBlockPlankAtTime(this.config, 0);
+    this.applyGeometryState();
+    this.callbacks.onForceSweepUpdate?.(0, false);
+    this.callbacks.onTelemetry(this.telemetry);
+  }
+
+  public stopForceSweep(notify = false): void {
+    if (!this.sweepActive) return;
+    this.sweepActive = false;
+    this.sweepAtCritical = false;
+    this.applyGeometryState();
+    if (notify) {
+      this.callbacks.onForceSweepEnd?.();
+    }
+  }
+
   public seekTime(t: number): void {
+    if (this.sweepActive) {
+      this.stopForceSweep(true);
+    }
     this.currentTime = Math.max(0, t);
     this.telemetry = solveBlockPlankAtTime(this.config, this.currentTime);
     this.currentTime = this.telemetry.time;
@@ -816,7 +1003,89 @@ export class BlockPlankScene {
     const dt = Math.min(0.05, (now - this.lastFrameTime) / 1000);
     this.lastFrameTime = now;
 
-    if (this.playing) {
+    if (this.sweepActive) {
+      const SWEEP_DURATION = 6.0;
+      this.sweepElapsed = Math.min(SWEEP_DURATION, this.sweepElapsed + dt);
+      const u = this.sweepElapsed / SWEEP_DURATION;
+
+      const baseDyn = evaluateDynamicsAtForce(this.config, 0);
+      const f2 = Math.min(FORCE_MAX_N - 0.5, Math.max(1.0, baseDyn.f2N));
+      const fEnd = Math.min(FORCE_MAX_N, Math.max(8.0, f2 + 3.0));
+
+      let nextF = 0;
+      let atCritical = false;
+      if (u <= 0.42) {
+        nextF = (u / 0.42) * f2;
+      } else if (u <= 0.56) {
+        nextF = f2;
+        atCritical = true;
+      } else {
+        nextF = f2 + ((u - 0.56) / 0.44) * (fEnd - f2);
+      }
+
+      const roundedF = Math.round(nextF * 10) / 10;
+      this.sweepAtCritical = atCritical;
+      this.config = { ...this.config, forceN: roundedF };
+
+      const dyn = evaluateDynamicsAtForce(this.config, nextF);
+      const lAvail = computeAvailableSlideM(this.config.plankLengthM);
+      const maxTravel = computeMaxPlankTravelM(this.config.plankLengthM);
+      const dtSim = dt * 0.28;
+
+      if (this.sweepXB < maxTravel) {
+        if (dyn.regime === 'together' || dyn.regime === 'static') {
+          this.sweepVA += dyn.aA * dtSim;
+          this.sweepVB = this.sweepVA;
+          this.sweepXA += this.sweepVA * dtSim;
+          this.sweepXB = this.sweepXA;
+        } else {
+          this.sweepVA += dyn.aA * dtSim;
+          this.sweepVB += dyn.aB * dtSim;
+          this.sweepXA += this.sweepVA * dtSim;
+          this.sweepXB += this.sweepVB * dtSim;
+        }
+        if (this.sweepXB > maxTravel) {
+          const excess = this.sweepXB - maxTravel;
+          this.sweepXB = maxTravel;
+          this.sweepXA = Math.max(0, this.sweepXA - excess);
+        }
+        if (this.sweepXB - this.sweepXA > lAvail * 0.92) {
+          this.sweepXA = this.sweepXB - lAvail * 0.92;
+        }
+      }
+
+      const xRel = Math.max(0, this.sweepXB - this.sweepXA);
+      const heatQ = this.config.mu1 * this.config.blockMassKg * this.config.gravity * xRel;
+
+      this.telemetry = {
+        ...dyn,
+        time: this.sweepElapsed,
+        duration: SWEEP_DURATION,
+        xADisp: this.sweepXA,
+        xBDisp: this.sweepXB,
+        vA: this.sweepVA,
+        vB: this.sweepVB,
+        xRel,
+        lAvail,
+        heatQ,
+        slippedOff: xRel >= lAvail - 1e-3,
+      };
+
+      this.applyGeometryState();
+      if (now - this.lastTelemetryEmit >= 33 || roundedF !== this.lastSweepForceEmit || u >= 1) {
+        this.lastTelemetryEmit = now;
+        this.lastSweepForceEmit = roundedF;
+        this.callbacks.onForceSweepUpdate?.(roundedF, atCritical);
+        this.callbacks.onTelemetry(this.telemetry);
+      }
+
+      if (u >= 1) {
+        this.sweepActive = false;
+        this.sweepAtCritical = false;
+        this.applyGeometryState();
+        this.callbacks.onForceSweepEnd?.();
+      }
+    } else if (this.playing) {
       this.currentTime += dt * this.playbackSpeed;
       const nextTelem = solveBlockPlankAtTime(this.config, this.currentTime);
       this.telemetry = nextTelem;

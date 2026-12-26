@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Activity,
   BarChart3,
   MoveHorizontal,
   NotebookPen,
@@ -12,6 +13,7 @@ import { NotesSheet } from '../../../core/ui/NotesSheet';
 import { TimelineBar } from '../../../core/ui/TimelineBar';
 import { BlockPlankLabels, BlockPlankScene } from './BlockPlankScene';
 import { AnalysisSheet } from './components/AnalysisSheet';
+import { MiniAFChart } from './components/MiniAFChart';
 import { ParamsPopover } from './components/ParamsPopover';
 import { solveBlockPlankAtTime } from './physics';
 import {
@@ -48,6 +50,8 @@ export const BlockPlankExperiment: React.FC<BlockPlankExperimentProps> = ({
   const [config, setConfig] = useState<BlockPlankConfig>(INITIAL_BLOCK_PLANK_CONFIG);
   const [telemetry, setTelemetry] = useState<BlockPlankTelemetry>(INITIAL_TELEMETRY);
   const [playing, setPlaying] = useState(false);
+  const [sweeping, setSweeping] = useState(false);
+  const [sweepAtCritical, setSweepAtCritical] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [activePreset, setActivePreset] = useState<BlockPlankCameraPresetId>('front');
   const [activePopover, setActivePopover] = useState<'none' | 'notes' | 'data' | 'params'>('none');
@@ -69,9 +73,23 @@ export const BlockPlankExperiment: React.FC<BlockPlankExperimentProps> = ({
         applyProjectedStyle(fBARef.current, labels.fBA);
       },
       onForceDrag: (forceN) => {
+        setSweeping(false);
+        setSweepAtCritical(false);
         setConfig((prev) => ({ ...prev, forceN }));
       },
+      onForceSweepUpdate: (forceN, isAtCritical) => {
+        setSweepAtCritical(isAtCritical);
+        setConfig((prev) =>
+          Math.abs(prev.forceN - forceN) >= 0.05 ? { ...prev, forceN } : prev
+        );
+      },
+      onForceSweepEnd: () => {
+        setSweeping(false);
+        setSweepAtCritical(false);
+      },
       onTogglePlay: () => {
+        setSweeping(false);
+        setSweepAtCritical(false);
         setPlaying((prev) => {
           const next = !prev;
           sceneRef.current?.setPlayback(next, speedRef.current);
@@ -100,6 +118,8 @@ export const BlockPlankExperiment: React.FC<BlockPlankExperimentProps> = ({
   }, [config]);
 
   const handleTogglePlay = useCallback(() => {
+    setSweeping(false);
+    setSweepAtCritical(false);
     setPlaying((prev) => {
       const next = !prev;
       sceneRef.current?.setPlayback(next, speedRef.current);
@@ -107,7 +127,29 @@ export const BlockPlankExperiment: React.FC<BlockPlankExperimentProps> = ({
     });
   }, []);
 
+  const handleToggleSweep = useCallback(() => {
+    setSweeping((prev) => {
+      if (prev) {
+        sceneRef.current?.stopForceSweep(false);
+        setSweepAtCritical(false);
+        return false;
+      }
+      setPlaying(false);
+      sceneRef.current?.startForceSweep();
+      return true;
+    });
+  }, []);
+
+  const handleForceScrub = useCallback((forceN: number) => {
+    sceneRef.current?.stopForceSweep(false);
+    setSweeping(false);
+    setSweepAtCritical(false);
+    setConfig((prev) => ({ ...prev, forceN }));
+  }, []);
+
   const handleSeek = useCallback((t: number) => {
+    setSweeping(false);
+    setSweepAtCritical(false);
     sceneRef.current?.seekTime(t);
   }, []);
 
@@ -120,6 +162,9 @@ export const BlockPlankExperiment: React.FC<BlockPlankExperimentProps> = ({
   }, []);
 
   const handleRestart = useCallback(() => {
+    sceneRef.current?.stopForceSweep(false);
+    setSweeping(false);
+    setSweepAtCritical(false);
     sceneRef.current?.seekTime(0);
     setPlaying(true);
     sceneRef.current?.setPlayback(true, speedRef.current);
@@ -132,6 +177,9 @@ export const BlockPlankExperiment: React.FC<BlockPlankExperimentProps> = ({
   }, []);
 
   const handleReset = useCallback(() => {
+    sceneRef.current?.stopForceSweep(false);
+    setSweeping(false);
+    setSweepAtCritical(false);
     setPlaying(false);
     setSpeed(1);
     setConfig(INITIAL_BLOCK_PLANK_CONFIG);
@@ -143,6 +191,9 @@ export const BlockPlankExperiment: React.FC<BlockPlankExperimentProps> = ({
 
   const handleDemoPreset = useCallback(
     (patch: Partial<BlockPlankConfig>, autoPlay = false) => {
+      sceneRef.current?.stopForceSweep(false);
+      setSweeping(false);
+      setSweepAtCritical(false);
       setConfig((prev) => ({ ...prev, ...patch }));
       sceneRef.current?.seekTime(0);
       if (autoPlay) {
@@ -153,7 +204,7 @@ export const BlockPlankExperiment: React.FC<BlockPlankExperimentProps> = ({
     []
   );
 
-  // Combined center dock: TimelineBar + live Pulling Force F slider
+  // Combined center dock: TimelineBar + live Pulling Force F slider + 1-click Sweep Demo
   const centerDock = (
     <div className="flex flex-col md:flex-row items-center justify-center gap-2">
       <TimelineBar
@@ -168,23 +219,37 @@ export const BlockPlankExperiment: React.FC<BlockPlankExperimentProps> = ({
         onRestart={handleRestart}
       />
 
-      <div className="liquid-glass flex items-center gap-2.5 rounded-full px-3.5 py-2 text-slate-900">
-        <span className="shrink-0 text-[12px] font-semibold text-slate-800">拉力 F</span>
-        <input
-          type="range"
-          className="ios-slider w-24 sm:w-28"
-          min={FORCE_MIN_N}
-          max={FORCE_MAX_N}
-          step={0.1}
-          value={config.forceN}
-          onChange={(e) =>
-            setConfig((prev) => ({ ...prev, forceN: parseFloat(e.target.value) }))
-          }
-          aria-label="水平拉力"
-        />
-        <span className="w-11 shrink-0 text-right text-[12px] font-semibold text-slate-700 tabular-nums">
-          {config.forceN.toFixed(1)} N
-        </span>
+      <div className="flex items-center gap-2">
+        <div className="liquid-glass flex items-center gap-2.5 rounded-full px-3.5 py-2 text-slate-900">
+          <span className="shrink-0 text-[12px] font-semibold text-slate-800">拉力 F</span>
+          <input
+            type="range"
+            className="ios-slider w-24 sm:w-28"
+            min={FORCE_MIN_N}
+            max={FORCE_MAX_N}
+            step={0.1}
+            value={config.forceN}
+            onChange={(e) => handleForceScrub(parseFloat(e.target.value))}
+            aria-label="水平拉力"
+          />
+          <span className="w-11 shrink-0 text-right text-[12px] font-semibold text-slate-700 tabular-nums">
+            {config.forceN.toFixed(1)} N
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleToggleSweep}
+          className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-semibold transition-all duration-200 active:scale-95 cursor-pointer ${
+            sweeping
+              ? 'bg-slate-900/92 text-white shadow-md backdrop-blur-xl'
+              : 'liquid-glass text-rose-700 hover:text-rose-800'
+          }`}
+          title="自动扫描拉力 F 演示共速到相对滑动的临界拐点"
+        >
+          <Activity className="h-3.5 w-3.5" />
+          {sweeping ? '停止扫力' : '扫力演示'}
+        </button>
       </div>
     </div>
   );
@@ -235,6 +300,21 @@ export const BlockPlankExperiment: React.FC<BlockPlankExperimentProps> = ({
           f<sub>BA</sub> {telemetry.fAB.toFixed(1)} N
         </div>
       </div>
+
+      {/* Always-Accessible Floating Mini a-F Chart (Desktop top-left below Home button) */}
+      {!focusMode && (
+        <div
+          className="hidden sm:block fixed left-6 top-[72px] z-20"
+          style={{ paddingTop: 'env(safe-area-inset-top)' }}
+        >
+          <MiniAFChart
+            config={config}
+            telemetry={telemetry}
+            isAtCritical={sweepAtCritical}
+            onForceScrub={handleForceScrub}
+          />
+        </div>
+      )}
 
       {/* Top-Right Floating Glass Controls (top-left kept clear for Home button) */}
       {!focusMode && (

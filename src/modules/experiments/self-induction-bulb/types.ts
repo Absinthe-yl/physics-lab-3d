@@ -64,20 +64,20 @@ export const SELF_INDUCTION_CAMERA_PRESETS: CameraPresetConfig[] = [
   {
     id: 'front',
     label: '正视',
-    position: [0.0, 5.4, 7.6],
-    target: [0.0, 0.45, 0.05],
+    position: [0.0, 6.6, 10.2],
+    target: [0.0, 0.22, 0.05],
   },
   {
     id: 'top',
     label: '俯视',
-    position: [0.0, 9.2, 1.35],
-    target: [0.0, 0.25, 0.0],
+    position: [0.0, 11.2, 1.65],
+    target: [0.0, 0.22, 0.0],
   },
   {
     id: 'bulb',
     label: '近景',
-    position: [1.65, 2.55, 3.85],
-    target: [0.05, 0.65, -0.35],
+    position: [1.9, 2.9, 4.6],
+    target: [0.05, 0.6, -0.35],
   },
 ];
 

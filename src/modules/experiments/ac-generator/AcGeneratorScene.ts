@@ -106,7 +106,7 @@ export class AcGeneratorScene {
   private anchorCD = new THREE.Object3D();
   private readonly anchorNeutral = new THREE.Vector3(0, AXIS_Y + 1.46, COIL_CENTER_Z);
   private readonly anchorFieldB = new THREE.Vector3(-1.05, AXIS_Y + 0.92, COIL_CENTER_Z + 0.55);
-  private readonly anchorSlipRings = new THREE.Vector3(0, AXIS_Y - 0.62, 1.0);
+  private readonly anchorSlipRings = new THREE.Vector3(1.05, 1.02, 1.15);
   private readonly tempVec = new THREE.Vector3();
 
   // Direct 3D dragging state (coil or crank handle)
@@ -548,8 +548,8 @@ export class AcGeneratorScene {
     this.vectorsGroup.add(this.velocityArrowCD);
 
     // 3D DOM pill anchors attached to rotorGroup
-    this.anchorAB.position.set(0, -COIL_R - 0.26, COIL_CENTER_Z);
-    this.anchorCD.position.set(0, COIL_R + 0.26, COIL_CENTER_Z);
+    this.anchorAB.position.set(0, -COIL_R - 0.26, COIL_CENTER_Z - 0.15);
+    this.anchorCD.position.set(0, COIL_R + 0.26, COIL_CENTER_Z - 0.15);
     this.rotorGroup.add(this.anchorAB);
     this.rotorGroup.add(this.anchorCD);
 
@@ -684,24 +684,29 @@ export class AcGeneratorScene {
     const galvPosWorld = galvPosLocal.clone().applyMatrix4(galvGroup.matrixWorld);
     const galvNegWorld = galvNegLocal.clone().applyMatrix4(galvGroup.matrixWorld);
 
-    // Insulated curved cables connecting carbon brushes to galvanometer
+    // Insulated curved cables lying neatly on the aluminum top plate
+    const deckWireY = baseH + 0.075;
     const redWireCurve = new THREE.CatmullRomCurve3([
       brushTerminals[0],
-      new THREE.Vector3(1.45, baseH + 0.12, 0.85),
-      new THREE.Vector3(2.8, baseH + 0.1, 2.38),
+      new THREE.Vector3(1.35, deckWireY, 0.74),
+      new THREE.Vector3(2.55, deckWireY, 0.78),
+      new THREE.Vector3(3.56, deckWireY, 1.32),
+      new THREE.Vector3(3.5, deckWireY, 1.98),
+      new THREE.Vector3(3.16, deckWireY + 0.02, 2.2),
       galvPosWorld,
     ]);
     scene.add(
       new THREE.Mesh(
-        new THREE.TubeGeometry(redWireCurve, 32, 0.03, 12, false),
+        new THREE.TubeGeometry(redWireCurve, 44, 0.03, 12, false),
         new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.55 })
       )
     );
 
     const blueWireCurve = new THREE.CatmullRomCurve3([
       brushTerminals[1],
-      new THREE.Vector3(1.35, baseH + 0.12, 1.58),
-      new THREE.Vector3(1.9, baseH + 0.1, 2.28),
+      new THREE.Vector3(1.16, deckWireY, 1.34),
+      new THREE.Vector3(1.46, deckWireY, 1.88),
+      new THREE.Vector3(1.74, deckWireY + 0.02, 2.04),
       galvNegWorld,
     ]);
     scene.add(

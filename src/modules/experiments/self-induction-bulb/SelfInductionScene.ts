@@ -160,11 +160,11 @@ export class SelfInductionScene {
 
   // 3D anchor points for floating glass pills
   private switchAnchor = new THREE.Vector3(1.45, DECK_Y + 0.92, BOTTOM_Z);
-  private cutoffCoilAnchor = new THREE.Vector3(0, DECK_Y + 0.96, BACK_Z);
-  private cutoffBulbAnchor = new THREE.Vector3(0, DECK_Y + 1.24, MID_Z);
-  private turnonCoilAnchor = new THREE.Vector3(1.15, DECK_Y + 0.96, BACK_Z);
+  private cutoffCoilAnchor = new THREE.Vector3(0, DECK_Y + 1.05, BACK_Z);
+  private cutoffBulbAnchor = new THREE.Vector3(1.18, DECK_Y + 0.82, MID_Z + 0.12);
+  private turnonCoilAnchor = new THREE.Vector3(1.15, DECK_Y + 1.05, BACK_Z);
   private turnonBulbAAnchor = new THREE.Vector3(-1.15, DECK_Y + 1.24, BACK_Z);
-  private turnonBulbBAnchor = new THREE.Vector3(-1.15, DECK_Y + 1.24, MID_Z);
+  private turnonBulbBAnchor = new THREE.Vector3(-1.72, DECK_Y + 0.78, MID_Z + 0.15);
 
   private upVec = new THREE.Vector3(0, 1, 0);
   private tmpPos = new THREE.Vector3();
@@ -841,9 +841,10 @@ export class SelfInductionScene {
     const reverse = signedCurrentA < 0;
 
     for (let i = 0; i < n; i++) {
-      const u = (i / n + track.phase) % 1;
-      track.curve.getPointAt(u, this.tmpPos);
-      track.curve.getTangentAt(u, this.tmpTan);
+      const u = Math.min(0.999, Math.max(0.001, (i / n + track.phase) % 1));
+      const p = track.curve.getPointAt(u, this.tmpPos);
+      const tan = track.curve.getTangentAt(u, this.tmpTan);
+      if (!p || !tan) continue;
       if (reverse) this.tmpTan.negate();
 
       const m = track.markers[i];
@@ -876,8 +877,9 @@ export class SelfInductionScene {
     // Main battery + switch wires (only carry current when switch S is closed)
     const mainLeftPts: [number, number, number][] = [
       [-1.95, DECK_Y + 0.74, BOTTOM_Z],
-      [-BUS_X, DECK_Y + 0.74, BOTTOM_Z],
-      [-BUS_X, WIRE_Y, BOTTOM_Z],
+      [-2.42, DECK_Y + 0.68, 1.24],
+      [-BUS_X, DECK_Y + 0.46, 0.96],
+      [-BUS_X, WIRE_Y + 0.06, 0.48],
       [-BUS_X, WIRE_Y, MID_Z],
     ];
     const mainRightPts: [number, number, number][] = [
@@ -988,8 +990,9 @@ export class SelfInductionScene {
     // Main battery + switch wires
     const mainLeftPts: [number, number, number][] = [
       [-1.95, DECK_Y + 0.74, BOTTOM_Z],
-      [-BUS_X, DECK_Y + 0.74, BOTTOM_Z],
-      [-BUS_X, WIRE_Y, BOTTOM_Z],
+      [-2.42, DECK_Y + 0.68, 1.24],
+      [-BUS_X, DECK_Y + 0.46, 0.96],
+      [-BUS_X, WIRE_Y + 0.06, 0.48],
       [-BUS_X, WIRE_Y, MID_Z],
     ];
     const mainRightPts: [number, number, number][] = [
