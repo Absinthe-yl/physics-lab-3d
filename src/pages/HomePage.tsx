@@ -6,10 +6,12 @@ import {
   Flame,
   GraduationCap,
   Search,
+  Smartphone,
   Sun,
   X,
   Zap,
 } from 'lucide-react';
+import { isNativeApp } from '../core/native/capacitorBridge';
 import {
   matchesModuleQuery,
   PHYSICS_SUBJECTS,
@@ -241,9 +243,20 @@ export const HomePage: React.FC<HomePageProps> = ({
             <h1 className="text-[24px] font-semibold tracking-tight text-slate-900 sm:text-[28px] lg:text-[32px]">
               高中物理 3D 实验室
             </h1>
-            <p className="mt-1.5 text-[12px] font-medium text-slate-500 sm:text-[12.5px]">
-              联系我们QQ群：720494299
-            </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
+              <p className="text-[12px] font-medium text-slate-500 sm:text-[12.5px]">
+                联系我们QQ群：720494299
+              </p>
+              {!isNativeApp() && (
+                <a
+                  href="#/download"
+                  className="liquid-glass inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11.5px] font-medium text-slate-700 transition hover:text-slate-950 active:scale-95"
+                >
+                  <Smartphone className="h-3 w-3 text-slate-500" />
+                  下载安卓版
+                </a>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
