@@ -416,128 +416,126 @@ export const LeverExperiment: React.FC<LeverExperimentProps> = ({
       </div>
 
       {/* iOS 26 Minimal Top-Right Floating Glass Controls */}
-      {!focusMode && (
-        <div
-          className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-20 flex flex-col items-end gap-2.5"
-          style={{ paddingTop: 'env(safe-area-inset-top)' }}
-        >
-          <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => setActivePopover((p) => (p === 'notes' ? 'none' : 'notes'))}
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'notes'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <NotebookPen className="hidden sm:block h-3.5 w-3.5" />
-              笔记
-            </button>
+      <div
+        className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-20 flex flex-col items-end gap-2.5"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
+        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => setActivePopover((p) => (p === 'notes' ? 'none' : 'notes'))}
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'notes'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <NotebookPen className="hidden sm:block h-3.5 w-3.5" />
+            笔记
+          </button>
 
-            <button
-              type="button"
-              onClick={() => handleConfigPatch({ showVectors: !config.showVectors })}
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                config.showVectors
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <MoveVertical className="hidden sm:block h-3.5 w-3.5" />
-              力臂
-            </button>
+          <button
+            type="button"
+            onClick={() => handleConfigPatch({ showVectors: !config.showVectors })}
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              config.showVectors
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <MoveVertical className="hidden sm:block h-3.5 w-3.5" />
+            力臂
+          </button>
 
-            <button
-              type="button"
-              onClick={() => setActivePopover((p) => (p === 'level' ? 'none' : 'level'))}
-              className={`relative flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'level'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <SlidersHorizontal className="hidden sm:block h-3.5 w-3.5" />
-              调平
-              {nutsOffset && (
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-              )}
-            </button>
+          <button
+            type="button"
+            onClick={() => setActivePopover((p) => (p === 'level' ? 'none' : 'level'))}
+            className={`relative flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'level'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <SlidersHorizontal className="hidden sm:block h-3.5 w-3.5" />
+            调平
+            {nutsOffset && (
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+            )}
+          </button>
 
-            <button
-              type="button"
-              onClick={() => setActivePopover((p) => (p === 'data' ? 'none' : 'data'))}
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'data'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <BarChart3 className="hidden sm:block h-3.5 w-3.5" />
-              数据
-              {records.length > 0 && (
-                <span
-                  className={`rounded-full px-1.5 py-0.2 text-[11px] tabular-nums ${
-                    activePopover === 'data'
-                      ? 'bg-white/20 text-white'
-                      : 'bg-slate-900/8 text-slate-700'
-                  }`}
-                >
-                  {records.length}
-                </span>
-              )}
-            </button>
+          <button
+            type="button"
+            onClick={() => setActivePopover((p) => (p === 'data' ? 'none' : 'data'))}
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'data'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <BarChart3 className="hidden sm:block h-3.5 w-3.5" />
+            数据
+            {records.length > 0 && (
+              <span
+                className={`rounded-full px-1.5 py-0.2 text-[11px] tabular-nums ${
+                  activePopover === 'data'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-slate-900/8 text-slate-700'
+                }`}
+              >
+                {records.length}
+              </span>
+            )}
+          </button>
 
-            <button
-              type="button"
-              onClick={handleReset}
-              title="重置"
-              aria-label="重置"
-              className="liquid-glass flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700 transition hover:text-slate-950 active:scale-95 cursor-pointer"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
-          </div>
-
-          {activePopover === 'notes' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <NotesSheet
-                moduleId="lever-balance"
-                moduleTitle="杠杆平衡"
-                onClose={() => setActivePopover('none')}
-              />
-            </div>
-          )}
-
-          {activePopover === 'data' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <DataSheet
-                config={config}
-                telemetry={telemetry}
-                records={records}
-                onGravityChange={(g) => handleConfigPatch({ gravity: g })}
-                onRecord={handleRecord}
-                onClearRecords={() => setRecords([])}
-                onDeleteRecord={(id) =>
-                  setRecords((prev) => prev.filter((item) => item.id !== id))
-                }
-                onClose={() => setActivePopover('none')}
-              />
-            </div>
-          )}
-
-          {activePopover === 'level' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <LevelPopover
-                config={config}
-                onChange={handleConfigPatch}
-                onLevelPractice={handleLevelPractice}
-                onClose={() => setActivePopover('none')}
-              />
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={handleReset}
+            title="重置"
+            aria-label="重置"
+            className="liquid-glass flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700 transition hover:text-slate-950 active:scale-95 cursor-pointer"
+          >
+            <RotateCcw className="h-4 w-4" />
+          </button>
         </div>
-      )}
+
+        {activePopover === 'notes' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <NotesSheet
+              moduleId="lever-balance"
+              moduleTitle="杠杆平衡"
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
+
+        {activePopover === 'data' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <DataSheet
+              config={config}
+              telemetry={telemetry}
+              records={records}
+              onGravityChange={(g) => handleConfigPatch({ gravity: g })}
+              onRecord={handleRecord}
+              onClearRecords={() => setRecords([])}
+              onDeleteRecord={(id) =>
+                setRecords((prev) => prev.filter((item) => item.id !== id))
+              }
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
+
+        {activePopover === 'level' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <LevelPopover
+              config={config}
+              onChange={handleConfigPatch}
+              onLevelPractice={handleLevelPractice}
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
+      </div>
 
       {/* Bottom Floating Liquid Glass Dock & Camera Presets */}
       <BottomStageBar

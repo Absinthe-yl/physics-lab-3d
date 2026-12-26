@@ -325,317 +325,315 @@ export const CaliperMicrometerExperiment: React.FC<CaliperMicrometerExperimentPr
       <div ref={stageRef} className="absolute inset-0 h-full w-full" />
 
       {/* Top-Right Floating Liquid Glass Controls (top-left kept clear for Home button) */}
-      {!focusMode && (
-        <div
-          className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-20 flex flex-col items-end gap-2.5"
-          style={{ paddingTop: 'env(safe-area-inset-top)' }}
-        >
-          <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
-            {/* Instrument Switcher Pill */}
-            <div className="liquid-glass flex h-9 sm:h-10 items-center gap-0.5 rounded-full p-1 text-[12px] font-medium">
-              {(
-                [
-                  { id: 'caliper' as InstrumentType, label: '游标卡尺' },
-                  { id: 'micrometer' as InstrumentType, label: '螺旋测微器' },
-                ] as const
-              ).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSwitchInstrument(item.id)}
-                  className={`rounded-full px-2.5 sm:px-3 py-1 transition cursor-pointer ${
-                    config.instrument === item.id
-                      ? 'liquid-glass-active font-semibold text-slate-900'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Self-Test Quiz Mode Toggle */}
-            <button
-              type="button"
-              onClick={handleToggleQuiz}
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                quiz.active
-                  ? 'bg-blue-600 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <ClipboardCheck className="hidden sm:block h-3.5 w-3.5" />
-              出题自测
-            </button>
-
-            {/* Reading Breakdown Popover Button */}
-            <button
-              type="button"
-              disabled={hideReading}
-              onClick={() =>
-                setActivePopover((p) => (p === 'reading' ? 'none' : 'reading'))
-              }
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-                activePopover === 'reading'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <Ruler className="hidden sm:block h-3.5 w-3.5" />
-              读数
-            </button>
-
-            {/* Notes Button */}
-            <button
-              type="button"
-              onClick={() =>
-                setActivePopover((p) => (p === 'notes' ? 'none' : 'notes'))
-              }
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'notes'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <NotebookPen className="hidden sm:block h-3.5 w-3.5" />
-              笔记
-            </button>
-
-            {/* Reset Button */}
-            <button
-              type="button"
-              onClick={handleReset}
-              title="重置"
-              aria-label="重置"
-              className="liquid-glass flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700 transition hover:text-slate-950 active:scale-95 cursor-pointer"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
+      <div
+        className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-20 flex flex-col items-end gap-2.5"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
+        <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+          {/* Instrument Switcher Pill */}
+          <div className="liquid-glass flex h-9 sm:h-10 items-center gap-0.5 rounded-full p-1 text-[12px] font-medium">
+            {(
+              [
+                { id: 'caliper' as InstrumentType, label: '游标卡尺' },
+                { id: 'micrometer' as InstrumentType, label: '螺旋测微器' },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSwitchInstrument(item.id)}
+                className={`rounded-full px-2.5 sm:px-3 py-1 transition cursor-pointer ${
+                  config.instrument === item.id
+                    ? 'liquid-glass-active font-semibold text-slate-900'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
 
-          {/* Self-Test Quiz Floating Glass Card */}
-          {quiz.active && activePopover === 'none' && (
-            <div className="liquid-glass-sheet pointer-events-auto w-full max-w-[356px] sm:w-[348px] rounded-[26px] p-4 sm:p-5 text-slate-900 select-text">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <div>
-                  <div className="text-[14.5px] font-semibold tracking-tight text-slate-900">
-                    出题自测
-                  </div>
-                  <div className="mt-0.5 text-[11.5px] font-medium text-slate-500">
-                    {isCaliper
-                      ? `${config.divisions} 分度 游标卡尺（不估读）`
-                      : '螺旋测微器（估读至 0.001 mm）'}
-                  </div>
+          {/* Self-Test Quiz Mode Toggle */}
+          <button
+            type="button"
+            onClick={handleToggleQuiz}
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              quiz.active
+                ? 'bg-blue-600 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <ClipboardCheck className="hidden sm:block h-3.5 w-3.5" />
+            出题自测
+          </button>
+
+          {/* Reading Breakdown Popover Button */}
+          <button
+            type="button"
+            disabled={hideReading}
+            onClick={() =>
+              setActivePopover((p) => (p === 'reading' ? 'none' : 'reading'))
+            }
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+              activePopover === 'reading'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <Ruler className="hidden sm:block h-3.5 w-3.5" />
+            读数
+          </button>
+
+          {/* Notes Button */}
+          <button
+            type="button"
+            onClick={() =>
+              setActivePopover((p) => (p === 'notes' ? 'none' : 'notes'))
+            }
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'notes'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <NotebookPen className="hidden sm:block h-3.5 w-3.5" />
+            笔记
+          </button>
+
+          {/* Reset Button */}
+          <button
+            type="button"
+            onClick={handleReset}
+            title="重置"
+            aria-label="重置"
+            className="liquid-glass flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700 transition hover:text-slate-950 active:scale-95 cursor-pointer"
+          >
+            <RotateCcw className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Self-Test Quiz Floating Glass Card */}
+        {quiz.active && activePopover === 'none' && (
+          <div className="liquid-glass-sheet pointer-events-auto w-full max-w-[356px] sm:w-[348px] rounded-[26px] p-4 sm:p-5 text-slate-900 select-text">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div>
+                <div className="text-[14.5px] font-semibold tracking-tight text-slate-900">
+                  出题自测
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => startNewQuiz(config.instrument, config.divisions)}
-                    className="flex h-7 items-center gap-1 rounded-full bg-slate-900/[0.06] px-2.5 text-[11.5px] font-medium text-slate-700 transition hover:bg-slate-900/[0.12] cursor-pointer"
-                  >
-                    <RefreshCw className="h-3 w-3" />
-                    换一题
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setQuiz(INITIAL_QUIZ)}
-                    aria-label="退出自测"
-                    className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/[0.05] text-slate-500 transition hover:bg-slate-900/[0.1] hover:text-slate-800 cursor-pointer"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
+                <div className="mt-0.5 text-[11.5px] font-medium text-slate-500">
+                  {isCaliper
+                    ? `${config.divisions} 分度 游标卡尺（不估读）`
+                    : '螺旋测微器（估读至 0.001 mm）'}
                 </div>
               </div>
-
-              <form onSubmit={handleSubmitQuiz} className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={quiz.inputValue}
-                      onChange={(e) =>
-                        setQuiz((prev) => ({
-                          ...prev,
-                          inputValue: e.target.value,
-                        }))
-                      }
-                      placeholder={
-                        isCaliper
-                          ? config.divisions === 10
-                            ? '例如 14.3'
-                            : '例如 14.35'
-                          : '例如 4.734'
-                      }
-                      className="w-full rounded-2xl bg-white/85 py-2.5 pl-3.5 pr-12 text-[15px] font-semibold text-slate-900 ring-1 ring-slate-900/10 placeholder:font-normal placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-blue-500/50 tabular-nums"
-                    />
-                    <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[12.5px] font-semibold text-slate-400">
-                      mm
-                    </span>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="h-[42px] shrink-0 rounded-2xl bg-slate-900 px-4 text-[13px] font-semibold text-white transition hover:bg-slate-800 active:scale-95 cursor-pointer"
-                  >
-                    核对
-                  </button>
-                </div>
-
-                {quiz.submitted && (
-                  <div
-                    className={`rounded-2xl p-3 text-[12.5px] leading-relaxed ring-1 ${
-                      quiz.verdict === 'correct'
-                        ? 'bg-emerald-50/90 text-emerald-900 ring-emerald-200/80'
-                        : quiz.verdict === 'format'
-                          ? 'bg-amber-50/90 text-amber-900 ring-amber-200/80'
-                          : 'bg-rose-50/90 text-rose-900 ring-rose-200/80'
-                    }`}
-                  >
-                    <div className="flex items-start gap-2">
-                      {quiz.verdict === 'correct' ? (
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                      ) : (
-                        <XCircle
-                          className={`mt-0.5 h-4 w-4 shrink-0 ${
-                            quiz.verdict === 'format'
-                              ? 'text-amber-600'
-                              : 'text-rose-600'
-                          }`}
-                        />
-                      )}
-                      <span className="font-medium tabular-nums">{quiz.feedback}</span>
-                    </div>
-                  </div>
-                )}
-              </form>
-            </div>
-          )}
-
-          {/* Reading Breakdown Floating Glass Card */}
-          {activePopover === 'reading' && !hideReading && (
-            <div className="liquid-glass-sheet pointer-events-auto w-full max-w-[356px] sm:w-[344px] rounded-[26px] p-4 sm:p-5 text-slate-900 select-text">
-              <div className="mb-3 flex items-center justify-between">
-                <div className="text-[14.5px] font-semibold tracking-tight text-slate-900">
-                  {isCaliper ? '游标卡尺读数' : '螺旋测微器读数'}
-                </div>
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setActivePopover('none')}
-                  aria-label="关闭"
+                  onClick={() => startNewQuiz(config.instrument, config.divisions)}
+                  className="flex h-7 items-center gap-1 rounded-full bg-slate-900/[0.06] px-2.5 text-[11.5px] font-medium text-slate-700 transition hover:bg-slate-900/[0.12] cursor-pointer"
+                >
+                  <RefreshCw className="h-3 w-3" />
+                  换一题
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setQuiz(INITIAL_QUIZ)}
+                  aria-label="退出自测"
                   className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/[0.05] text-slate-500 transition hover:bg-slate-900/[0.1] hover:text-slate-800 cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
+            </div>
 
-              {/* Primary focal readout */}
-              <div className="mb-3.5 rounded-[20px] bg-white/75 px-4 py-3.5 ring-1 ring-white/90">
-                <div className="text-[11px] font-medium text-slate-500">
-                  {isCaliper
-                    ? `${caliperReading.divisions} 分度  精度 ${caliperReading.precisionMm.toFixed(caliperReading.decimalPlaces)} mm`
-                    : '螺距 0.5 mm  分度值 0.01 mm'}
-                </div>
-                <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="text-[32px] font-bold tracking-tight text-slate-950 tabular-nums leading-none">
-                    {isCaliper
-                      ? caliperReading.formattedMm
-                      : micrometerReading.formattedMm}
+            <form onSubmit={handleSubmitQuiz} className="space-y-3">
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={quiz.inputValue}
+                    onChange={(e) =>
+                      setQuiz((prev) => ({
+                        ...prev,
+                        inputValue: e.target.value,
+                      }))
+                    }
+                    placeholder={
+                      isCaliper
+                        ? config.divisions === 10
+                          ? '例如 14.3'
+                          : '例如 14.35'
+                        : '例如 4.734'
+                    }
+                    className="w-full rounded-2xl bg-white/85 py-2.5 pl-3.5 pr-12 text-[15px] font-semibold text-slate-900 ring-1 ring-slate-900/10 placeholder:font-normal placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-blue-500/50 tabular-nums"
+                  />
+                  <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[12.5px] font-semibold text-slate-400">
+                    mm
                   </span>
-                  <span className="text-[14px] font-semibold text-slate-500">mm</span>
                 </div>
-                <div className="mt-2 border-t border-slate-900/[0.07] pt-2 text-[12px] font-medium text-blue-800 tabular-nums">
-                  {isCaliper
-                    ? caliperReading.formulaText
-                    : micrometerReading.formulaText}
-                </div>
+
+                <button
+                  type="submit"
+                  className="h-[42px] shrink-0 rounded-2xl bg-slate-900 px-4 text-[13px] font-semibold text-white transition hover:bg-slate-800 active:scale-95 cursor-pointer"
+                >
+                  核对
+                </button>
               </div>
 
-              {/* Step-by-step decomposition */}
-              {isCaliper ? (
-                <div className="space-y-2 text-[12.5px]">
-                  <div className="flex items-center justify-between rounded-2xl bg-white/60 px-3.5 py-2.5 ring-1 ring-white/80">
-                    <span className="text-slate-600">主尺读数 M</span>
-                    <span className="font-semibold text-slate-900 tabular-nums">
-                      {caliperReading.mainScaleMm} mm
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between rounded-2xl bg-white/60 px-3.5 py-2.5 ring-1 ring-white/80">
-                    <span className="text-slate-600">对齐游标格数 k</span>
-                    <span className="font-semibold text-rose-700 tabular-nums">
-                      第 {caliperReading.alignedIndex} 格
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between rounded-2xl bg-white/60 px-3.5 py-2.5 ring-1 ring-white/80">
-                    <span className="text-slate-600">游标读数</span>
-                    <span className="font-semibold text-slate-900 tabular-nums">
-                      {caliperReading.vernierMm.toFixed(caliperReading.decimalPlaces)} mm
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1.5 text-[12px]">
-                    <span className="text-slate-600">显示对齐指示线</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setConfig((prev) => ({
-                          ...prev,
-                          showAlignmentHint: !prev.showAlignmentHint,
-                        }))
-                      }
-                      className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition cursor-pointer ${
-                        config.showAlignmentHint
-                          ? 'bg-slate-900 text-white'
-                          : 'bg-slate-900/[0.07] text-slate-600'
-                      }`}
-                    >
-                      {config.showAlignmentHint ? '已开启' : '已隐藏'}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-2 text-[12.5px]">
-                  <div className="flex items-center justify-between rounded-2xl bg-white/60 px-3.5 py-2.5 ring-1 ring-white/80">
-                    <span className="text-slate-600">固定刻度</span>
-                    <span className="font-semibold text-slate-900 tabular-nums">
-                      {micrometerReading.fixedSleeveMm.toFixed(1)} mm
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between rounded-2xl bg-white/60 px-3.5 py-2.5 ring-1 ring-white/80">
-                    <span className="text-slate-600">半毫米刻线状态</span>
-                    <span
-                      className={`font-semibold ${
-                        micrometerReading.halfTickExposed
-                          ? 'text-rose-700'
-                          : 'text-slate-600'
-                      }`}
-                    >
-                      {micrometerReading.halfTickExposed ? '已露出 (+0.5 mm)' : '未露出'}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between rounded-2xl bg-white/60 px-3.5 py-2.5 ring-1 ring-white/80">
-                    <span className="text-slate-600">可动刻度（含估读）</span>
-                    <span className="font-semibold text-blue-700 tabular-nums">
-                      {micrometerReading.thimbleDivisions.toFixed(1)} 格 ({micrometerReading.thimbleMm.toFixed(3)} mm)
-                    </span>
+              {quiz.submitted && (
+                <div
+                  className={`rounded-2xl p-3 text-[12.5px] leading-relaxed ring-1 ${
+                    quiz.verdict === 'correct'
+                      ? 'bg-emerald-50/90 text-emerald-900 ring-emerald-200/80'
+                      : quiz.verdict === 'format'
+                        ? 'bg-amber-50/90 text-amber-900 ring-amber-200/80'
+                        : 'bg-rose-50/90 text-rose-900 ring-rose-200/80'
+                  }`}
+                >
+                  <div className="flex items-start gap-2">
+                    {quiz.verdict === 'correct' ? (
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    ) : (
+                      <XCircle
+                        className={`mt-0.5 h-4 w-4 shrink-0 ${
+                          quiz.verdict === 'format'
+                            ? 'text-amber-600'
+                            : 'text-rose-600'
+                        }`}
+                      />
+                    )}
+                    <span className="font-medium tabular-nums">{quiz.feedback}</span>
                   </div>
                 </div>
               )}
-            </div>
-          )}
+            </form>
+          </div>
+        )}
 
-          {/* Notes Sheet */}
-          {activePopover === 'notes' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <NotesSheet
-                moduleId="caliper-micrometer"
-                moduleTitle="游标卡尺与螺旋测微器读数"
-                onClose={() => setActivePopover('none')}
-              />
+        {/* Reading Breakdown Floating Glass Card */}
+        {activePopover === 'reading' && !hideReading && (
+          <div className="liquid-glass-sheet pointer-events-auto w-full max-w-[356px] sm:w-[344px] rounded-[26px] p-4 sm:p-5 text-slate-900 select-text">
+            <div className="mb-3 flex items-center justify-between">
+              <div className="text-[14.5px] font-semibold tracking-tight text-slate-900">
+                {isCaliper ? '游标卡尺读数' : '螺旋测微器读数'}
+              </div>
+              <button
+                type="button"
+                onClick={() => setActivePopover('none')}
+                aria-label="关闭"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/[0.05] text-slate-500 transition hover:bg-slate-900/[0.1] hover:text-slate-800 cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
             </div>
-          )}
-        </div>
-      )}
+
+            {/* Primary focal readout */}
+            <div className="mb-3.5 rounded-[20px] bg-white/75 px-4 py-3.5 ring-1 ring-white/90">
+              <div className="text-[11px] font-medium text-slate-500">
+                {isCaliper
+                  ? `${caliperReading.divisions} 分度  精度 ${caliperReading.precisionMm.toFixed(caliperReading.decimalPlaces)} mm`
+                  : '螺距 0.5 mm  分度值 0.01 mm'}
+              </div>
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <span className="text-[32px] font-bold tracking-tight text-slate-950 tabular-nums leading-none">
+                  {isCaliper
+                    ? caliperReading.formattedMm
+                    : micrometerReading.formattedMm}
+                </span>
+                <span className="text-[14px] font-semibold text-slate-500">mm</span>
+              </div>
+              <div className="mt-2 border-t border-slate-900/[0.07] pt-2 text-[12px] font-medium text-blue-800 tabular-nums">
+                {isCaliper
+                  ? caliperReading.formulaText
+                  : micrometerReading.formulaText}
+              </div>
+            </div>
+
+            {/* Step-by-step decomposition */}
+            {isCaliper ? (
+              <div className="space-y-2 text-[12.5px]">
+                <div className="flex items-center justify-between rounded-2xl bg-white/60 px-3.5 py-2.5 ring-1 ring-white/80">
+                  <span className="text-slate-600">主尺读数 M</span>
+                  <span className="font-semibold text-slate-900 tabular-nums">
+                    {caliperReading.mainScaleMm} mm
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-2xl bg-white/60 px-3.5 py-2.5 ring-1 ring-white/80">
+                  <span className="text-slate-600">对齐游标格数 k</span>
+                  <span className="font-semibold text-rose-700 tabular-nums">
+                    第 {caliperReading.alignedIndex} 格
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-2xl bg-white/60 px-3.5 py-2.5 ring-1 ring-white/80">
+                  <span className="text-slate-600">游标读数</span>
+                  <span className="font-semibold text-slate-900 tabular-nums">
+                    {caliperReading.vernierMm.toFixed(caliperReading.decimalPlaces)} mm
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between pt-1.5 text-[12px]">
+                  <span className="text-slate-600">显示对齐指示线</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfig((prev) => ({
+                        ...prev,
+                        showAlignmentHint: !prev.showAlignmentHint,
+                      }))
+                    }
+                    className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition cursor-pointer ${
+                      config.showAlignmentHint
+                        ? 'bg-slate-900 text-white'
+                        : 'bg-slate-900/[0.07] text-slate-600'
+                    }`}
+                  >
+                    {config.showAlignmentHint ? '已开启' : '已隐藏'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2 text-[12.5px]">
+                <div className="flex items-center justify-between rounded-2xl bg-white/60 px-3.5 py-2.5 ring-1 ring-white/80">
+                  <span className="text-slate-600">固定刻度</span>
+                  <span className="font-semibold text-slate-900 tabular-nums">
+                    {micrometerReading.fixedSleeveMm.toFixed(1)} mm
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-2xl bg-white/60 px-3.5 py-2.5 ring-1 ring-white/80">
+                  <span className="text-slate-600">半毫米刻线状态</span>
+                  <span
+                    className={`font-semibold ${
+                      micrometerReading.halfTickExposed
+                        ? 'text-rose-700'
+                        : 'text-slate-600'
+                    }`}
+                  >
+                    {micrometerReading.halfTickExposed ? '已露出 (+0.5 mm)' : '未露出'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-2xl bg-white/60 px-3.5 py-2.5 ring-1 ring-white/80">
+                  <span className="text-slate-600">可动刻度（含估读）</span>
+                  <span className="font-semibold text-blue-700 tabular-nums">
+                    {micrometerReading.thimbleDivisions.toFixed(1)} 格 ({micrometerReading.thimbleMm.toFixed(3)} mm)
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Notes Sheet */}
+        {activePopover === 'notes' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <NotesSheet
+              moduleId="caliper-micrometer"
+              moduleTitle="游标卡尺与螺旋测微器读数"
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
+      </div>
 
       {/* Bottom Floating Camera Presets & Core Control Dock */}
       <BottomStageBar

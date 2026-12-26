@@ -1068,6 +1068,168 @@ export const ModulePreview: React.FC<ModulePreviewProps> = ({
     );
   }
 
+  if (moduleId === 'vertical-circle') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="vcBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#vcBg)" />
+        <rect x="116" y="188" width="168" height="12" rx="4" fill="#2b323d" />
+        <rect x="195" y="102" width="10" height="86" rx="3" fill="#94a3b8" />
+        <circle cx="200" cy="102" r="64" fill="none" stroke="#94a3b8" strokeWidth="2" strokeDasharray="5 4" />
+        <circle cx="200" cy="102" r="5" fill="#334155" />
+        <line x1="200" y1="102" x2="245" y2="57" stroke="#475569" strokeWidth="2.4" />
+        <circle cx="245" cy="57" r="10" fill="#be123c" />
+        <line x1="245" y1="57" x2="220" y2="32" stroke="#2563eb" strokeWidth="2.4" strokeLinecap="round" />
+        <line x1="245" y1="57" x2="224" y2="78" stroke="#be123c" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'projectile-motion') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="pmBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#pmBg)" />
+        <rect x="64" y="184" width="272" height="10" rx="3" fill="#2b323d" />
+        <rect x="76" y="54" width="10" height="130" rx="2" fill="#64748b" />
+        <rect x="70" y="62" width="34" height="10" rx="3" fill="#334155" />
+        <path d="M 104 66 Q 210 66 308 182" fill="none" stroke="#be123c" strokeWidth="2.6" />
+        <line x1="104" y1="66" x2="254" y2="66" stroke="#94a3b8" strokeWidth="1.3" strokeDasharray="4 4" />
+        <line x1="179" y1="66" x2="254" y2="128" stroke="#2563eb" strokeWidth="1.6" strokeDasharray="4 3" />
+        <circle cx="179" cy="66" r="4" fill="#2563eb" />
+        <circle cx="154" cy="75" r="5" fill="#be123c" fillOpacity="0.32" />
+        <circle cx="204" cy="96" r="5.5" fill="#be123c" fillOpacity="0.52" />
+        <circle cx="254" cy="128" r="8" fill="#be123c" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'overweight-weightless') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="owBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#owBg)" />
+        <rect x="136" y="28" width="128" height="168" rx="6" fill="none" stroke="#94a3b8" strokeWidth="2" />
+        <line x1="200" y1="28" x2="200" y2="66" stroke="#475569" strokeWidth="2.4" />
+        <rect x="150" y="66" width="100" height="106" rx="8" fill="#ffffff" fillOpacity="0.82" stroke="#334155" strokeWidth="2" />
+        <rect x="172" y="138" width="56" height="26" rx="4" fill="#cbd5e1" stroke="#475569" strokeWidth="1.5" />
+        <circle cx="200" cy="151" r="10" fill="#ffffff" stroke="#334155" strokeWidth="1.4" />
+        <line x1="200" y1="151" x2="206" y2="144" stroke="#be123c" strokeWidth="2" strokeLinecap="round" />
+        <rect x="180" y="110" width="40" height="26" rx="4" fill="#be123c" />
+        <line x1="278" y1="138" x2="278" y2="86" stroke="#2563eb" strokeWidth="3" strokeLinecap="round" />
+        <polygon points="278,76 272,88 284,88" fill="#2563eb" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'collision-lab') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="clBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#clBg)" />
+        <rect x="52" y="152" width="296" height="16" rx="4" fill="#cbd5e1" stroke="#475569" strokeWidth="1.5" />
+        <rect x="78" y="168" width="18" height="22" rx="2" fill="#334155" />
+        <rect x="304" y="168" width="18" height="22" rx="2" fill="#334155" />
+        <rect x="108" y="112" width="58" height="38" rx="6" fill="#be123c" />
+        <path d="M 166 131 L 176 121 L 184 141 L 192 121 L 200 141 L 208 121 L 216 141 L 224 131" fill="none" stroke="#475569" strokeWidth="2.2" strokeLinejoin="round" />
+        <rect x="224" y="112" width="58" height="38" rx="6" fill="#2563eb" />
+        <line x1="112" y1="92" x2="162" y2="92" stroke="#be123c" strokeWidth="2.8" strokeLinecap="round" />
+        <polygon points="170,92 160,87 160,97" fill="#be123c" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'satellite-orbit') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="soBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+          <radialGradient id="earthGrad" cx="38%" cy="35%" r="65%">
+            <stop offset="0%" stopColor="#60a5fa" />
+            <stop offset="65%" stopColor="#2563eb" />
+            <stop offset="100%" stopColor="#1e3a8a" />
+          </radialGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#soBg)" />
+        <ellipse cx="200" cy="116" rx="136" ry="74" fill="none" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="5 4" />
+        <ellipse cx="200" cy="116" rx="76" ry="44" fill="none" stroke="#2563eb" strokeWidth="2" />
+        <ellipse cx="230" cy="116" rx="106" ry="59" fill="none" stroke="#d97706" strokeWidth="1.8" strokeDasharray="4 3" />
+        <circle cx="200" cy="116" r="28" fill="url(#earthGrad)" />
+        <rect x="328" y="109" width="14" height="14" rx="2" fill="#d97706" />
+        <rect x="314" y="113" width="12" height="6" rx="1" fill="#1d4ed8" />
+        <rect x="344" y="113" width="12" height="6" rx="1" fill="#1d4ed8" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'connected-bodies') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="cbBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#cbBg)" />
+        <rect x="52" y="160" width="296" height="12" rx="3" fill="#334155" />
+        <rect x="132" y="110" width="60" height="50" rx="6" fill="#be123c" />
+        <rect x="202" y="118" width="54" height="42" rx="6" fill="#2563eb" />
+        <line x1="80" y1="135" x2="124" y2="135" stroke="#d97706" strokeWidth="3" strokeLinecap="round" />
+        <polygon points="132,135 121,129 121,141" fill="#d97706" />
+        <line x1="197" y1="100" x2="197" y2="160" stroke="#059669" strokeWidth="2" strokeDasharray="3 3" />
+        <line x1="264" y1="139" x2="306" y2="139" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" />
+        <polygon points="314,139 304,134 304,144" fill="#059669" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'inclined-plane') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="ipBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#ipBg)" />
+        <rect x="64" y="176" width="272" height="12" rx="3" fill="#2b323d" />
+        <polygon points="94,176 296,176 296,70" fill="#e2e8f0" stroke="#475569" strokeWidth="2" />
+        <path d="M 134 176 A 40 40 0 0 0 129 158" fill="none" stroke="#be123c" strokeWidth="2" />
+        <g transform="translate(202, 118) rotate(-27.7)">
+          <rect x="-22" y="-26" width="44" height="26" rx="4" fill="#2563eb" />
+        </g>
+        <line x1="202" y1="106" x2="202" y2="152" stroke="#334155" strokeWidth="2.2" strokeLinecap="round" />
+        <line x1="202" y1="106" x2="180" y2="66" stroke="#2563eb" strokeWidth="2.2" strokeLinecap="round" />
+        <line x1="202" y1="106" x2="236" y2="88" stroke="#be123c" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
   // Generic studio-grade fallback illustration for newly registered modules
   return (
     <svg

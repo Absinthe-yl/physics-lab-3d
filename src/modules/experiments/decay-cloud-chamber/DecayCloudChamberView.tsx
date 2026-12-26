@@ -235,142 +235,140 @@ export const DecayCloudChamberView: React.FC<DecayCloudChamberViewProps> = ({
       </div>
 
       {/* Minimal Top-Right Floating Glass Controls (Top-Left kept completely clear) */}
-      {!focusMode && (
-        <div
-          className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-20 flex flex-col items-end gap-2.5"
-          style={{ paddingTop: 'env(safe-area-inset-top)' }}
-        >
-          <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
-            {/* Alpha / Beta Segmented Glass Pill */}
-            <div className="liquid-glass flex items-center gap-0.5 rounded-full p-1">
-              <button
-                type="button"
-                onClick={() => handleModeChange('alpha')}
-                className={`rounded-full px-2.5 sm:px-3 py-1 text-[11.5px] sm:text-[12px] font-medium transition-all duration-200 cursor-pointer ${
-                  isAlpha
-                    ? 'liquid-glass-active text-slate-900'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                α 衰变（外切圆）
-              </button>
-              <button
-                type="button"
-                onClick={() => handleModeChange('beta')}
-                className={`rounded-full px-2.5 sm:px-3 py-1 text-[11.5px] sm:text-[12px] font-medium transition-all duration-200 cursor-pointer ${
-                  !isAlpha
-                    ? 'liquid-glass-active text-slate-900'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                β 衰变（内切圆）
-              </button>
-            </div>
-
+      <div
+        className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-20 flex flex-col items-end gap-2.5"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
+        <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+          {/* Alpha / Beta Segmented Glass Pill */}
+          <div className="liquid-glass flex items-center gap-0.5 rounded-full p-1">
             <button
               type="button"
-              onClick={() => setActivePopover((p) => (p === 'notes' ? 'none' : 'notes'))}
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'notes'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
+              onClick={() => handleModeChange('alpha')}
+              className={`rounded-full px-2.5 sm:px-3 py-1 text-[11.5px] sm:text-[12px] font-medium transition-all duration-200 cursor-pointer ${
+                isAlpha
+                  ? 'liquid-glass-active text-slate-900'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <NotebookPen className="hidden sm:block h-3.5 w-3.5" />
-              笔记
+              α 衰变（外切圆）
             </button>
-
             <button
               type="button"
-              onClick={() => setShowVectors((v) => !v)}
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                showVectors
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
+              onClick={() => handleModeChange('beta')}
+              className={`rounded-full px-2.5 sm:px-3 py-1 text-[11.5px] sm:text-[12px] font-medium transition-all duration-200 cursor-pointer ${
+                !isAlpha
+                  ? 'liquid-glass-active text-slate-900'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Compass className="hidden sm:block h-3.5 w-3.5" />
-              矢量
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActivePopover((p) => (p === 'data' ? 'none' : 'data'))}
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'data'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <Activity className="hidden sm:block h-3.5 w-3.5" />
-              数据
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActivePopover((p) => (p === 'params' ? 'none' : 'params'))}
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'params'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <SlidersHorizontal className="hidden sm:block h-3.5 w-3.5" />
-              参数
-              {isCustomParams && (
-                <span className="text-[10px] font-semibold text-amber-600">改</span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleResetAll}
-              title="重置"
-              aria-label="重置"
-              className="liquid-glass flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700 transition hover:text-slate-950 active:scale-95 cursor-pointer"
-            >
-              <RotateCcw className="h-4 w-4" />
+              β 衰变（内切圆）
             </button>
           </div>
 
-          {activePopover === 'notes' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <NotesSheet
-                moduleId="decay-cloud-chamber"
-                moduleTitle="α 与 β 衰变磁场双圆"
-                onClose={() => setActivePopover('none')}
-              />
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={() => setActivePopover((p) => (p === 'notes' ? 'none' : 'notes'))}
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'notes'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <NotebookPen className="hidden sm:block h-3.5 w-3.5" />
+            笔记
+          </button>
 
-          {activePopover === 'data' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <DataSheet
-                params={params}
-                derived={physics.derived}
-                state={simState}
-                onClose={() => setActivePopover('none')}
-              />
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={() => setShowVectors((v) => !v)}
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              showVectors
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <Compass className="hidden sm:block h-3.5 w-3.5" />
+            矢量
+          </button>
 
-          {activePopover === 'params' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <ParamsSheet
-                params={params}
-                onChange={(patch) => setParams((prev) => ({ ...prev, ...patch }))}
-                onResetDefaults={() =>
-                  setParams((prev) => ({
-                    ...DEFAULT_CLOUD_CHAMBER_PARAMS,
-                    mode: prev.mode,
-                  }))
-                }
-                onClose={() => setActivePopover('none')}
-              />
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={() => setActivePopover((p) => (p === 'data' ? 'none' : 'data'))}
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'data'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <Activity className="hidden sm:block h-3.5 w-3.5" />
+            数据
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActivePopover((p) => (p === 'params' ? 'none' : 'params'))}
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'params'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <SlidersHorizontal className="hidden sm:block h-3.5 w-3.5" />
+            参数
+            {isCustomParams && (
+              <span className="text-[10px] font-semibold text-amber-600">改</span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleResetAll}
+            title="重置"
+            aria-label="重置"
+            className="liquid-glass flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700 transition hover:text-slate-950 active:scale-95 cursor-pointer"
+          >
+            <RotateCcw className="h-4 w-4" />
+          </button>
         </div>
-      )}
+
+        {activePopover === 'notes' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <NotesSheet
+              moduleId="decay-cloud-chamber"
+              moduleTitle="α 与 β 衰变磁场双圆"
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
+
+        {activePopover === 'data' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <DataSheet
+              params={params}
+              derived={physics.derived}
+              state={simState}
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
+
+        {activePopover === 'params' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <ParamsSheet
+              params={params}
+              onChange={(patch) => setParams((prev) => ({ ...prev, ...patch }))}
+              onResetDefaults={() =>
+                setParams((prev) => ({
+                  ...DEFAULT_CLOUD_CHAMBER_PARAMS,
+                  mode: prev.mode,
+                }))
+              }
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
+      </div>
 
       {/* Bottom Camera Presets & Precision Timeline Scrubber */}
       <BottomStageBar

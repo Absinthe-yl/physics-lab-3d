@@ -235,128 +235,126 @@ export const SingleRodView: React.FC<SingleRodViewProps> = ({
       </div>
 
       {/* Top-Right Floating Liquid Glass Controls */}
-      {!focusMode && (
-        <div
-          className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-20 flex flex-col items-end gap-2"
-          style={{ paddingTop: 'env(safe-area-inset-top)' }}
-        >
-          {/* Action Capsule Row */}
-          <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => setActivePopover((p) => (p === 'notes' ? 'none' : 'notes'))}
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'notes'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <NotebookPen className="hidden sm:block h-3.5 w-3.5" />
-              笔记
-            </button>
+      <div
+        className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-20 flex flex-col items-end gap-2"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
+        {/* Action Capsule Row */}
+        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => setActivePopover((p) => (p === 'notes' ? 'none' : 'notes'))}
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'notes'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <NotebookPen className="hidden sm:block h-3.5 w-3.5" />
+            笔记
+          </button>
 
-            <button
-              type="button"
-              onClick={() => handleConfigPatch({ showVectors: !config.showVectors })}
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                config.showVectors
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <MoveHorizontal className="hidden sm:block h-3.5 w-3.5" />
-              矢量
-            </button>
+          <button
+            type="button"
+            onClick={() => handleConfigPatch({ showVectors: !config.showVectors })}
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              config.showVectors
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <MoveHorizontal className="hidden sm:block h-3.5 w-3.5" />
+            矢量
+          </button>
 
-            <button
-              type="button"
-              onClick={() => setActivePopover((p) => (p === 'params' ? 'none' : 'params'))}
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'params'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <SlidersHorizontal className="hidden sm:block h-3.5 w-3.5" />
-              参数
-            </button>
+          <button
+            type="button"
+            onClick={() => setActivePopover((p) => (p === 'params' ? 'none' : 'params'))}
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'params'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <SlidersHorizontal className="hidden sm:block h-3.5 w-3.5" />
+            参数
+          </button>
 
-            <button
-              type="button"
-              onClick={() => setActivePopover((p) => (p === 'data' ? 'none' : 'data'))}
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'data'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <BarChart3 className="hidden sm:block h-3.5 w-3.5" />
-              数据
-            </button>
+          <button
+            type="button"
+            onClick={() => setActivePopover((p) => (p === 'data' ? 'none' : 'data'))}
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'data'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <BarChart3 className="hidden sm:block h-3.5 w-3.5" />
+            数据
+          </button>
 
-            <button
-              type="button"
-              onClick={handleReset}
-              title="重置"
-              aria-label="重置"
-              className="liquid-glass flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700 transition hover:text-slate-950 active:scale-95 cursor-pointer"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
-          </div>
-
-          {/* 3-Mode Liquid Glass Segmented Pill */}
-          <div className="liquid-glass pointer-events-auto inline-flex items-center rounded-full p-1 text-[11.5px] sm:text-[12px] font-medium">
-            {MODE_ORDER.map((mode) => {
-              const active = config.mode === mode;
-              return (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => handleModeChange(mode)}
-                  className={`rounded-full px-2.5 sm:px-3 py-1 transition-all duration-200 cursor-pointer whitespace-nowrap ${
-                    active
-                      ? 'bg-slate-900/90 text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-950'
-                  }`}
-                >
-                  {SINGLE_ROD_MODE_LABELS[mode]}
-                </button>
-              );
-            })}
-          </div>
-
-          {activePopover === 'notes' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <NotesSheet
-                moduleId="single-rod-rail"
-                moduleTitle="单棒电容与单棒电阻导轨"
-                onClose={() => setActivePopover('none')}
-              />
-            </div>
-          )}
-
-          {activePopover === 'params' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <ParamsPopover
-                config={config}
-                onChange={handleConfigPatch}
-                onClose={() => setActivePopover('none')}
-              />
-            </div>
-          )}
-
-          {activePopover === 'data' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <TelemetrySheet
-                config={config}
-                snapshot={snapshot}
-                onClose={() => setActivePopover('none')}
-              />
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={handleReset}
+            title="重置"
+            aria-label="重置"
+            className="liquid-glass flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700 transition hover:text-slate-950 active:scale-95 cursor-pointer"
+          >
+            <RotateCcw className="h-4 w-4" />
+          </button>
         </div>
-      )}
+
+        {/* 3-Mode Liquid Glass Segmented Pill */}
+        <div className="liquid-glass pointer-events-auto inline-flex items-center rounded-full p-1 text-[11.5px] sm:text-[12px] font-medium">
+          {MODE_ORDER.map((mode) => {
+            const active = config.mode === mode;
+            return (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => handleModeChange(mode)}
+                className={`rounded-full px-2.5 sm:px-3 py-1 transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                  active
+                    ? 'bg-slate-900/90 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-950'
+                }`}
+              >
+                {SINGLE_ROD_MODE_LABELS[mode]}
+              </button>
+            );
+          })}
+        </div>
+
+        {activePopover === 'notes' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <NotesSheet
+              moduleId="single-rod-rail"
+              moduleTitle="单棒电容与单棒电阻导轨"
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
+
+        {activePopover === 'params' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <ParamsPopover
+              config={config}
+              onChange={handleConfigPatch}
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
+
+        {activePopover === 'data' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <TelemetrySheet
+              config={config}
+              snapshot={snapshot}
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
+      </div>
 
       {/* Bottom Floating Liquid Glass Camera Presets & Timeline Bar */}
       <BottomStageBar

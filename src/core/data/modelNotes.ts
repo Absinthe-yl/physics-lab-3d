@@ -800,6 +800,188 @@ export const DEFAULT_MODEL_NOTES: Record<string, PhysicsNoteItem[]> = {
         '卡尺读游标 0 线而非左边缘；测微器可动刻度近 0 或 49 时务必核对半毫米线是否露出',
     },
   ],
+  'vertical-circle': [
+    {
+      id: 'vc-1',
+      kind: 'conclusion',
+      title: '绳模型与杆模型临界对比',
+      body:
+        '轻绳/单侧内轨（无支承）：最高点最小速度 v临 = √(gR)，最低点至少 √(5gR)\n' +
+        '轻杆/光滑双轨（有支承）：最高点最小速度 v临 = 0，此时受向上支持力 N = mg',
+    },
+    {
+      id: 'vc-2',
+      kind: 'formula',
+      title: '高低点拉力差与脱落判据',
+      body:
+        '完整圆周最低点与最高点拉力差恒为 ΔF = F低 - F高 = 6mg\n' +
+        '轻绳模型在上半圆若 T = mv²/R - mg cosα ≤ 0，小球立刻脱离轨道做斜抛',
+    },
+    {
+      id: 'vc-3',
+      kind: 'note',
+      title: '等效重力场找物理最高点',
+      body:
+        '存在水平电场 qE 时，等效重力加速度 g等效 = √(g² + (qE/m)²)\n' +
+        '物理最低点与最高点沿等效重力方向，临界速度公式将 g 换为 g等效 即可',
+    },
+  ],
+  'projectile-motion': [
+    {
+      id: 'pm-1',
+      kind: 'conclusion',
+      title: '平抛两大切线推论',
+      body:
+        '任意时刻速度偏转角 α 与位移偏转角 β 满足：tanα = 2 tanβ\n' +
+        '任意时刻速度的反向延长线，必经过此时水平位移的中点（x/2）',
+    },
+    {
+      id: 'pm-2',
+      kind: 'formula',
+      title: '平抛分解与竖直上抛公式',
+      body:
+        '平抛：x = v₀t，y = gt² / 2，落地时间 t = √(2H / g) 仅由高度 H 决定\n' +
+        '竖直上抛：上升最大高度 H = v₀² / (2g)，上升时间 t上 = v₀ / g',
+    },
+    {
+      id: 'pm-3',
+      kind: 'note',
+      title: '竖直上抛对称性',
+      body:
+        '上升与下落经过同一高度时速度等大反向，经过同一段位移用时相等\n' +
+        '全过程加速度恒为 -g，可直接用矢量式 y = v₀t - gt² / 2 一步求解',
+    },
+  ],
+  'overweight-weightless': [
+    {
+      id: 'ow-1',
+      kind: 'conclusion',
+      title: '超失重只看加速度方向',
+      body:
+        '加速度向上（加速上升或减速下降）⇒ 超重，视重 FN = m(g + a) > mg\n' +
+        '加速度向下（加速下降或减速上升）⇒ 失重，视重 FN = m(g - a) < mg',
+    },
+    {
+      id: 'ow-2',
+      kind: 'formula',
+      title: '完全失重临界条件',
+      body:
+        '当向下加速度 a = g 时：FN = m(g - g) = 0，物体处于完全失重状态\n' +
+        '此时台秤示数归零，弹簧测力计恢复原长，物体实重 mg 始终不变',
+    },
+    {
+      id: 'ow-3',
+      kind: 'note',
+      title: '系统重心法抓本质',
+      body:
+        '只要系统重心在竖直方向有加速度 ay，整体即表现为超重或失重\n' +
+        '判断超失重切忌只看速度方向，务必先确定加速度 ay 的方向',
+    },
+  ],
+  'collision-lab': [
+    {
+      id: 'cl-1',
+      kind: 'conclusion',
+      title: '一动一静弹性碰撞速判',
+      body:
+        '等质量（m₁ = m₂）：两球速度完全交换\n' +
+        '大碰小（m₁ > m₂）：碰后一起向前；小碰大（m₁ < m₂）：主动球反弹',
+    },
+    {
+      id: 'cl-2',
+      kind: 'formula',
+      title: '弹性与完全非弹性通解',
+      body:
+        '弹性碰撞：v₁′ = [(m₁ - m₂)v₁ + 2m₂v₂] / (m₁ + m₂)，总动能守恒\n' +
+        '完全非弹性：v共 = (m₁v₁ + m₂v₂) / (m₁ + m₂)，损失 E损 = m₁m₂(v₁ - v₂)² / [2(m₁ + m₂)]',
+    },
+    {
+      id: 'cl-3',
+      kind: 'note',
+      title: '弹簧类碰撞与三原则',
+      body:
+        '弹簧压缩至最短时两滑块共速 v₁ = v₂ = v共，此时弹性势能达最大值\n' +
+        '检验碰撞结果必查三关：动量守恒、动能不增、碰后位置不穿模',
+    },
+  ],
+  'satellite-orbit': [
+    {
+      id: 'so-1',
+      kind: 'conclusion',
+      title: '高轨低速大周期',
+      body:
+        '轨道半径 r 越大：线速度 v、角速度 ω、向心加速度 a 越小，周期 T 越大\n' +
+        '同步卫星定位于赤道正上方，周期 24 h，高度约 3.58 万 km（r ≈ 6.62 R地）',
+    },
+    {
+      id: 'so-2',
+      kind: 'formula',
+      title: '黄金代换与霍曼变轨',
+      body:
+        '万有引力充当向心力：GMm / r² = mv² / r = mω²r，黄金代换 GM = gR地²\n' +
+        '低轨升至高轨需两次顺向加速点火：近地点加速离心，远地点再加速入圆轨',
+    },
+    {
+      id: 'so-3',
+      kind: 'note',
+      title: '变轨前后能量与速度比较',
+      body:
+        '升轨后线速度变小、动能减小，但引力势能增加更多，总机械能增大\n' +
+        '同一切点处加速度 a = GM / r² 仅由距地心距离决定，与所在轨道无关',
+    },
+  ],
+  'connected-bodies': [
+    {
+      id: 'cb-1',
+      kind: 'conclusion',
+      title: '内力分配与摩擦无关',
+      body:
+        '两物体共加速时，接触面弹力或绳拉力按质量反比/正比分配，与动摩擦因数 μ 无关\n' +
+        '不论水平、斜面还是竖直提升，只要摩擦因数相同，内力分配公式完全一致',
+    },
+    {
+      id: 'cb-2',
+      kind: 'formula',
+      title: '整体法求 a，隔离法求内力',
+      body:
+        '双力推挤：a = (F₁ - F₂ - f总) / (m₁ + m₂)，内力 N = (m₂F₁ + m₁F₂) / (m₁ + m₂)\n' +
+        '单力拉绳：T = m₁F / (m₁ + m₂)（m₁ 为后方被拉物体质量）',
+    },
+    {
+      id: 'cb-3',
+      kind: 'note',
+      title: '跨滑轮连接体注意点',
+      body:
+        '跨定滑轮连接体加速度大小相等但方向不同，整体沿绳方向列牛顿第二定律\n' +
+        'm₁ 在水平面、m₂ 竖直下挂时：a = (m₂g - μm₁g) / (m₁ + m₂)',
+    },
+  ],
+  'inclined-plane': [
+    {
+      id: 'ip-1',
+      kind: 'conclusion',
+      title: '固定斜面的 μ 与 tanθ 判据',
+      body:
+        'tanθ < μ 时滑块静止，静摩擦力 f = mg sinθ（不能用 μmg cosθ 计算）\n' +
+        'tanθ = μ 为临界匀速/静止；tanθ > μ 加速下滑，a = g(sinθ - μ cosθ)',
+    },
+    {
+      id: 'ip-2',
+      kind: 'formula',
+      title: '重力分解与加速脱离临界',
+      body:
+        '沿斜面分力 Gx = mg sinθ，垂直斜面分力 Gy = mg cosθ = N\n' +
+        '光滑斜面水平向右加速时：N = m(g cosθ - a sinθ)，临界脱离 a临 = g cotθ',
+    },
+    {
+      id: 'ip-3',
+      kind: 'note',
+      title: '向左加速与相对静止临界',
+      body:
+        '光滑斜面水平向左加速至 a = g tanθ 时，合外力水平向左，滑块与斜面相对静止\n' +
+        '处理斜面问题先判运动状态，再决定摩擦力取静摩擦还是滑动摩擦',
+    },
+  ],
 };
 
 export function getDefaultNotesForModule(moduleId: string): PhysicsNoteItem[] {

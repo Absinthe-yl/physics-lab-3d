@@ -45,8 +45,8 @@ export const BottomStageBar: React.FC<BottomStageBarProps> = ({
     <button
       type="button"
       onClick={onToggleFocus}
-      title={focusMode ? '显示文字与控制栏' : '隐藏文字与控制栏'}
-      aria-label={focusMode ? '显示文字与控制栏' : '隐藏文字与控制栏'}
+      title={focusMode ? '显示模型标注' : '隐藏模型标注'}
+      aria-label={focusMode ? '显示模型标注' : '隐藏模型标注'}
       className={`pointer-events-auto flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full transition-all duration-200 active:scale-95 cursor-pointer ${
         focusMode
           ? 'bg-slate-900/90 text-white shadow-lg backdrop-blur-xl'
@@ -65,7 +65,7 @@ export const BottomStageBar: React.FC<BottomStageBarProps> = ({
       {/* Desktop (>= 1024px): Classic single horizontal floating row */}
       <div className="hidden lg:flex items-center justify-between gap-4">
         {cameraPill}
-        {centerSlot && !focusMode && (
+        {centerSlot && (
           <div className="pointer-events-auto">{centerSlot}</div>
         )}
         {focusBtn}
@@ -77,7 +77,7 @@ export const BottomStageBar: React.FC<BottomStageBarProps> = ({
           {cameraPill}
           {focusBtn}
         </div>
-        {centerSlot && !focusMode && (
+        {centerSlot && (
           <div className="pointer-events-auto w-full max-w-[680px]">{centerSlot}</div>
         )}
       </div>

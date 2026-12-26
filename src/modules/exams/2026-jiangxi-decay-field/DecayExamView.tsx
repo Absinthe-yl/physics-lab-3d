@@ -281,144 +281,142 @@ export const DecayExamView: React.FC<DecayExamViewProps> = ({
       </div>
 
       {/* Minimal Top-Right Floating Glass Controls */}
-      {!focusMode && (
-        <div
-          className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-20 flex flex-col items-end gap-2.5"
-          style={{ paddingTop: 'env(safe-area-inset-top)' }}
-        >
-          <div className="pointer-events-auto flex items-center gap-1 sm:gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                setActivePopover((p) => (p === 'notes' ? 'none' : 'notes'))
-              }
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'notes'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <NotebookPen className="hidden sm:block h-3.5 w-3.5" />
-              笔记
-            </button>
+      <div
+        className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-20 flex flex-col items-end gap-2.5"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
+        <div className="pointer-events-auto flex items-center gap-1 sm:gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              setActivePopover((p) => (p === 'notes' ? 'none' : 'notes'))
+            }
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'notes'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <NotebookPen className="hidden sm:block h-3.5 w-3.5" />
+            笔记
+          </button>
 
-            <button
-              type="button"
-              onClick={() => setShowVectors((v) => !v)}
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                showVectors
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <Compass className="hidden sm:block h-3.5 w-3.5" />
-              矢量
-            </button>
+          <button
+            type="button"
+            onClick={() => setShowVectors((v) => !v)}
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              showVectors
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <Compass className="hidden sm:block h-3.5 w-3.5" />
+            矢量
+          </button>
 
-            <button
-              type="button"
-              onClick={() =>
-                setActivePopover((p) => (p === 'solution' ? 'none' : 'solution'))
-              }
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'solution'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <BookOpen className="hidden sm:block h-3.5 w-3.5" />
-              解析
-            </button>
+          <button
+            type="button"
+            onClick={() =>
+              setActivePopover((p) => (p === 'solution' ? 'none' : 'solution'))
+            }
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'solution'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <BookOpen className="hidden sm:block h-3.5 w-3.5" />
+            解析
+          </button>
 
-            <button
-              type="button"
-              onClick={() =>
-                setActivePopover((p) => (p === 'telemetry' ? 'none' : 'telemetry'))
-              }
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'telemetry'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <Activity className="hidden sm:block h-3.5 w-3.5" />
-              图像
-            </button>
+          <button
+            type="button"
+            onClick={() =>
+              setActivePopover((p) => (p === 'telemetry' ? 'none' : 'telemetry'))
+            }
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'telemetry'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <Activity className="hidden sm:block h-3.5 w-3.5" />
+            图像
+          </button>
 
-            <button
-              type="button"
-              onClick={() =>
-                setActivePopover((p) => (p === 'params' ? 'none' : 'params'))
-              }
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'params'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <SlidersHorizontal className="hidden sm:block h-3.5 w-3.5" />
-              参数
-              {isCustomParams && (
-                <span className="text-[10px] font-semibold text-amber-600">改</span>
-              )}
-            </button>
+          <button
+            type="button"
+            onClick={() =>
+              setActivePopover((p) => (p === 'params' ? 'none' : 'params'))
+            }
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3.5 text-[11.5px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'params'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <SlidersHorizontal className="hidden sm:block h-3.5 w-3.5" />
+            参数
+            {isCustomParams && (
+              <span className="text-[10px] font-semibold text-amber-600">改</span>
+            )}
+          </button>
 
-            <button
-              type="button"
-              onClick={handleResetAll}
-              title="重置"
-              aria-label="重置"
-              className="liquid-glass flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700 transition hover:text-slate-950 active:scale-95 cursor-pointer"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
-          </div>
-
-          {activePopover === 'notes' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <NotesSheet
-                moduleId="2026-jiangxi-decay-field"
-                moduleTitle="2026届江西省名校联盟高三阶段性教学质量监测卷(一) 第14题"
-                isExam
-                onClose={() => setActivePopover('none')}
-              />
-            </div>
-          )}
-
-          {activePopover === 'solution' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <SolutionSheet
-                params={params}
-                summary={solver.summary}
-                onJumpToMoment={handleJumpToMoment}
-                onClose={() => setActivePopover('none')}
-              />
-            </div>
-          )}
-
-          {activePopover === 'telemetry' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <TelemetrySheet
-                solver={solver}
-                state={simState}
-                onSeek={handleSeek}
-                onClose={() => setActivePopover('none')}
-              />
-            </div>
-          )}
-
-          {activePopover === 'params' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <ParamsPopover
-                params={params}
-                onChange={(patch) => setParams((prev) => ({ ...prev, ...patch }))}
-                onResetDefaults={() => setParams(DEFAULT_DECAY_PARAMS)}
-                onClose={() => setActivePopover('none')}
-              />
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={handleResetAll}
+            title="重置"
+            aria-label="重置"
+            className="liquid-glass flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700 transition hover:text-slate-950 active:scale-95 cursor-pointer"
+          >
+            <RotateCcw className="h-4 w-4" />
+          </button>
         </div>
-      )}
+
+        {activePopover === 'notes' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <NotesSheet
+              moduleId="2026-jiangxi-decay-field"
+              moduleTitle="2026届江西省名校联盟高三阶段性教学质量监测卷(一) 第14题"
+              isExam
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
+
+        {activePopover === 'solution' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <SolutionSheet
+              params={params}
+              summary={solver.summary}
+              onJumpToMoment={handleJumpToMoment}
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
+
+        {activePopover === 'telemetry' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <TelemetrySheet
+              solver={solver}
+              state={simState}
+              onSeek={handleSeek}
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
+
+        {activePopover === 'params' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <ParamsPopover
+              params={params}
+              onChange={(patch) => setParams((prev) => ({ ...prev, ...patch }))}
+              onResetDefaults={() => setParams(DEFAULT_DECAY_PARAMS)}
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
+      </div>
 
       {/* Bottom Camera Presets & Precision Timeline Scrubber */}
       <BottomStageBar

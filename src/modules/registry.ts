@@ -8,6 +8,8 @@ import { brickClampingModule } from './experiments/brick-clamping';
 import { bulletBlockRampModule } from './experiments/bullet-block-ramp';
 import { caliperMicrometerModule } from './experiments/caliper-micrometer';
 import { circuitMeasurementModule } from './experiments/circuit-measurement';
+import { collisionLabModule } from './experiments/collision-lab';
+import { connectedBodiesModule } from './experiments/connected-bodies';
 import { decayCloudChamberModule } from './experiments/decay-cloud-chamber';
 import { dryingRackModule } from './experiments/drying-rack';
 import { dualChargeFieldModule } from './experiments/dual-charge-field';
@@ -15,6 +17,7 @@ import { dynamicEquilibriumModule } from './experiments/dynamic-equilibrium';
 import { fluidImpulseModule } from './experiments/fluid-impulse';
 import { hallEffectModule } from './experiments/hall-effect';
 import { inclinedConveyorModule } from './experiments/inclined-conveyor';
+import { inclinedPlaneModule } from './experiments/inclined-plane';
 import { isochronousCircleModule } from './experiments/isochronous-circle';
 import { leverBalanceModule } from './experiments/lever-balance';
 import { linkedRodProjectileModule } from './experiments/linked-rod-projectile';
@@ -22,12 +25,16 @@ import { locomotiveStartupModule } from './experiments/locomotive-startup';
 import { molecularForceModule } from './experiments/molecular-force';
 import { newtonsRingsModule } from './experiments/newtons-rings';
 import { opticalDiffractionModule } from './experiments/optical-diffraction';
+import { overweightWeightlessModule } from './experiments/overweight-weightless';
 import { photoelectricEffectModule } from './experiments/photoelectric-effect';
+import { projectileMotionModule } from './experiments/projectile-motion';
+import { satelliteOrbitModule } from './experiments/satellite-orbit';
 import { selfInductionBulbModule } from './experiments/self-induction-bulb';
 import { simplePendulumModule } from './experiments/simple-pendulum';
 import { singleRodRailModule } from './experiments/single-rod-rail';
 import { slidingChainModule } from './experiments/sliding-chain';
 import { unequalDoubleRodModule } from './experiments/unequal-double-rod';
+import { verticalCircleModule } from './experiments/vertical-circle';
 
 /**
  * 物理实验与试卷压轴题统一注册表
@@ -52,6 +59,13 @@ export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   slidingChainModule,
   fluidImpulseModule,
   caliperMicrometerModule,
+  verticalCircleModule,
+  projectileMotionModule,
+  overweightWeightlessModule,
+  collisionLabModule,
+  satelliteOrbitModule,
+  connectedBodiesModule,
+  inclinedPlaneModule,
   // 电磁学
   unequalDoubleRodModule,
   hallEffectModule,

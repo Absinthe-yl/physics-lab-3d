@@ -422,672 +422,670 @@ export const FluidImpulseExperiment: React.FC<FluidImpulseExperimentProps> = ({
       </div>
 
       {/* Minimal Top-Right Floating Glass Controls (top-left kept clear for Home button) */}
-      {!focusMode && (
-        <div
-          className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-20 flex flex-col items-end gap-2.5"
-          style={{ paddingTop: 'env(safe-area-inset-top)' }}
-        >
-          <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
-            {/* Mode Segmented Glass Pill */}
-            <div className="liquid-glass flex h-9 sm:h-10 items-center gap-0.5 rounded-full p-1 text-[12px] font-medium">
-              {([
-                { id: 'fountain' as FluidMode, label: '喷泉托板' },
-                { id: 'wind-turbine' as FluidMode, label: '风车发电' },
-              ]).map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => handleModeSwitch(m.id)}
-                  className={`rounded-full px-2.5 sm:px-3 py-1 transition cursor-pointer ${
-                    config.mode === m.id
-                      ? 'liquid-glass-active font-semibold text-slate-900'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                setActivePopover((p) => (p === 'notes' ? 'none' : 'notes'))
-              }
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'notes'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <NotebookPen className="hidden sm:block h-3.5 w-3.5" />
-              笔记
-            </button>
-
-            <button
-              type="button"
-              onClick={() => patchConfig({ showVectors: !config.showVectors })}
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                config.showVectors
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <MoveVertical className="hidden sm:block h-3.5 w-3.5" />
-              {isFountain ? '受力' : '扫风面'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                setActivePopover((p) => (p === 'data' ? 'none' : 'data'))
-              }
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'data'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <BarChart3 className="hidden sm:block h-3.5 w-3.5" />
-              数据
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                setActivePopover((p) => (p === 'params' ? 'none' : 'params'))
-              }
-              className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                activePopover === 'params'
-                  ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
-                  : 'liquid-glass text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <SlidersHorizontal className="hidden sm:block h-3.5 w-3.5" />
-              参数
-            </button>
-
-            <button
-              type="button"
-              onClick={handleReset}
-              title="重置"
-              aria-label="重置"
-              className="liquid-glass flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700 transition hover:text-slate-950 active:scale-95 cursor-pointer"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
+      <div
+        className="pointer-events-none fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:top-5 z-20 flex flex-col items-end gap-2.5"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
+        <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+          {/* Mode Segmented Glass Pill */}
+          <div className="liquid-glass flex h-9 sm:h-10 items-center gap-0.5 rounded-full p-1 text-[12px] font-medium">
+            {([
+              { id: 'fountain' as FluidMode, label: '喷泉托板' },
+              { id: 'wind-turbine' as FluidMode, label: '风车发电' },
+            ]).map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => handleModeSwitch(m.id)}
+                className={`rounded-full px-2.5 sm:px-3 py-1 transition cursor-pointer ${
+                  config.mode === m.id
+                    ? 'liquid-glass-active font-semibold text-slate-900'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
           </div>
 
-          {/* Notes Sheet */}
-          {activePopover === 'notes' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <NotesSheet
-                moduleId="fluid-impulse"
-                moduleTitle="喷泉托板与风车流体冲击"
-                onClose={() => setActivePopover('none')}
-              />
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={() =>
+              setActivePopover((p) => (p === 'notes' ? 'none' : 'notes'))
+            }
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'notes'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <NotebookPen className="hidden sm:block h-3.5 w-3.5" />
+            笔记
+          </button>
 
-          {/* Data & Curve Sheet */}
-          {activePopover === 'data' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <div className="liquid-glass-sheet lab-scroll pointer-events-auto w-full max-w-[356px] sm:w-[346px] max-h-[calc(100dvh-120px)] overflow-y-auto rounded-[26px] sm:rounded-[28px] p-4 sm:p-5 text-slate-900">
-                <div className="mb-3.5 flex items-center justify-between">
-                  <div>
-                    <span className="text-[15px] font-semibold tracking-tight">数据与规律</span>
-                    <span className="ml-2 text-[11.5px] font-medium text-slate-500">
-                      {isFountain
-                        ? config.collisionMode === 'rebound'
-                          ? '竖直反弹 k=2'
-                          : '平溅非弹性 k=1'
-                        : '风能发电'}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setActivePopover('none')}
-                    aria-label="关闭"
-                    className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/[0.05] text-slate-500 transition hover:bg-slate-900/[0.1] hover:text-slate-800 cursor-pointer"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
+          <button
+            type="button"
+            onClick={() => patchConfig({ showVectors: !config.showVectors })}
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              config.showVectors
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <MoveVertical className="hidden sm:block h-3.5 w-3.5" />
+            {isFountain ? '受力' : '扫风面'}
+          </button>
 
-                {isFountain ? (
-                  <>
-                    {/* Hero Force Comparison Card */}
-                    <div className="relative mb-3.5 grid grid-cols-2 rounded-[20px] bg-white/64 p-3.5 ring-1 ring-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] tabular-nums">
-                      <div className="flex flex-col items-start pr-3">
-                        <div className="text-[11px] font-semibold text-sky-700">
-                          水柱冲击力 F<sub>冲</sub>
-                        </div>
-                        <div className="mt-1 flex items-baseline gap-1">
-                          <span className="text-[22px] font-semibold leading-none tracking-tight text-slate-900">
-                            {telemetry.fountain.impactForceN.toFixed(1)}
-                          </span>
-                          <span className="text-[11px] font-medium text-slate-400">N</span>
-                        </div>
-                        <div className="mt-1.5 text-[11px] font-medium text-slate-500">
-                          v<sub>1</sub> {telemetry.fountain.v1Ms.toFixed(2)} m/s
-                        </div>
-                      </div>
+          <button
+            type="button"
+            onClick={() =>
+              setActivePopover((p) => (p === 'data' ? 'none' : 'data'))
+            }
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'data'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <BarChart3 className="hidden sm:block h-3.5 w-3.5" />
+            数据
+          </button>
 
-                      <div className="pointer-events-none absolute inset-y-3 left-1/2 flex -translate-x-1/2 flex-col items-center justify-center">
-                        <div className="h-full w-px bg-slate-900/[0.08]" />
-                      </div>
+          <button
+            type="button"
+            onClick={() =>
+              setActivePopover((p) => (p === 'params' ? 'none' : 'params'))
+            }
+            className={`flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+              activePopover === 'params'
+                ? 'bg-slate-900/90 text-white shadow-md backdrop-blur-xl'
+                : 'liquid-glass text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <SlidersHorizontal className="hidden sm:block h-3.5 w-3.5" />
+            参数
+          </button>
 
-                      <div className="flex flex-col items-end pl-3 text-right">
-                        <div className="text-[11px] font-semibold text-rose-700">托板重力 G</div>
-                        <div className="mt-1 flex items-baseline gap-1">
-                          <span className="text-[22px] font-semibold leading-none tracking-tight text-slate-900">
-                            {telemetry.fountain.weightN.toFixed(1)}
-                          </span>
-                          <span className="text-[11px] font-medium text-slate-400">N</span>
-                        </div>
-                        <div className="mt-1.5 text-[11px] font-medium text-slate-500">
-                          h<sub>平衡</sub>{' '}
-                          {telemetry.fountain.canLift
-                            ? `${telemetry.fountain.hEqM.toFixed(2)} m`
-                            : '无法托起'}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* F_冲 - h Curve */}
-                    <div className="mb-3.5 rounded-[20px] bg-white/56 p-3.5 ring-1 ring-white/80">
-                      <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
-                        <span>冲击力 F<sub>冲</sub> 随高度 h 变化</span>
-                        <span>h<sub>max</sub> {telemetry.fountain.hMaxM.toFixed(1)} m</span>
-                      </div>
-
-                      <svg
-                        viewBox={`0 0 ${fountainCurve.svgW} ${fountainCurve.svgH}`}
-                        className="w-full overflow-visible"
-                      >
-                        {[0.25, 0.5, 0.75, 1].map((f) => {
-                          const gy = fountainCurve.padT + (1 - f) * fountainCurve.plotH;
-                          return (
-                            <line
-                              key={f}
-                              x1={fountainCurve.padL}
-                              y1={gy}
-                              x2={fountainCurve.padL + fountainCurve.plotW}
-                              y2={gy}
-                              stroke="rgba(15,23,42,0.06)"
-                              strokeWidth="1"
-                            />
-                          );
-                        })}
-
-                        <line
-                          x1={fountainCurve.padL}
-                          y1={fountainCurve.padT + fountainCurve.plotH}
-                          x2={fountainCurve.padL + fountainCurve.plotW}
-                          y2={fountainCurve.padT + fountainCurve.plotH}
-                          stroke="rgba(15,23,42,0.28)"
-                          strokeWidth="1.2"
-                        />
-                        <line
-                          x1={fountainCurve.padL}
-                          y1={fountainCurve.padT}
-                          x2={fountainCurve.padL}
-                          y2={fountainCurve.padT + fountainCurve.plotH}
-                          stroke="rgba(15,23,42,0.28)"
-                          strokeWidth="1.2"
-                        />
-
-                        <text
-                          x={fountainCurve.padL - 5}
-                          y={fountainCurve.padT + fountainCurve.plotH + 3}
-                          textAnchor="end"
-                          fontSize="9"
-                          fill="#64748b"
-                        >
-                          0
-                        </text>
-                        <text
-                          x={fountainCurve.padL - 5}
-                          y={fountainCurve.padT + 4}
-                          textAnchor="end"
-                          fontSize="9"
-                          fill="#64748b"
-                        >
-                          {fountainCurve.fMax} N
-                        </text>
-                        <text
-                          x={fountainCurve.padL}
-                          y={fountainCurve.padT + fountainCurve.plotH + 14}
-                          fontSize="9"
-                          fill="#64748b"
-                        >
-                          0 m
-                        </text>
-                        <text
-                          x={fountainCurve.padL + fountainCurve.plotW}
-                          y={fountainCurve.padT + fountainCurve.plotH + 14}
-                          textAnchor="end"
-                          fontSize="9"
-                          fill="#64748b"
-                        >
-                          {fountainCurve.hMax.toFixed(1)} m
-                        </text>
-
-                        {/* Gravity horizontal reference line */}
-                        <line
-                          x1={fountainCurve.padL}
-                          y1={fountainCurve.weightY}
-                          x2={fountainCurve.padL + fountainCurve.plotW}
-                          y2={fountainCurve.weightY}
-                          stroke="#e11d48"
-                          strokeWidth="1.2"
-                          strokeDasharray="3 3"
-                          opacity="0.7"
-                        />
-
-                        {/* Theoretical F_冲(h) curve */}
-                        <path
-                          d={fountainCurve.path}
-                          fill="none"
-                          stroke="#0284c7"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                        />
-
-                        {/* Equilibrium marker */}
-                        {telemetry.fountain.canLift && (
-                          <circle
-                            cx={fountainCurve.eqX}
-                            cy={fountainCurve.eqY}
-                            r={3.2}
-                            fill="#059669"
-                            stroke="#ffffff"
-                            strokeWidth="1.2"
-                          />
-                        )}
-
-                        {/* Live operating point */}
-                        <circle
-                          cx={fountainCurve.liveX}
-                          cy={fountainCurve.liveY}
-                          r={7}
-                          fill="#0284c7"
-                          opacity="0.2"
-                        />
-                        <circle
-                          cx={fountainCurve.liveX}
-                          cy={fountainCurve.liveY}
-                          r={3.8}
-                          fill="#0284c7"
-                          stroke="#ffffff"
-                          strokeWidth="1.5"
-                        />
-                      </svg>
-                    </div>
-
-                    {/* Concise Core Law Card */}
-                    <div className="space-y-1.5 rounded-[18px] bg-white/55 px-3.5 py-2.5 text-[12px] text-slate-700 ring-1 ring-white/75 tabular-nums">
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-500">质量流量 dm/dt = ρSv<sub>0</sub></span>
-                        <span className="font-semibold text-slate-900">
-                          {telemetry.fountain.massFlowRate.toFixed(2)} kg/s
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-500">截面比 S<sub>1</sub> / S = v<sub>0</sub> / v<sub>1</sub></span>
-                        <span className="font-semibold text-slate-900">
-                          {telemetry.fountain.sectionRatio.toFixed(2)}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-500">
-                          冲击力 F<sub>冲</sub> = {telemetry.fountain.kFactor === 2 ? '2' : ''}ρSv<sub>0</sub>v<sub>1</sub>
-                        </span>
-                        <span className="font-semibold text-sky-700">
-                          {telemetry.fountain.impactForceN.toFixed(1)} N
-                        </span>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    {/* Hero Electrical Power Card */}
-                    <div className="mb-3.5 rounded-[20px] bg-white/64 p-3.5 ring-1 ring-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] tabular-nums">
-                      <div className="flex items-baseline justify-between">
-                        <div>
-                          <div className="text-[11px] font-semibold text-emerald-700">
-                            输出电功率 P<sub>电</sub>
-                          </div>
-                          <div className="mt-1 flex items-baseline gap-1.5">
-                            <span className="text-[26px] font-semibold leading-none tracking-tight text-slate-900">
-                              {telemetry.wind.electricPowerKW.toFixed(2)}
-                            </span>
-                            <span className="text-[12px] font-medium text-slate-400">kW</span>
-                          </div>
-                        </div>
-
-                        <div className="text-right">
-                          <div className="text-[11px] font-medium text-slate-500">
-                            来流风功率 P<sub>风</sub>
-                          </div>
-                          <div className="mt-1 text-[16px] font-semibold text-slate-800">
-                            {telemetry.wind.windPowerKW.toFixed(2)} kW
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Live P - v Cubic Curve */}
-                    <div className="mb-3.5 rounded-[20px] bg-white/56 p-3.5 ring-1 ring-white/80">
-                      <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
-                        <span>发电功率 P<sub>电</sub> 随风速 v 立方增长</span>
-                        <span>P<sub>电</sub> ∝ v³</span>
-                      </div>
-
-                      <svg
-                        viewBox={`0 0 ${windCurve.svgW} ${windCurve.svgH}`}
-                        className="w-full overflow-visible"
-                      >
-                        {[0.25, 0.5, 0.75, 1].map((f) => {
-                          const gy = windCurve.padT + (1 - f) * windCurve.plotH;
-                          return (
-                            <line
-                              key={f}
-                              x1={windCurve.padL}
-                              y1={gy}
-                              x2={windCurve.padL + windCurve.plotW}
-                              y2={gy}
-                              stroke="rgba(15,23,42,0.06)"
-                              strokeWidth="1"
-                            />
-                          );
-                        })}
-
-                        <line
-                          x1={windCurve.padL}
-                          y1={windCurve.padT + windCurve.plotH}
-                          x2={windCurve.padL + windCurve.plotW}
-                          y2={windCurve.padT + windCurve.plotH}
-                          stroke="rgba(15,23,42,0.28)"
-                          strokeWidth="1.2"
-                        />
-                        <line
-                          x1={windCurve.padL}
-                          y1={windCurve.padT}
-                          x2={windCurve.padL}
-                          y2={windCurve.padT + windCurve.plotH}
-                          stroke="rgba(15,23,42,0.28)"
-                          strokeWidth="1.2"
-                        />
-
-                        <text
-                          x={windCurve.padL - 5}
-                          y={windCurve.padT + windCurve.plotH + 3}
-                          textAnchor="end"
-                          fontSize="9"
-                          fill="#64748b"
-                        >
-                          0
-                        </text>
-                        <text
-                          x={windCurve.padL - 5}
-                          y={windCurve.padT + 4}
-                          textAnchor="end"
-                          fontSize="9"
-                          fill="#64748b"
-                        >
-                          {windCurve.maxP} kW
-                        </text>
-                        <text
-                          x={windCurve.padL}
-                          y={windCurve.padT + windCurve.plotH + 14}
-                          fontSize="9"
-                          fill="#64748b"
-                        >
-                          {windCurve.vMin} m/s
-                        </text>
-                        <text
-                          x={windCurve.padL + windCurve.plotW}
-                          y={windCurve.padT + windCurve.plotH + 14}
-                          textAnchor="end"
-                          fontSize="9"
-                          fill="#64748b"
-                        >
-                          {windCurve.vMax} m/s
-                        </text>
-
-                        {/* Cubic P - v curve */}
-                        <path
-                          d={windCurve.path}
-                          fill="none"
-                          stroke="#059669"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                        />
-
-                        {/* Vertical dashed marker */}
-                        <line
-                          x1={windCurve.liveX}
-                          y1={windCurve.padT}
-                          x2={windCurve.liveX}
-                          y2={windCurve.padT + windCurve.plotH}
-                          stroke="#0f172a"
-                          strokeWidth="1"
-                          strokeDasharray="2.5 2.5"
-                          opacity="0.3"
-                        />
-
-                        {/* Live operating point */}
-                        <circle
-                          cx={windCurve.liveX}
-                          cy={windCurve.liveY}
-                          r={7}
-                          fill="#059669"
-                          opacity="0.22"
-                        />
-                        <circle
-                          cx={windCurve.liveX}
-                          cy={windCurve.liveY}
-                          r={3.8}
-                          fill="#059669"
-                          stroke="#ffffff"
-                          strokeWidth="1.5"
-                        />
-                      </svg>
-                    </div>
-
-                    {/* Concise Core Law Card */}
-                    <div className="space-y-1.5 rounded-[18px] bg-white/55 px-3.5 py-2.5 text-[12px] text-slate-700 ring-1 ring-white/75 tabular-nums">
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-500">扫风面积 S = πR²</span>
-                        <span className="font-semibold text-slate-900">
-                          {telemetry.wind.sweptAreaM2.toFixed(1)} m²
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-500">空气流量 dm/dt = ρπR²v</span>
-                        <span className="font-semibold text-slate-900">
-                          {telemetry.wind.massFlowRate.toFixed(1)} kg/s
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-500">P<sub>电</sub> = ½ηρπR²v³</span>
-                        <span className="font-semibold text-emerald-700">
-                          {telemetry.wind.electricPowerKW.toFixed(2)} kW
-                        </span>
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Parameters Sheet */}
-          {activePopover === 'params' && (
-            <div className="flex w-full justify-center sm:justify-end">
-              <div className="liquid-glass-sheet pointer-events-auto w-full max-w-[336px] sm:w-[316px] rounded-[26px] p-4 sm:p-5 text-slate-900">
-                <div className="mb-3.5 flex items-center justify-between">
-                  <span className="text-[15px] font-semibold tracking-tight">装置参数</span>
-                  <button
-                    type="button"
-                    onClick={() => setActivePopover('none')}
-                    aria-label="关闭"
-                    className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/[0.05] text-slate-500 transition hover:bg-slate-900/[0.1] hover:text-slate-800 cursor-pointer"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                {isFountain ? (
-                  <div className="space-y-3.5 tabular-nums">
-                    <div>
-                      <div className="mb-1.5 flex items-center justify-between text-[12px]">
-                        <span className="font-medium text-slate-700">
-                          喷口流速 v<sub>0</sub>
-                        </span>
-                        <span className="font-semibold text-sky-700">
-                          {config.v0.toFixed(1)} m/s
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        className="ios-slider w-full"
-                        min={FOUNTAIN_LIMITS.v0Min}
-                        max={FOUNTAIN_LIMITS.v0Max}
-                        step={0.5}
-                        value={config.v0}
-                        onChange={(e) => patchConfig({ v0: parseFloat(e.target.value) })}
-                      />
-                    </div>
-
-                    <div>
-                      <div className="mb-1.5 flex items-center justify-between text-[12px]">
-                        <span className="font-medium text-slate-700">喷口截面积 S</span>
-                        <span className="font-semibold text-slate-900">
-                          {config.areaCm2.toFixed(1)} cm²
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        className="ios-slider w-full"
-                        min={FOUNTAIN_LIMITS.areaMinCm2}
-                        max={FOUNTAIN_LIMITS.areaMaxCm2}
-                        step={0.5}
-                        value={config.areaCm2}
-                        onChange={(e) => patchConfig({ areaCm2: parseFloat(e.target.value) })}
-                      />
-                    </div>
-
-                    <div>
-                      <div className="mb-1.5 flex items-center justify-between text-[12px]">
-                        <span className="font-medium text-slate-700">托板质量 M</span>
-                        <span className="font-semibold text-rose-700">
-                          {config.trayMassKg.toFixed(1)} kg
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        className="ios-slider w-full"
-                        min={FOUNTAIN_LIMITS.massMinKg}
-                        max={FOUNTAIN_LIMITS.massMaxKg}
-                        step={0.1}
-                        value={config.trayMassKg}
-                        onChange={(e) => patchConfig({ trayMassKg: parseFloat(e.target.value) })}
-                      />
-                    </div>
-
-                    <div>
-                      <div className="mb-1.5 text-[12px] font-medium text-slate-700">
-                        水流撞击方式
-                      </div>
-                      <div className="grid grid-cols-2 rounded-full bg-slate-900/[0.06] p-0.5 text-[11.5px] font-medium">
-                        {([
-                          { id: 'splash' as CollisionMode, label: '平溅非弹性 k=1' },
-                          { id: 'rebound' as CollisionMode, label: '竖直反弹 k=2' },
-                        ]).map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => patchConfig({ collisionMode: opt.id })}
-                            className={`rounded-full py-1.5 transition cursor-pointer ${
-                              config.collisionMode === opt.id
-                                ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                                : 'text-slate-500 hover:text-slate-800'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-3.5 tabular-nums">
-                    <div>
-                      <div className="mb-1.5 flex items-center justify-between text-[12px]">
-                        <span className="font-medium text-slate-700">来流风速 v</span>
-                        <span className="font-semibold text-sky-700">
-                          {config.windSpeed.toFixed(1)} m/s
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        className="ios-slider w-full"
-                        min={WIND_LIMITS.vMin}
-                        max={WIND_LIMITS.vMax}
-                        step={0.5}
-                        value={config.windSpeed}
-                        onChange={(e) => patchConfig({ windSpeed: parseFloat(e.target.value) })}
-                      />
-                    </div>
-
-                    <div>
-                      <div className="mb-1.5 flex items-center justify-between text-[12px]">
-                        <span className="font-medium text-slate-700">叶片半径 R</span>
-                        <span className="font-semibold text-slate-900">
-                          {config.bladeRadius.toFixed(1)} m
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        className="ios-slider w-full"
-                        min={WIND_LIMITS.radiusMinM}
-                        max={WIND_LIMITS.radiusMaxM}
-                        step={0.5}
-                        value={config.bladeRadius}
-                        onChange={(e) => patchConfig({ bladeRadius: parseFloat(e.target.value) })}
-                      />
-                    </div>
-
-                    <div>
-                      <div className="mb-1.5 flex items-center justify-between text-[12px]">
-                        <span className="font-medium text-slate-700">
-                          转化效率 η (贝茨极限 {BETZ_LIMIT_PCT}%)
-                        </span>
-                        <span className="font-semibold text-emerald-700">
-                          {config.efficiencyPct}%
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        className="ios-slider w-full"
-                        min={WIND_LIMITS.effMinPct}
-                        max={WIND_LIMITS.effMaxPct}
-                        step={1}
-                        value={config.efficiencyPct}
-                        onChange={(e) =>
-                          patchConfig({ efficiencyPct: parseInt(e.target.value, 10) })
-                        }
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={handleReset}
+            title="重置"
+            aria-label="重置"
+            className="liquid-glass flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700 transition hover:text-slate-950 active:scale-95 cursor-pointer"
+          >
+            <RotateCcw className="h-4 w-4" />
+          </button>
         </div>
-      )}
+
+        {/* Notes Sheet */}
+        {activePopover === 'notes' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <NotesSheet
+              moduleId="fluid-impulse"
+              moduleTitle="喷泉托板与风车流体冲击"
+              onClose={() => setActivePopover('none')}
+            />
+          </div>
+        )}
+
+        {/* Data & Curve Sheet */}
+        {activePopover === 'data' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <div className="liquid-glass-sheet lab-scroll pointer-events-auto w-full max-w-[356px] sm:w-[346px] max-h-[calc(100dvh-120px)] overflow-y-auto rounded-[26px] sm:rounded-[28px] p-4 sm:p-5 text-slate-900">
+              <div className="mb-3.5 flex items-center justify-between">
+                <div>
+                  <span className="text-[15px] font-semibold tracking-tight">数据与规律</span>
+                  <span className="ml-2 text-[11.5px] font-medium text-slate-500">
+                    {isFountain
+                      ? config.collisionMode === 'rebound'
+                        ? '竖直反弹 k=2'
+                        : '平溅非弹性 k=1'
+                      : '风能发电'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActivePopover('none')}
+                  aria-label="关闭"
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/[0.05] text-slate-500 transition hover:bg-slate-900/[0.1] hover:text-slate-800 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {isFountain ? (
+                <>
+                  {/* Hero Force Comparison Card */}
+                  <div className="relative mb-3.5 grid grid-cols-2 rounded-[20px] bg-white/64 p-3.5 ring-1 ring-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] tabular-nums">
+                    <div className="flex flex-col items-start pr-3">
+                      <div className="text-[11px] font-semibold text-sky-700">
+                        水柱冲击力 F<sub>冲</sub>
+                      </div>
+                      <div className="mt-1 flex items-baseline gap-1">
+                        <span className="text-[22px] font-semibold leading-none tracking-tight text-slate-900">
+                          {telemetry.fountain.impactForceN.toFixed(1)}
+                        </span>
+                        <span className="text-[11px] font-medium text-slate-400">N</span>
+                      </div>
+                      <div className="mt-1.5 text-[11px] font-medium text-slate-500">
+                        v<sub>1</sub> {telemetry.fountain.v1Ms.toFixed(2)} m/s
+                      </div>
+                    </div>
+
+                    <div className="pointer-events-none absolute inset-y-3 left-1/2 flex -translate-x-1/2 flex-col items-center justify-center">
+                      <div className="h-full w-px bg-slate-900/[0.08]" />
+                    </div>
+
+                    <div className="flex flex-col items-end pl-3 text-right">
+                      <div className="text-[11px] font-semibold text-rose-700">托板重力 G</div>
+                      <div className="mt-1 flex items-baseline gap-1">
+                        <span className="text-[22px] font-semibold leading-none tracking-tight text-slate-900">
+                          {telemetry.fountain.weightN.toFixed(1)}
+                        </span>
+                        <span className="text-[11px] font-medium text-slate-400">N</span>
+                      </div>
+                      <div className="mt-1.5 text-[11px] font-medium text-slate-500">
+                        h<sub>平衡</sub>{' '}
+                        {telemetry.fountain.canLift
+                          ? `${telemetry.fountain.hEqM.toFixed(2)} m`
+                          : '无法托起'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* F_冲 - h Curve */}
+                  <div className="mb-3.5 rounded-[20px] bg-white/56 p-3.5 ring-1 ring-white/80">
+                    <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
+                      <span>冲击力 F<sub>冲</sub> 随高度 h 变化</span>
+                      <span>h<sub>max</sub> {telemetry.fountain.hMaxM.toFixed(1)} m</span>
+                    </div>
+
+                    <svg
+                      viewBox={`0 0 ${fountainCurve.svgW} ${fountainCurve.svgH}`}
+                      className="w-full overflow-visible"
+                    >
+                      {[0.25, 0.5, 0.75, 1].map((f) => {
+                        const gy = fountainCurve.padT + (1 - f) * fountainCurve.plotH;
+                        return (
+                          <line
+                            key={f}
+                            x1={fountainCurve.padL}
+                            y1={gy}
+                            x2={fountainCurve.padL + fountainCurve.plotW}
+                            y2={gy}
+                            stroke="rgba(15,23,42,0.06)"
+                            strokeWidth="1"
+                          />
+                        );
+                      })}
+
+                      <line
+                        x1={fountainCurve.padL}
+                        y1={fountainCurve.padT + fountainCurve.plotH}
+                        x2={fountainCurve.padL + fountainCurve.plotW}
+                        y2={fountainCurve.padT + fountainCurve.plotH}
+                        stroke="rgba(15,23,42,0.28)"
+                        strokeWidth="1.2"
+                      />
+                      <line
+                        x1={fountainCurve.padL}
+                        y1={fountainCurve.padT}
+                        x2={fountainCurve.padL}
+                        y2={fountainCurve.padT + fountainCurve.plotH}
+                        stroke="rgba(15,23,42,0.28)"
+                        strokeWidth="1.2"
+                      />
+
+                      <text
+                        x={fountainCurve.padL - 5}
+                        y={fountainCurve.padT + fountainCurve.plotH + 3}
+                        textAnchor="end"
+                        fontSize="9"
+                        fill="#64748b"
+                      >
+                        0
+                      </text>
+                      <text
+                        x={fountainCurve.padL - 5}
+                        y={fountainCurve.padT + 4}
+                        textAnchor="end"
+                        fontSize="9"
+                        fill="#64748b"
+                      >
+                        {fountainCurve.fMax} N
+                      </text>
+                      <text
+                        x={fountainCurve.padL}
+                        y={fountainCurve.padT + fountainCurve.plotH + 14}
+                        fontSize="9"
+                        fill="#64748b"
+                      >
+                        0 m
+                      </text>
+                      <text
+                        x={fountainCurve.padL + fountainCurve.plotW}
+                        y={fountainCurve.padT + fountainCurve.plotH + 14}
+                        textAnchor="end"
+                        fontSize="9"
+                        fill="#64748b"
+                      >
+                        {fountainCurve.hMax.toFixed(1)} m
+                      </text>
+
+                      {/* Gravity horizontal reference line */}
+                      <line
+                        x1={fountainCurve.padL}
+                        y1={fountainCurve.weightY}
+                        x2={fountainCurve.padL + fountainCurve.plotW}
+                        y2={fountainCurve.weightY}
+                        stroke="#e11d48"
+                        strokeWidth="1.2"
+                        strokeDasharray="3 3"
+                        opacity="0.7"
+                      />
+
+                      {/* Theoretical F_冲(h) curve */}
+                      <path
+                        d={fountainCurve.path}
+                        fill="none"
+                        stroke="#0284c7"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+
+                      {/* Equilibrium marker */}
+                      {telemetry.fountain.canLift && (
+                        <circle
+                          cx={fountainCurve.eqX}
+                          cy={fountainCurve.eqY}
+                          r={3.2}
+                          fill="#059669"
+                          stroke="#ffffff"
+                          strokeWidth="1.2"
+                        />
+                      )}
+
+                      {/* Live operating point */}
+                      <circle
+                        cx={fountainCurve.liveX}
+                        cy={fountainCurve.liveY}
+                        r={7}
+                        fill="#0284c7"
+                        opacity="0.2"
+                      />
+                      <circle
+                        cx={fountainCurve.liveX}
+                        cy={fountainCurve.liveY}
+                        r={3.8}
+                        fill="#0284c7"
+                        stroke="#ffffff"
+                        strokeWidth="1.5"
+                      />
+                    </svg>
+                  </div>
+
+                  {/* Concise Core Law Card */}
+                  <div className="space-y-1.5 rounded-[18px] bg-white/55 px-3.5 py-2.5 text-[12px] text-slate-700 ring-1 ring-white/75 tabular-nums">
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500">质量流量 dm/dt = ρSv<sub>0</sub></span>
+                      <span className="font-semibold text-slate-900">
+                        {telemetry.fountain.massFlowRate.toFixed(2)} kg/s
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500">截面比 S<sub>1</sub> / S = v<sub>0</sub> / v<sub>1</sub></span>
+                      <span className="font-semibold text-slate-900">
+                        {telemetry.fountain.sectionRatio.toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500">
+                        冲击力 F<sub>冲</sub> = {telemetry.fountain.kFactor === 2 ? '2' : ''}ρSv<sub>0</sub>v<sub>1</sub>
+                      </span>
+                      <span className="font-semibold text-sky-700">
+                        {telemetry.fountain.impactForceN.toFixed(1)} N
+                      </span>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {/* Hero Electrical Power Card */}
+                  <div className="mb-3.5 rounded-[20px] bg-white/64 p-3.5 ring-1 ring-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] tabular-nums">
+                    <div className="flex items-baseline justify-between">
+                      <div>
+                        <div className="text-[11px] font-semibold text-emerald-700">
+                          输出电功率 P<sub>电</sub>
+                        </div>
+                        <div className="mt-1 flex items-baseline gap-1.5">
+                          <span className="text-[26px] font-semibold leading-none tracking-tight text-slate-900">
+                            {telemetry.wind.electricPowerKW.toFixed(2)}
+                          </span>
+                          <span className="text-[12px] font-medium text-slate-400">kW</span>
+                        </div>
+                      </div>
+
+                      <div className="text-right">
+                        <div className="text-[11px] font-medium text-slate-500">
+                          来流风功率 P<sub>风</sub>
+                        </div>
+                        <div className="mt-1 text-[16px] font-semibold text-slate-800">
+                          {telemetry.wind.windPowerKW.toFixed(2)} kW
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Live P - v Cubic Curve */}
+                  <div className="mb-3.5 rounded-[20px] bg-white/56 p-3.5 ring-1 ring-white/80">
+                    <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
+                      <span>发电功率 P<sub>电</sub> 随风速 v 立方增长</span>
+                      <span>P<sub>电</sub> ∝ v³</span>
+                    </div>
+
+                    <svg
+                      viewBox={`0 0 ${windCurve.svgW} ${windCurve.svgH}`}
+                      className="w-full overflow-visible"
+                    >
+                      {[0.25, 0.5, 0.75, 1].map((f) => {
+                        const gy = windCurve.padT + (1 - f) * windCurve.plotH;
+                        return (
+                          <line
+                            key={f}
+                            x1={windCurve.padL}
+                            y1={gy}
+                            x2={windCurve.padL + windCurve.plotW}
+                            y2={gy}
+                            stroke="rgba(15,23,42,0.06)"
+                            strokeWidth="1"
+                          />
+                        );
+                      })}
+
+                      <line
+                        x1={windCurve.padL}
+                        y1={windCurve.padT + windCurve.plotH}
+                        x2={windCurve.padL + windCurve.plotW}
+                        y2={windCurve.padT + windCurve.plotH}
+                        stroke="rgba(15,23,42,0.28)"
+                        strokeWidth="1.2"
+                      />
+                      <line
+                        x1={windCurve.padL}
+                        y1={windCurve.padT}
+                        x2={windCurve.padL}
+                        y2={windCurve.padT + windCurve.plotH}
+                        stroke="rgba(15,23,42,0.28)"
+                        strokeWidth="1.2"
+                      />
+
+                      <text
+                        x={windCurve.padL - 5}
+                        y={windCurve.padT + windCurve.plotH + 3}
+                        textAnchor="end"
+                        fontSize="9"
+                        fill="#64748b"
+                      >
+                        0
+                      </text>
+                      <text
+                        x={windCurve.padL - 5}
+                        y={windCurve.padT + 4}
+                        textAnchor="end"
+                        fontSize="9"
+                        fill="#64748b"
+                      >
+                        {windCurve.maxP} kW
+                      </text>
+                      <text
+                        x={windCurve.padL}
+                        y={windCurve.padT + windCurve.plotH + 14}
+                        fontSize="9"
+                        fill="#64748b"
+                      >
+                        {windCurve.vMin} m/s
+                      </text>
+                      <text
+                        x={windCurve.padL + windCurve.plotW}
+                        y={windCurve.padT + windCurve.plotH + 14}
+                        textAnchor="end"
+                        fontSize="9"
+                        fill="#64748b"
+                      >
+                        {windCurve.vMax} m/s
+                      </text>
+
+                      {/* Cubic P - v curve */}
+                      <path
+                        d={windCurve.path}
+                        fill="none"
+                        stroke="#059669"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+
+                      {/* Vertical dashed marker */}
+                      <line
+                        x1={windCurve.liveX}
+                        y1={windCurve.padT}
+                        x2={windCurve.liveX}
+                        y2={windCurve.padT + windCurve.plotH}
+                        stroke="#0f172a"
+                        strokeWidth="1"
+                        strokeDasharray="2.5 2.5"
+                        opacity="0.3"
+                      />
+
+                      {/* Live operating point */}
+                      <circle
+                        cx={windCurve.liveX}
+                        cy={windCurve.liveY}
+                        r={7}
+                        fill="#059669"
+                        opacity="0.22"
+                      />
+                      <circle
+                        cx={windCurve.liveX}
+                        cy={windCurve.liveY}
+                        r={3.8}
+                        fill="#059669"
+                        stroke="#ffffff"
+                        strokeWidth="1.5"
+                      />
+                    </svg>
+                  </div>
+
+                  {/* Concise Core Law Card */}
+                  <div className="space-y-1.5 rounded-[18px] bg-white/55 px-3.5 py-2.5 text-[12px] text-slate-700 ring-1 ring-white/75 tabular-nums">
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500">扫风面积 S = πR²</span>
+                      <span className="font-semibold text-slate-900">
+                        {telemetry.wind.sweptAreaM2.toFixed(1)} m²
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500">空气流量 dm/dt = ρπR²v</span>
+                      <span className="font-semibold text-slate-900">
+                        {telemetry.wind.massFlowRate.toFixed(1)} kg/s
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500">P<sub>电</sub> = ½ηρπR²v³</span>
+                      <span className="font-semibold text-emerald-700">
+                        {telemetry.wind.electricPowerKW.toFixed(2)} kW
+                      </span>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Parameters Sheet */}
+        {activePopover === 'params' && (
+          <div className="flex w-full justify-center sm:justify-end">
+            <div className="liquid-glass-sheet pointer-events-auto w-full max-w-[336px] sm:w-[316px] rounded-[26px] p-4 sm:p-5 text-slate-900">
+              <div className="mb-3.5 flex items-center justify-between">
+                <span className="text-[15px] font-semibold tracking-tight">装置参数</span>
+                <button
+                  type="button"
+                  onClick={() => setActivePopover('none')}
+                  aria-label="关闭"
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/[0.05] text-slate-500 transition hover:bg-slate-900/[0.1] hover:text-slate-800 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {isFountain ? (
+                <div className="space-y-3.5 tabular-nums">
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between text-[12px]">
+                      <span className="font-medium text-slate-700">
+                        喷口流速 v<sub>0</sub>
+                      </span>
+                      <span className="font-semibold text-sky-700">
+                        {config.v0.toFixed(1)} m/s
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      className="ios-slider w-full"
+                      min={FOUNTAIN_LIMITS.v0Min}
+                      max={FOUNTAIN_LIMITS.v0Max}
+                      step={0.5}
+                      value={config.v0}
+                      onChange={(e) => patchConfig({ v0: parseFloat(e.target.value) })}
+                    />
+                  </div>
+
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between text-[12px]">
+                      <span className="font-medium text-slate-700">喷口截面积 S</span>
+                      <span className="font-semibold text-slate-900">
+                        {config.areaCm2.toFixed(1)} cm²
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      className="ios-slider w-full"
+                      min={FOUNTAIN_LIMITS.areaMinCm2}
+                      max={FOUNTAIN_LIMITS.areaMaxCm2}
+                      step={0.5}
+                      value={config.areaCm2}
+                      onChange={(e) => patchConfig({ areaCm2: parseFloat(e.target.value) })}
+                    />
+                  </div>
+
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between text-[12px]">
+                      <span className="font-medium text-slate-700">托板质量 M</span>
+                      <span className="font-semibold text-rose-700">
+                        {config.trayMassKg.toFixed(1)} kg
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      className="ios-slider w-full"
+                      min={FOUNTAIN_LIMITS.massMinKg}
+                      max={FOUNTAIN_LIMITS.massMaxKg}
+                      step={0.1}
+                      value={config.trayMassKg}
+                      onChange={(e) => patchConfig({ trayMassKg: parseFloat(e.target.value) })}
+                    />
+                  </div>
+
+                  <div>
+                    <div className="mb-1.5 text-[12px] font-medium text-slate-700">
+                      水流撞击方式
+                    </div>
+                    <div className="grid grid-cols-2 rounded-full bg-slate-900/[0.06] p-0.5 text-[11.5px] font-medium">
+                      {([
+                        { id: 'splash' as CollisionMode, label: '平溅非弹性 k=1' },
+                        { id: 'rebound' as CollisionMode, label: '竖直反弹 k=2' },
+                      ]).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => patchConfig({ collisionMode: opt.id })}
+                          className={`rounded-full py-1.5 transition cursor-pointer ${
+                            config.collisionMode === opt.id
+                              ? 'bg-white text-slate-900 shadow-xs font-semibold'
+                              : 'text-slate-500 hover:text-slate-800'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3.5 tabular-nums">
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between text-[12px]">
+                      <span className="font-medium text-slate-700">来流风速 v</span>
+                      <span className="font-semibold text-sky-700">
+                        {config.windSpeed.toFixed(1)} m/s
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      className="ios-slider w-full"
+                      min={WIND_LIMITS.vMin}
+                      max={WIND_LIMITS.vMax}
+                      step={0.5}
+                      value={config.windSpeed}
+                      onChange={(e) => patchConfig({ windSpeed: parseFloat(e.target.value) })}
+                    />
+                  </div>
+
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between text-[12px]">
+                      <span className="font-medium text-slate-700">叶片半径 R</span>
+                      <span className="font-semibold text-slate-900">
+                        {config.bladeRadius.toFixed(1)} m
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      className="ios-slider w-full"
+                      min={WIND_LIMITS.radiusMinM}
+                      max={WIND_LIMITS.radiusMaxM}
+                      step={0.5}
+                      value={config.bladeRadius}
+                      onChange={(e) => patchConfig({ bladeRadius: parseFloat(e.target.value) })}
+                    />
+                  </div>
+
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between text-[12px]">
+                      <span className="font-medium text-slate-700">
+                        转化效率 η (贝茨极限 {BETZ_LIMIT_PCT}%)
+                      </span>
+                      <span className="font-semibold text-emerald-700">
+                        {config.efficiencyPct}%
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      className="ios-slider w-full"
+                      min={WIND_LIMITS.effMinPct}
+                      max={WIND_LIMITS.effMaxPct}
+                      step={1}
+                      value={config.efficiencyPct}
+                      onChange={(e) =>
+                        patchConfig({ efficiencyPct: parseInt(e.target.value, 10) })
+                      }
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Bottom Floating Camera Presets & Core Parameter Dock */}
       <BottomStageBar
