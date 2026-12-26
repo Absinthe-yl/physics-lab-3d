@@ -132,6 +132,27 @@ jobs:
           path: ${{ github.workspace }}/${{ env.APK_FILE }}
           retention-days: 30
 
+      - name: Publish Release APK to physics.sinthmux.cn
+        if: steps.meta.outputs.build_type == 'release'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
+
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" \
+            "mkdir -p /home/ubuntu/physics-lab-deploy/downloads"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "${{ github.workspace }}/${{ env.APK_FILE }}" \
+            "$DEPLOY_USER@$DEPLOY_HOST:/home/ubuntu/physics-lab-deploy/downloads/${{ env.APK_FILE }}"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cp -f /home/ubuntu/physics-lab-deploy/downloads/${{ env.APK_FILE }} /home/ubuntu/physics-lab-deploy/downloads/sinth-physics-3d.apk"
+
       - name: Publish GitHub Release on tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2

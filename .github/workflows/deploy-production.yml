@@ -65,6 +65,7 @@ jobs:
             git -C "$source_dir" clean -fdx
           fi
 
+          mkdir -p /home/ubuntu/physics-lab-deploy/downloads
           cp /home/ubuntu/physics-lab-deploy/.env.production "$source_dir/.env.production"
           sudo -n docker build -t physics-lab:latest "$source_dir"
           sudo -n docker rm -f physics-lab 2>/dev/null || true
@@ -72,6 +73,7 @@ jobs:
             --name physics-lab \
             --restart unless-stopped \
             --network hello-web_default \
+            -v /home/ubuntu/physics-lab-deploy/downloads:/usr/share/nginx/html/download:ro \
             physics-lab:latest
 
           for attempt in $(seq 1 20); do
