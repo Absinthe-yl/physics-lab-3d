@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'README.md'
+      - 'GEMINI.md'
+      - '.agents/**'
+      - 'android/**'
+      - '.github/workflows/build-android-apk.yml'
   workflow_dispatch:
 
 permissions:
@@ -14,27 +20,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-check:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build application
-        run: npm run build
-
   deploy:
-    needs: build-check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - name: Configure SSH
         env:
@@ -46,12 +34,16 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
 
-      - name: Deploy to production server
+      - name: Build and deploy on production server
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" 'bash -s' <<'REMOTE'
+          ssh -o BatchMode=yes \
+              -o StrictHostKeyChecking=yes \
+              -o ServerAliveInterval=15 \
+              -o ServerAliveCountMax=4 \
+              "$DEPLOY_USER@$DEPLOY_HOST" 'bash -s' <<'REMOTE'
           set -euo pipefail
 
           source_dir=/home/ubuntu/physics-lab-ci
@@ -67,7 +59,11 @@ jobs:
 
           mkdir -p /home/ubuntu/physics-lab-deploy/downloads
           cp /home/ubuntu/physics-lab-deploy/.env.production "$source_dir/.env.production"
+
+          # Build new image first (runs tsc -b && vite build && build-ota inside Docker);
+          # if build fails, the live container remains untouched.
           sudo -n docker build -t physics-lab:latest "$source_dir"
+
           sudo -n docker rm -f physics-lab 2>/dev/null || true
           sudo -n docker run -d \
             --name physics-lab \
@@ -78,6 +74,8 @@ jobs:
 
           for attempt in $(seq 1 20); do
             if sudo -n docker inspect -f '{{.State.Running}}' physics-lab 2>/dev/null | grep -qx true; then
+              sudo -n docker image prune -f >/dev/null 2>&1 || true
+              echo "Deployed commit $(git -C "$source_dir" rev-parse --short HEAD)"
               exit 0
             fi
             sleep 3
@@ -87,4 +85,3 @@ jobs:
           sudo -n docker logs --tail 80 physics-lab >&2 || true
           exit 1
           REMOTE
-
