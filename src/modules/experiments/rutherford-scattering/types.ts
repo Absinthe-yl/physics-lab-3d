@@ -1,0 +1,65 @@
+import { CameraPresetConfig, ProjectedPoint } from '../../../core/types';
+
+export type RutherfordPresetId = 'front' | 'oblique' | 'nucleus';
+
+export interface RutherfordConfig {
+  /** Highlighted probe α-particle impact parameter b in scaled units (0.04 - 2.0) */
+  impactParam: number;
+  /** α-particle kinetic energy Ek in MeV (3.0 - 9.0 MeV, default 5.5 MeV) */
+  kineticEnergyMev: number;
+  /** Target atomic number Z (29 Cu / 47 Ag / 79 Au) */
+  targetZ: number;
+  /** Show multi-beam statistical scattering fan */
+  showBeamFan: boolean;
+}
+
+export interface RutherfordTrajectory {
+  impactParam: number;
+  scatteringDeg: number;
+  closestApproachFm: number;
+  points: Array<{ x: number; y: number }>;
+}
+
+export interface RutherfordTelemetry {
+  impactParam: number;
+  kineticEnergyMev: number;
+  targetZ: number;
+  scatteringDeg: number;
+  closestApproachFm: number;
+  headOnMinFm: number;
+  relativeCountFactor: number;
+}
+
+export interface RutherfordLabels {
+  nucleus: ProjectedPoint;
+  probeGun: ProjectedPoint;
+  exitAngle: ProjectedPoint;
+}
+
+export const INITIAL_RUTHERFORD_CONFIG: RutherfordConfig = {
+  impactParam: 0.45,
+  kineticEnergyMev: 5.5,
+  targetZ: 79,
+  showBeamFan: true,
+};
+
+export const RUTHERFORD_CAMERA_PRESETS: CameraPresetConfig[] = [
+  {
+    id: 'front',
+    label: '正视',
+    position: [0.1, 2.5, 10.6],
+    target: [0.1, 2.35, 0],
+  },
+  {
+    id: 'oblique',
+    label: '斜视',
+    position: [5.8, 4.6, 8.8],
+    target: [0.1, 2.3, 0],
+  },
+  {
+    id: 'nucleus',
+    label: '金核近景',
+    position: [0.0, 2.45, 5.2],
+    target: [0.0, 2.35, 0],
+  },
+];

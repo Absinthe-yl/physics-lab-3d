@@ -1088,6 +1088,60 @@ export const DEFAULT_MODEL_NOTES: Record<string, PhysicsNoteItem[]> = {
         '光子激发须严格满足 hν = Em - En（或电离）；电子碰撞只需 Ek ≥ Em - En 即可',
     },
   ],
+  '2024-chengdu-yizhen-trough-collision': [
+    {
+      id: 'cd15-1',
+      kind: 'conclusion',
+      title: '三问标准答案速记',
+      body:
+        '① 竖直平衡电场：Ey0 = mg / q\n' +
+        '② 第 5 次过 G₁G₂ 动能：Ek = (81/32) mg²t₀² + qE₀R\n' +
+        '③ 5 次弹性碰撞后乙落地速度：v乙 = (√247 / 2) g t₀',
+    },
+    {
+      id: 'cd15-2',
+      kind: 'formula',
+      title: '运动分解与周期性交换速度',
+      body:
+        '水平沿凹槽往复（半周期 t₀），竖直甲匀加速 a = g / 2、乙自由落体 g\n' +
+        '等质量弹性碰撞交换竖直速度，每经 Δt = 2t₀ 必在 B₁B₂ 线再相碰一次',
+    },
+    {
+      id: 'cd15-3',
+      kind: 'note',
+      title: '归纳碰撞次数关键不等式',
+      body:
+        '第 k + 1 次碰前总下落 y = [1/4 + 3k(k + 1)/2] g t₀² ≤ 40 g t₀²\n' +
+        '解得 k 最大取 4（共碰 5 次，第 5 碰深度 30.25 g t₀²，第 6 碰前落地）',
+    },
+  ],
+  '2024-chengdu-yizhen-cylinder-overflow': [
+    {
+      id: 'cd14-1',
+      kind: 'conclusion',
+      title: '三问标准答案速记',
+      body:
+        '① 初始 B 气压：pB0 = 1.1 × 10⁵ Pa\n' +
+        '② 关 K₁ 开 K₂ 液柱下降：Δh = 10 cm\n' +
+        '③ 溢出过程 B 最高温度：Tm = 661.5 K（剩余液柱 x = 10 cm 时取到）',
+    },
+    {
+      id: 'cd14-2',
+      kind: 'formula',
+      title: '溢出过程二次函数配方求极值',
+      body:
+        '剩液柱高 x（单位 m）时，pB = p₀ + ρgx，hB = 2.2 - x\n' +
+        '由状态方程得 T = (1 + x/2)(2.2 - x)T₀ = [-½(x - 0.1)² + 2.205]T₀\n' +
+        'x = 0.1 m 时温度取峰值 Tm = 2.205 × 300 = 661.5 K',
+    },
+    {
+      id: 'cd14-3',
+      kind: 'note',
+      title: '热学溢出题防错要点',
+      body:
+        '液柱全部流出过程中，pB 减小而 VB 增大，乘积 pBVB 先增后减，最高温不在“刚到顶”也不在“流光时”，而在中间极值点！',
+    },
+  ],
   'transverse-wave': [
     {
       id: 'tw-1',
@@ -1164,6 +1218,150 @@ export const DEFAULT_MODEL_NOTES: Record<string, PhysicsNoteItem[]> = {
       body:
         '插入电介质（εr 增大）或增大正对面积 S 均使电容 C 增大\n' +
         'Q 恒定时插入电介质会使 U 与 E 同时减小，带电油滴立即向下加速',
+    },
+  ],
+  'magnetic-focusing': [
+    {
+      id: 'mf-1',
+      kind: 'conclusion',
+      title: '磁聚焦与磁发散条件',
+      body:
+        '圆形匀强磁场半径为 R₀，当粒子轨道半径 R = R₀ 时满足聚焦条件\n' +
+        '平行粒子束必汇聚于磁场边界同一点；从边界同一点发散射入必平行射出',
+    },
+    {
+      id: 'mf-2',
+      kind: 'formula',
+      title: '菱形几何证明要点',
+      body:
+        '连接磁场圆心 O、入射点 P、轨道圆心 O\' 与出射点 Q\n' +
+        '因 OP = OQ = O\'P = O\'Q = R₀，构成菱形，故 OQ ∥ O\'P 垂直于入射方向',
+    },
+  ],
+  'oscilloscope-tube': [
+    {
+      id: 'osc-1',
+      kind: 'conclusion',
+      title: '偏转量与比荷无关',
+      body:
+        '先经 U₁ 加速再经 U₂ 偏转，最终屏上偏移量仅取决于 U₂ / U₁ 与极板几何尺寸\n' +
+        '电子出射速度的反向延长线必经过偏转极板中点，仿佛从极板中心直线射出',
+    },
+    {
+      id: 'osc-2',
+      kind: 'formula',
+      title: '侧移量与扫描原理',
+      body:
+        '极板内侧移 y = U₂L² / (4dU₁)，屏上总偏移 Y = (U₂L / (2dU₁))(L/2 + D)\n' +
+        'Y 偏转板加待测信号、X 偏转板加锯齿扫描电压，荧光屏即可展开稳定波形',
+    },
+  ],
+  'mercury-u-tube': [
+    {
+      id: 'mut-1',
+      kind: 'conclusion',
+      title: '液面高度差与倾斜效应',
+      body:
+        '封闭气体压强 p = p₀ + ρgΔh cosθ，其中 Δh 为沿管液面差，θ 为管身与竖直夹角\n' +
+        '缓慢倾斜 U 型管时 cosθ 减小，有效竖直高差变小，封闭气体压强降低而膨胀',
+    },
+    {
+      id: 'mut-2',
+      kind: 'formula',
+      title: '理想气体状态方程联立',
+      body:
+        '等温加汞或变温分析时，先找水银总长不变列出 Δh 与气柱长 L 的几何关系\n' +
+        '再联立 pL / T = 恒量 求解平衡后新的液面高度与气柱长度',
+    },
+  ],
+  'ideal-gas-cycle': [
+    {
+      id: 'igc-1',
+      kind: 'conclusion',
+      title: 'p-V 图像面积与净功',
+      body:
+        'p-V 图中曲线下方与 V 轴围成的面积表示做功大小，膨胀对外做功 W < 0\n' +
+        '顺时针循环一周：ΔU总 = 0，气体净对外做功等于闭合图形面积，总体吸热',
+    },
+    {
+      id: 'igc-2',
+      kind: 'formula',
+      title: '热力学第一定律符号',
+      body:
+        'ΔU = Q + W：升温 ΔU > 0，降温 ΔU < 0；吸热 Q > 0，放热 Q < 0\n' +
+        '等容过程 W = 0（ΔU = Q）；等压膨胀同时升温，既对外做功又增内能，必吸热',
+    },
+  ],
+  'double-slit-interference': [
+    {
+      id: 'dsi-1',
+      kind: 'conclusion',
+      title: '条纹间距影响因素',
+      body:
+        '相邻亮纹或暗纹间距 Δx = (L / d) λ：增大缝屏距 L 或波长 λ，条纹变宽\n' +
+        '白光双缝干涉中央为白色亮纹，两侧为内紫外红的彩色干涉条纹',
+    },
+    {
+      id: 'dsi-2',
+      kind: 'formula',
+      title: '多条纹放大测波长',
+      body:
+        '测出第 1 条到第 n 条亮纹中心距离 x，则 Δx = x / (n - 1)（注意不是除以 n）\n' +
+        '代入 λ = (d / L) Δx 计算波长，单缝与双缝必须平行且与遮光筒共轴',
+    },
+  ],
+  'prism-dispersion': [
+    {
+      id: 'pd-1',
+      kind: 'conclusion',
+      title: '红紫光色散规律',
+      body:
+        '同种玻璃中，红光频率低、折射率 n 最小、光速 v 最大、全反射临界角 C 最大\n' +
+        '白光经三棱镜两次向底边偏折，红光偏折最小在上方，紫光偏折最大在下方',
+    },
+    {
+      id: 'pd-2',
+      kind: 'formula',
+      title: '全反射棱镜条件',
+      body:
+        '玻璃折射率约 1.5，临界角 C = arcsin(1/n) ≈ 41.8° < 45°\n' +
+        '光垂直射入等腰直角棱镜直角边时，在斜面入射角为 45° > C，发生 90° 全反射',
+    },
+  ],
+  'rutherford-scattering': [
+    {
+      id: 'rs-1',
+      kind: 'conclusion',
+      title: '三大现象与核式结构',
+      body:
+        '绝大多数 α 粒子几乎直行，少数发生较大偏转，极少数偏转超过 90° 甚至 180° 弹回\n' +
+        '表明原子全部正电荷和几乎全部质量都集中在体积极小的原子核内',
+    },
+    {
+      id: 'rs-2',
+      kind: 'formula',
+      title: '正碰最近距离估算',
+      body:
+        'α 粒子正对金核运动至速度为零时，动能全部转化为电势能\n' +
+        'Ek = k (2e)(Ze) / rmin ⇒ rmin = 2kZe² / Ek，由此可估算原子核半径数量级 10⁻¹⁵ m',
+    },
+  ],
+  'nuclear-fission-fusion': [
+    {
+      id: 'nff-1',
+      kind: 'conclusion',
+      title: '比结合能与核能释放',
+      body:
+        '中等质量原子核比结合能最大最稳定；重核裂变与轻核聚变均向比结合能增大方向进行\n' +
+        '轻核聚变平均每个核子释放的核能远大于重核裂变，但需超高温克服库仑斥力',
+    },
+    {
+      id: 'nff-2',
+      kind: 'formula',
+      title: '反应方程与控制棒作用',
+      body:
+        '核反应遵循质量数守恒与电荷数守恒，释放核能 ΔE = Δm c²（1 u 对应 931.5 MeV）\n' +
+        '核电站用镉棒吸收中子控制链式反应速率，用石墨或重水将快中子慢化为热中子',
     },
   ],
 };

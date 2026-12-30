@@ -1369,6 +1369,77 @@ export const ModulePreview: React.FC<ModulePreviewProps> = ({
     );
   }
 
+  if (moduleId === '2024-chengdu-yizhen-trough-collision') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="cd15Bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+          <linearGradient id="cd15Wall" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#cbd5e1" stopOpacity="0.65" />
+            <stop offset="55%" stopColor="#ffffff" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#94a3b8" stopOpacity="0.55" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#cd15Bg)" />
+        {/* Semicircular vertical trough */}
+        <path d="M 152 46 Q 238 56 238 72 L 238 184 Q 238 200 152 190 Z" fill="url(#cd15Wall)" stroke="#64748b" strokeWidth="1.6" />
+        <path d="M 152 46 Q 238 56 152 76" fill="none" stroke="#475569" strokeWidth="1.8" />
+        <path d="M 152 168 Q 238 178 152 196" fill="none" stroke="#475569" strokeWidth="1.6" />
+        {/* Vertical B1-B2 collision line */}
+        <line x1="152" y1="24" x2="152" y2="196" stroke="#2563eb" strokeWidth="1.6" strokeDasharray="4 3" />
+        {/* Serpentine 3D path of ball A */}
+        <path d="M 152 46 Q 222 66 152 84 Q 222 108 152 128 Q 222 154 152 174" fill="none" stroke="#be123c" strokeWidth="2.6" strokeLinecap="round" />
+        {/* Collision pulse rings on B1B2 */}
+        <circle cx="152" cy="84" r="6" fill="none" stroke="#f59e0b" strokeWidth="2" />
+        <circle cx="152" cy="128" r="6" fill="none" stroke="#f59e0b" strokeWidth="2" />
+        <circle cx="152" cy="174" r="6" fill="none" stroke="#f59e0b" strokeWidth="2" />
+        {/* Balls A (crimson) & B (cobalt) */}
+        <circle cx="204" cy="112" r="7" fill="#be123c" />
+        <circle cx="152" cy="108" r="7" fill="#2563eb" />
+        {/* Field arrows E0 & Ey */}
+        <line x1="268" y1="92" x2="322" y2="92" stroke="#d97706" strokeWidth="2.2" />
+        <polygon points="328,92 318,87 318,97" fill="#d97706" />
+        <line x1="296" y1="154" x2="296" y2="112" stroke="#0284c7" strokeWidth="2.2" />
+        <polygon points="296,106 291,116 301,116" fill="#0284c7" />
+      </svg>
+    );
+  }
+
+  if (moduleId === '2024-chengdu-yizhen-cylinder-overflow') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="cd14Bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#cd14Bg)" />
+        {/* Tall vertical cylinder */}
+        <rect x="112" y="34" width="66" height="158" rx="4" fill="#ffffff" fillOpacity="0.72" stroke="#475569" strokeWidth="2.4" />
+        {/* Liquid column + piston */}
+        <rect x="114" y="64" width="62" height="26" fill="#0284c7" fillOpacity="0.55" />
+        <rect x="114" y="90" width="62" height="6" fill="#334155" />
+        {/* Chamber B warm glow */}
+        <rect x="114" y="96" width="62" height="94" fill="#fb923c" fillOpacity="0.22" />
+        {/* Valves K1 & K2 */}
+        <line x1="178" y1="44" x2="202" y2="44" stroke="#b45309" strokeWidth="3.5" />
+        <path d="M 202 44 Q 214 44 214 68 L 214 166" fill="none" stroke="#0284c7" strokeWidth="2.6" strokeDasharray="4 3" />
+        <rect x="198" y="156" width="32" height="36" rx="3" fill="#e0f2fe" stroke="#64748b" strokeWidth="1.5" />
+        <line x1="178" y1="180" x2="196" y2="180" stroke="#475569" strokeWidth="3.5" />
+        {/* Mini T-x parabola card */}
+        <rect x="252" y="56" width="108" height="106" rx="10" fill="#ffffff" fillOpacity="0.86" stroke="#cbd5e1" strokeWidth="1.2" />
+        <line x1="268" y1="146" x2="346" y2="146" stroke="#64748b" strokeWidth="1.4" />
+        <line x1="268" y1="72" x2="268" y2="146" stroke="#64748b" strokeWidth="1.4" />
+        <path d="M 276 122 Q 306 72 336 122" fill="none" stroke="#be123c" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="306" cy="97" r="4.5" fill="#be123c" />
+      </svg>
+    );
+  }
+
   if (moduleId === 'transverse-wave') {
     return (
       <svg
@@ -1461,6 +1532,117 @@ export const ModulePreview: React.FC<ModulePreviewProps> = ({
         <circle cx="312" cy="116" r="32" fill="#ffffff" stroke="#334155" strokeWidth="3.5" />
         <line x1="312" y1="116" x2="328" y2="96" stroke="#e11d48" strokeWidth="2.6" strokeLinecap="round" />
         <circle cx="312" cy="116" r="3.5" fill="#334155" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'magnetic-focusing') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <rect width="400" height="230" fill="#eef2f7" />
+        <circle cx="210" cy="115" r="64" fill="#dbeafe" fillOpacity="0.6" stroke="#3b82f6" strokeWidth="2" />
+        <path d="M 80 85 L 154 85 A 64 64 0 0 0 210 51" fill="none" stroke="#2563eb" strokeWidth="2.2" />
+        <path d="M 80 115 L 146 115 A 64 64 0 0 0 210 51" fill="none" stroke="#e11d48" strokeWidth="2.6" />
+        <path d="M 80 145 L 154 145 A 64 64 0 0 0 210 51" fill="none" stroke="#2563eb" strokeWidth="2.2" />
+        <circle cx="210" cy="51" r="6" fill="#059669" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'oscilloscope-tube') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <rect width="400" height="230" fill="#eef2f7" />
+        <rect x="64" y="98" width="44" height="34" rx="4" fill="#334155" />
+        <rect x="132" y="84" width="52" height="7" rx="2" fill="#d4844e" />
+        <rect x="132" y="139" width="52" height="7" rx="2" fill="#d4844e" />
+        <rect x="206" y="88" width="46" height="54" rx="3" fill="#3b82f6" fillOpacity="0.28" stroke="#3b82f6" strokeWidth="1.5" />
+        <ellipse cx="316" cy="115" rx="26" ry="52" fill="#064e3b" stroke="#334155" strokeWidth="3.5" />
+        <path d="M 108 115 L 132 115 Q 160 115 184 102 L 312 88" fill="none" stroke="#10b981" strokeWidth="2.6" />
+        <circle cx="312" cy="88" r="5" fill="#6ee7b7" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'mercury-u-tube') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <rect width="400" height="230" fill="#eef2f7" />
+        <path d="M 164 46 L 164 162 A 36 36 0 0 0 236 162 L 236 46" fill="none" stroke="#94a3b8" strokeWidth="18" strokeLinecap="round" />
+        <path d="M 164 114 L 164 162 A 36 36 0 0 0 236 162 L 236 74" fill="none" stroke="#cbd5e1" strokeWidth="12" strokeLinecap="round" />
+        <rect x="155" y="42" width="18" height="8" rx="2" fill="#d4a94e" />
+        <line x1="164" y1="114" x2="236" y2="114" stroke="#e11d48" strokeWidth="1.6" strokeDasharray="4 3" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'ideal-gas-cycle') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <rect width="400" height="230" fill="#eef2f7" />
+        <rect x="92" y="64" width="76" height="114" rx="4" fill="#ffffff" fillOpacity="0.65" stroke="#64748b" strokeWidth="2" />
+        <rect x="94" y="106" width="72" height="70" fill="#fb923c" fillOpacity="0.28" />
+        <rect x="92" y="96" width="76" height="12" rx="2" fill="#94a3b8" />
+        <rect x="90" y="178" width="80" height="12" rx="3" fill="#ef4444" />
+        <rect x="218" y="76" width="104" height="78" fill="#3b82f6" fillOpacity="0.16" stroke="#2563eb" strokeWidth="2.4" />
+        <circle cx="290" cy="76" r="6" fill="#e11d48" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'double-slit-interference') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <rect width="400" height="230" fill="#eef2f7" />
+        <rect x="64" y="104" width="44" height="22" rx="3" fill="#334155" />
+        <line x1="108" y1="115" x2="152" y2="115" stroke="#ef4444" strokeWidth="3" />
+        <rect x="152" y="66" width="10" height="98" fill="#334155" />
+        <polygon points="162,115 292,56 292,174" fill="#ef4444" fillOpacity="0.14" />
+        <rect x="292" y="54" width="48" height="122" rx="3" fill="#0f172a" />
+        {[68, 86, 104, 122, 140, 158].map((y) => (
+          <rect key={y} x="296" y={y} width="40" height="6" rx="2" fill="#ef4444" />
+        ))}
+      </svg>
+    );
+  }
+
+  if (moduleId === 'prism-dispersion') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <rect width="400" height="230" fill="#eef2f7" />
+        <polygon points="200,52 132,170 268,170" fill="#dbeafe" fillOpacity="0.65" stroke="#3b82f6" strokeWidth="2.2" />
+        <line x1="62" y1="146" x2="164" y2="114" stroke="#ffffff" strokeWidth="4" />
+        <line x1="234" y1="112" x2="338" y2="128" stroke="#ef4444" strokeWidth="2.6" />
+        <line x1="236" y1="116" x2="338" y2="144" stroke="#22c55e" strokeWidth="2.6" />
+        <line x1="238" y1="120" x2="338" y2="162" stroke="#8b5cf6" strokeWidth="2.6" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'rutherford-scattering') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <rect width="400" height="230" fill="#eef2f7" />
+        <circle cx="210" cy="115" r="76" fill="none" stroke="#334155" strokeWidth="2.5" strokeDasharray="5 4" />
+        <circle cx="210" cy="115" r="11" fill="#f59e0b" />
+        <path d="M 76 72 L 330 78" fill="none" stroke="#3b82f6" strokeWidth="2" />
+        <path d="M 76 96 Q 196 96 244 46" fill="none" stroke="#e11d48" strokeWidth="2.6" />
+        <path d="M 76 158 L 330 152" fill="none" stroke="#3b82f6" strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'nuclear-fission-fusion') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <rect width="400" height="230" fill="#eef2f7" />
+        <rect x="136" y="48" width="128" height="134" rx="14" fill="#dbeafe" fillOpacity="0.4" stroke="#64748b" strokeWidth="2" />
+        <rect x="174" y="34" width="8" height="84" rx="2" fill="#334155" />
+        <rect x="218" y="34" width="8" height="84" rx="2" fill="#334155" />
+        <circle cx="160" cy="130" r="11" fill="#2563eb" />
+        <circle cx="200" cy="122" r="16" fill="#fde047" fillOpacity="0.7" />
+        <circle cx="200" cy="122" r="9" fill="#f59e0b" />
+        <circle cx="240" cy="132" r="11" fill="#2563eb" />
       </svg>
     );
   }

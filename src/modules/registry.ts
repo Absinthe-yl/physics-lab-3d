@@ -14,11 +14,13 @@ import { circuitMeasurementModule } from './experiments/circuit-measurement';
 import { collisionLabModule } from './experiments/collision-lab';
 import { connectedBodiesModule } from './experiments/connected-bodies';
 import { decayCloudChamberModule } from './experiments/decay-cloud-chamber';
+import { doubleSlitInterferenceModule } from './experiments/double-slit-interference';
 import { dryingRackModule } from './experiments/drying-rack';
 import { dualChargeFieldModule } from './experiments/dual-charge-field';
 import { dynamicEquilibriumModule } from './experiments/dynamic-equilibrium';
 import { fluidImpulseModule } from './experiments/fluid-impulse';
 import { hallEffectModule } from './experiments/hall-effect';
+import { idealGasCycleModule } from './experiments/ideal-gas-cycle';
 import { inclinedConveyorModule } from './experiments/inclined-conveyor';
 import { inclinedPlaneModule } from './experiments/inclined-plane';
 import { isochronousCircleModule } from './experiments/isochronous-circle';
@@ -26,12 +28,18 @@ import { leverBalanceModule } from './experiments/lever-balance';
 import { linkedRodProjectileModule } from './experiments/linked-rod-projectile';
 import { locomotiveStartupModule } from './experiments/locomotive-startup';
 import { magneticDynamicCircleModule } from './experiments/magnetic-dynamic-circle';
+import { magneticFocusingModule } from './experiments/magnetic-focusing';
+import { mercuryUTubeModule } from './experiments/mercury-u-tube';
 import { molecularForceModule } from './experiments/molecular-force';
 import { newtonsRingsModule } from './experiments/newtons-rings';
+import { nuclearFissionFusionModule } from './experiments/nuclear-fission-fusion';
 import { opticalDiffractionModule } from './experiments/optical-diffraction';
+import { oscilloscopeTubeModule } from './experiments/oscilloscope-tube';
 import { overweightWeightlessModule } from './experiments/overweight-weightless';
 import { photoelectricEffectModule } from './experiments/photoelectric-effect';
+import { prismDispersionModule } from './experiments/prism-dispersion';
 import { projectileMotionModule } from './experiments/projectile-motion';
+import { rutherfordScatteringModule } from './experiments/rutherford-scattering';
 import { satelliteOrbitModule } from './experiments/satellite-orbit';
 import { selfInductionBulbModule } from './experiments/self-induction-bulb';
 import { semicircleRefractionModule } from './experiments/semicircle-refraction';
@@ -76,6 +84,8 @@ export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   transverseWaveModule,
   // 电磁学
   magneticDynamicCircleModule,
+  magneticFocusingModule,
+  oscilloscopeTubeModule,
   capacitorDynamicsModule,
   unequalDoubleRodModule,
   hallEffectModule,
@@ -85,13 +95,19 @@ export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   selfInductionBulbModule,
   circuitMeasurementModule,
   // 热学
+  mercuryUTubeModule,
+  idealGasCycleModule,
   molecularForceModule,
   verticalCylinderPistonModule,
   // 光学
+  doubleSlitInterferenceModule,
+  prismDispersionModule,
   newtonsRingsModule,
   opticalDiffractionModule,
   semicircleRefractionModule,
   // 原子物理
+  rutherfordScatteringModule,
+  nuclearFissionFusionModule,
   photoelectricEffectModule,
   decayCloudChamberModule,
   bohrHydrogenAtomModule,
