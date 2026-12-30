@@ -1,11 +1,15 @@
 import { CameraPresetConfig, ProjectedPoint } from '../../../core/types';
 
+export type AtomModelType = 'rutherford' | 'thomson';
+
 export type RutherfordPresetId = 'front' | 'oblique' | 'nucleus';
 
 export interface RutherfordConfig {
-  /** Highlighted probe α-particle impact parameter b in scaled units (0.04 - 2.0) */
+  /** 'rutherford' = nuclear model (1/r² repulsion); 'thomson' = plum-pudding contrast (tiny deflection!) */
+  atomModel: AtomModelType;
+  /** Highlighted probe α-particle impact parameter b (0.04 - 2.0) */
   impactParam: number;
-  /** α-particle kinetic energy Ek in MeV (3.0 - 9.0 MeV, default 5.5 MeV) */
+  /** α-particle initial kinetic energy Ek0 in MeV (3.0 - 9.0 MeV) */
   kineticEnergyMev: number;
   /** Target atomic number Z (29 Cu / 47 Ag / 79 Au) */
   targetZ: number;
@@ -17,17 +21,21 @@ export interface RutherfordTrajectory {
   impactParam: number;
   scatteringDeg: number;
   closestApproachFm: number;
+  minEkAtClosestMev: number;
+  maxEpAtClosestMev: number;
   points: Array<{ x: number; y: number }>;
 }
 
 export interface RutherfordTelemetry {
+  atomModel: AtomModelType;
   impactParam: number;
   kineticEnergyMev: number;
   targetZ: number;
   scatteringDeg: number;
   closestApproachFm: number;
   headOnMinFm: number;
-  relativeCountFactor: number;
+  minEkAtClosestMev: number;
+  maxEpAtClosestMev: number;
 }
 
 export interface RutherfordLabels {
@@ -37,6 +45,7 @@ export interface RutherfordLabels {
 }
 
 export const INITIAL_RUTHERFORD_CONFIG: RutherfordConfig = {
+  atomModel: 'rutherford',
   impactParam: 0.45,
   kineticEnergyMev: 5.5,
   targetZ: 79,

@@ -370,12 +370,14 @@ export class MagneticFocusingScene {
         if (this.raycaster.ray.intersectPlane(this.dragPlane, pt)) {
           const sel = this.rays[this.config.selectedRayIndex] ?? this.rays[0];
           const dist = Math.hypot(pt.x - sel.entryX, pt.y - CENTER_Y - sel.entryY);
-          const nextR = Math.max(1.0, Math.min(3.0, Math.round(dist * 20) / 20));
-          if (Math.abs(nextR - this.config.orbitRadiusM) > 0.01) {
-            this.config.orbitRadiusM = nextR;
+          const targetR = Math.max(0.8, Math.min(3.5, dist));
+          const qm = this.config.species === 'proton' ? 1.0 : 0.5;
+          const nextV = Math.max(0.8, Math.min(3.6, Math.round(targetR * qm * this.config.fieldBT * 20) / 20));
+          if (Math.abs(nextV - this.config.speedUnit) > 0.01) {
+            this.config.speedUnit = nextV;
             this.rebuildBeams();
             this.updateParticles();
-            this.callbacks.onConfigDrag({ orbitRadiusM: nextR });
+            this.callbacks.onConfigDrag({ speedUnit: nextV });
             this.emitTelemetryNow();
           }
         }

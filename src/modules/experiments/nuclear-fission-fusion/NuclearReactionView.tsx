@@ -95,7 +95,7 @@ export const NuclearReactionView: React.FC<NuclearReactionViewProps> = ({
     <div className="relative h-full w-full overflow-hidden select-none">
       <div ref={stageRef} className="h-full w-full" />
 
-      {/* Top-Center Mode Pill */}
+      {/* Top-Center Mode + Moderator Pill */}
       <div
         style={{ marginTop: 'env(safe-area-inset-top)' }}
         className="pointer-events-none fixed inset-x-0 top-3 z-20 flex justify-center sm:top-5"
@@ -104,7 +104,7 @@ export const NuclearReactionView: React.FC<NuclearReactionViewProps> = ({
           <button
             type="button"
             onClick={() => handleSelectMode('fission')}
-            className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition cursor-pointer ${
+            className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition cursor-pointer ${
               config.mode === 'fission'
                 ? 'liquid-glass-active text-slate-900'
                 : 'text-slate-600 hover:text-slate-900'
@@ -115,7 +115,7 @@ export const NuclearReactionView: React.FC<NuclearReactionViewProps> = ({
           <button
             type="button"
             onClick={() => handleSelectMode('fusion')}
-            className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition cursor-pointer ${
+            className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition cursor-pointer ${
               config.mode === 'fusion'
                 ? 'liquid-glass-active text-slate-900'
                 : 'text-slate-600 hover:text-slate-900'
@@ -123,6 +123,22 @@ export const NuclearReactionView: React.FC<NuclearReactionViewProps> = ({
           >
             轻核聚变
           </button>
+          {config.mode === 'fission' && (
+            <>
+              <div className="mx-0.5 h-4 w-px bg-slate-900/10" />
+              <button
+                type="button"
+                onClick={() => updateConfig({ moderatorOn: !config.moderatorOn })}
+                className={`rounded-full px-2.5 py-1.5 text-[11.5px] font-medium transition cursor-pointer ${
+                  config.moderatorOn
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-amber-100 text-amber-800'
+                }`}
+              >
+                {config.moderatorOn ? '慢化剂 开（热中子）' : '慢化剂 关（快中子）'}
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -136,7 +152,7 @@ export const NuclearReactionView: React.FC<NuclearReactionViewProps> = ({
           ref={rodRef}
           className="liquid-glass fixed left-0 top-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 opacity-0 tabular-nums whitespace-nowrap"
         >
-          拖拽镉控制棒 插入 {Math.round(telemetry.controlRodDepth * 100)}%
+          拖拽镉控制棒 吸收中子 {Math.round(telemetry.controlRodDepth * 100)}%
         </div>
         <div
           ref={coreRef}
@@ -165,7 +181,7 @@ export const NuclearReactionView: React.FC<NuclearReactionViewProps> = ({
           }`}
         >
           <Flame className="h-3.5 w-3.5" />
-          数据
+          比结合能
         </button>
         <button
           type="button"
@@ -209,9 +225,9 @@ export const NuclearReactionView: React.FC<NuclearReactionViewProps> = ({
           className="pointer-events-none fixed right-3 top-14 z-30 flex justify-end sm:right-6 sm:top-[68px]"
         >
           {activePopover === 'data' && (
-            <div className="liquid-glass-sheet pointer-events-auto w-[336px] rounded-[26px] p-4 text-slate-900 sm:w-[352px] sm:p-5">
-              <div className="mb-3 flex items-center justify-between">
-                <div className="text-[15px] font-semibold tracking-tight">核反应与质能数据</div>
+            <div className="liquid-glass-sheet pointer-events-auto w-[348px] rounded-[26px] p-4 text-slate-900 sm:w-[364px] sm:p-5">
+              <div className="mb-2.5 flex items-center justify-between">
+                <div className="text-[15px] font-semibold tracking-tight">比结合能曲线与释能原理</div>
                 <button
                   type="button"
                   onClick={() => setActivePopover('none')}
@@ -221,35 +237,68 @@ export const NuclearReactionView: React.FC<NuclearReactionViewProps> = ({
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <div className="mb-3 rounded-2xl bg-white/80 px-3 py-2.5 text-center text-[13.5px] font-semibold text-blue-900 ring-1 ring-white/90">
+
+              <div className="mb-2.5 rounded-2xl bg-white/80 px-3 py-2 text-center text-[13px] font-semibold text-blue-900 ring-1 ring-white/90">
                 {telemetry.reactionEquation}
               </div>
-              <div className="mb-3 grid grid-cols-2 gap-2">
-                <div className="rounded-2xl bg-white/75 p-3 ring-1 ring-white/90">
-                  <div className="text-[11px] text-slate-500">单次释放核能 ΔE</div>
-                  <div className="mt-0.5 text-[21px] font-semibold tabular-nums text-amber-700">
-                    {telemetry.energyReleaseMev.toFixed(1)}
-                    <span className="ml-1 text-[11px] font-normal text-slate-500">MeV</span>
+
+              {/* Binding Energy per Nucleon Curve SVG */}
+              <div className="mb-3 rounded-2xl bg-white/80 p-2.5 ring-1 ring-white/90">
+                <svg viewBox="0 0 280 112" className="w-full">
+                  <line x1="28" y1="94" x2="266" y2="94" stroke="#94a3b8" strokeWidth="1.2" />
+                  <line x1="28" y1="12" x2="28" y2="94" stroke="#94a3b8" strokeWidth="1.2" />
+                  <text x="4" y="18" fontSize="8.5" fill="#475569">MeV</text>
+                  <text x="242" y="106" fontSize="8.5" fill="#475569">质量数 A</text>
+                  {/* Iconic binding energy curve peaking at Fe-56 */}
+                  <path
+                    d="M 34 86 Q 44 30, 56 32 Q 72 22, 92 20 Q 150 22, 250 36"
+                    fill="none"
+                    stroke="#334155"
+                    strokeWidth="2"
+                  />
+                  {/* Fe-56 Peak */}
+                  <circle cx="92" cy="20" r="3.5" fill="#0f172a" />
+                  <text x="92" y="14" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#0f172a">⁵⁶Fe 最稳定</text>
+
+                  {/* Fusion highlight: D/T -> He-4 */}
+                  <circle cx="38" cy="76" r="4" fill={config.mode === 'fusion' ? '#e11d48' : '#94a3b8'} />
+                  <circle cx="52" cy="36" r="4" fill={config.mode === 'fusion' ? '#10b981' : '#94a3b8'} />
+                  <text x="40" y="90" fontSize="8" fill="#475569">²H/³H</text>
+                  <text x="58" y="42" fontSize="8" fill="#059669">⁴He</text>
+
+                  {/* Fission highlight: U-235 -> Ba/Kr */}
+                  <circle cx="246" cy="35" r="4" fill={config.mode === 'fission' ? '#2563eb' : '#94a3b8'} />
+                  <circle cx="155" cy="23" r="4" fill={config.mode === 'fission' ? '#10b981' : '#94a3b8'} />
+                  <text x="242" y="49" textAnchor="middle" fontSize="8" fill="#1d4ed8">²³⁵U</text>
+                  <text x="155" y="17" textAnchor="middle" fontSize="8" fill="#059669">Ba / Kr</text>
+                </svg>
+              </div>
+
+              <div className="mb-2.5 grid grid-cols-2 gap-2">
+                <div className="rounded-2xl bg-white/75 p-2.5 ring-1 ring-white/90">
+                  <div className="text-[10.5px] text-slate-500">单次释放核能 ΔE</div>
+                  <div className="mt-0.5 text-[19px] font-semibold tabular-nums text-amber-700">
+                    {telemetry.energyReleaseMev.toFixed(1)} MeV
                   </div>
                 </div>
-                <div className="rounded-2xl bg-white/75 p-3 ring-1 ring-white/90">
-                  <div className="text-[11px] text-slate-500">平均每核子释能</div>
-                  <div className="mt-0.5 text-[21px] font-semibold tabular-nums text-emerald-700">
-                    {telemetry.energyPerNucleonMev.toFixed(2)}
-                    <span className="ml-1 text-[11px] font-normal text-slate-500">MeV</span>
+                <div className="rounded-2xl bg-white/75 p-2.5 ring-1 ring-white/90">
+                  <div className="text-[10.5px] text-slate-500">平均每核子释能</div>
+                  <div className="mt-0.5 text-[19px] font-semibold tabular-nums text-emerald-700">
+                    {telemetry.energyPerNucleonMev.toFixed(2)} MeV
                   </div>
                 </div>
               </div>
+
               <div className="rounded-xl bg-slate-900/[0.04] px-3 py-2 text-[11.5px] leading-relaxed text-slate-700">
-                裂变与聚变均朝比结合能增大的方向进行，质量亏损 Δm = {telemetry.massDefectU} u（1 u 对应 931.5 MeV）
+                无论是轻核聚变还是重核裂变，产物都更靠近 ⁵⁶Fe 峰顶（比结合能增大），质量亏损 Δm = {telemetry.massDefectU} u 转化为核能
               </div>
             </div>
           )}
 
           {activePopover === 'params' && (
-            <div className="liquid-glass-sheet pointer-events-auto w-[312px] rounded-[26px] p-4 text-slate-900 sm:p-5">
+            <div className="liquid-glass-sheet pointer-events-auto w-[316px] rounded-[26px] p-4 text-slate-900 sm:p-5">
               <div className="mb-3.5 flex items-center justify-between">
-                <div className="text-[15px] font-semibold tracking-tight">反应控制参数</div>
+                <div className="text-[15px] font-semibold tracking-tight">物理变量控制</div>
                 <button
                   type="button"
                   onClick={() => setActivePopover('none')}
@@ -261,25 +310,41 @@ export const NuclearReactionView: React.FC<NuclearReactionViewProps> = ({
               </div>
               <div className="space-y-3.5 text-[12.5px]">
                 {config.mode === 'fission' ? (
-                  <div>
-                    <div className="mb-1 flex justify-between">
-                      <span className="font-medium text-slate-600">镉控制棒插入深度</span>
-                      <span className="font-semibold tabular-nums text-rose-700">
-                        {Math.round(config.controlRodDepth * 100)}%
-                      </span>
+                  <>
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-slate-600">石墨慢化剂（减速中子）</span>
+                      <button
+                        type="button"
+                        onClick={() => updateConfig({ moderatorOn: !config.moderatorOn })}
+                        className={`rounded-full px-3 py-1 text-[11.5px] font-medium transition cursor-pointer ${
+                          config.moderatorOn
+                            ? 'bg-slate-900 text-white'
+                            : 'bg-slate-900/[0.07] text-slate-600'
+                        }`}
+                      >
+                        {config.moderatorOn ? '开启' : '关闭'}
+                      </button>
                     </div>
-                    <input
-                      type="range"
-                      className="ios-slider w-full"
-                      min={0}
-                      max={1}
-                      step={0.04}
-                      value={config.controlRodDepth}
-                      onChange={(e) =>
-                        updateConfig({ controlRodDepth: parseFloat(e.target.value) })
-                      }
-                    />
-                  </div>
+                    <div>
+                      <div className="mb-1 flex justify-between">
+                        <span className="font-medium text-slate-600">镉控制棒插入深度</span>
+                        <span className="font-semibold tabular-nums text-rose-700">
+                          {Math.round(config.controlRodDepth * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        className="ios-slider w-full"
+                        min={0}
+                        max={1}
+                        step={0.04}
+                        value={config.controlRodDepth}
+                        onChange={(e) =>
+                          updateConfig({ controlRodDepth: parseFloat(e.target.value) })
+                        }
+                      />
+                    </div>
+                  </>
                 ) : (
                   <div>
                     <div className="mb-1 flex justify-between">

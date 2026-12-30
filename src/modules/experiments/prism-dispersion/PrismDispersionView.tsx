@@ -104,34 +104,30 @@ export const PrismDispersionView: React.FC<PrismDispersionViewProps> = ({
     <div className="relative h-full w-full overflow-hidden select-none">
       <div ref={stageRef} className="h-full w-full" />
 
-      {/* Top-Center Mode Pill */}
+      {/* Top-Center 3-Mode Pill */}
       <div
         style={{ marginTop: 'env(safe-area-inset-top)' }}
         className="pointer-events-none fixed inset-x-0 top-3 z-20 flex justify-center sm:top-5"
       >
-        <div className="liquid-glass pointer-events-auto flex items-center gap-1 rounded-full p-1">
-          <button
-            type="button"
-            onClick={() => handleSelectMode('dispersion')}
-            className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition cursor-pointer ${
-              config.mode === 'dispersion'
-                ? 'liquid-glass-active text-slate-900'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            等边三棱镜色散
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSelectMode('tir')}
-            className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition cursor-pointer ${
-              config.mode === 'tir'
-                ? 'liquid-glass-active text-slate-900'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            直角全反射棱镜
-          </button>
+        <div className="liquid-glass pointer-events-auto flex items-center gap-0.5 rounded-full p-1">
+          {([
+            ['dispersion', '白光色散'],
+            ['tir90', '90° 全反射'],
+            ['tir180', '180° 倒像尾灯'],
+          ] as Array<[PrismMode, string]>).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => handleSelectMode(id)}
+              className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition cursor-pointer ${
+                config.mode === id
+                  ? 'liquid-glass-active text-slate-900'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -159,11 +155,15 @@ export const PrismDispersionView: React.FC<PrismDispersionViewProps> = ({
         >
           {config.mode === 'dispersion'
             ? telemetry.anyTIR
-              ? '紫光发生全反射'
+              ? '紫光先发生全反射'
               : `七色光谱 色散角 ${telemetry.angularSpreadDeg.toFixed(1)}°`
-            : telemetry.anyTIR
-              ? '斜面 45° 全反射 偏转 90°'
-              : '透射出射'}
+            : config.mode === 'tir90'
+              ? telemetry.anyTIR
+                ? '45° 斜面全反射 偏转 90°'
+                : '透射出射'
+              : telemetry.anyTIR
+                ? '两次 45° 全反射 180° 原路返回'
+                : '未满足全反射'}
         </div>
       </div>
 
@@ -226,9 +226,9 @@ export const PrismDispersionView: React.FC<PrismDispersionViewProps> = ({
           className="pointer-events-none fixed right-3 top-14 z-30 flex justify-end sm:right-6 sm:top-[68px]"
         >
           {activePopover === 'data' && (
-            <div className="liquid-glass-sheet pointer-events-auto w-[332px] rounded-[26px] p-4 text-slate-900 sm:w-[348px] sm:p-5">
+            <div className="liquid-glass-sheet pointer-events-auto w-[340px] rounded-[26px] p-4 text-slate-900 sm:w-[356px] sm:p-5">
               <div className="mb-3 flex items-center justify-between">
-                <div className="text-[15px] font-semibold tracking-tight">折射与色散数据</div>
+                <div className="text-[15px] font-semibold tracking-tight">折射、光速与临界角对比</div>
                 <button
                   type="button"
                   onClick={() => setActivePopover('none')}
@@ -240,28 +240,31 @@ export const PrismDispersionView: React.FC<PrismDispersionViewProps> = ({
               </div>
               <div className="mb-3 grid grid-cols-2 gap-2">
                 <div className="rounded-2xl bg-white/75 p-3 ring-1 ring-white/90">
-                  <div className="text-[11px] text-slate-500">红光折射率 n红</div>
-                  <div className="mt-0.5 text-[21px] font-semibold tabular-nums text-rose-600">
-                    {telemetry.redN.toFixed(2)}
+                  <div className="text-[11px] text-slate-500">红光玻璃中光速 v红</div>
+                  <div className="mt-0.5 text-[20px] font-semibold tabular-nums text-rose-600">
+                    {telemetry.redSpeed108.toFixed(2)}
+                    <span className="ml-1 text-[10.5px] font-normal text-slate-500">×10⁸ m/s</span>
                   </div>
                 </div>
                 <div className="rounded-2xl bg-white/75 p-3 ring-1 ring-white/90">
-                  <div className="text-[11px] text-slate-500">紫光折射率 n紫</div>
-                  <div className="mt-0.5 text-[21px] font-semibold tabular-nums text-violet-700">
-                    {telemetry.violetN.toFixed(2)}
+                  <div className="text-[11px] text-slate-500">紫光玻璃中光速 v紫</div>
+                  <div className="mt-0.5 text-[20px] font-semibold tabular-nums text-violet-700">
+                    {telemetry.violetSpeed108.toFixed(2)}
+                    <span className="ml-1 text-[10.5px] font-normal text-slate-500">×10⁸ m/s</span>
                   </div>
                 </div>
               </div>
               <div className="mb-3 space-y-1.5 rounded-2xl bg-white/65 p-3 text-[12px] ring-1 ring-white/85">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">红光偏折角</span>
+                  <span className="text-slate-500">折射率 n红 / n紫</span>
                   <span className="font-semibold tabular-nums">
-                    {telemetry.redDeviationDeg !== null ? `${telemetry.redDeviationDeg.toFixed(1)}°` : '全反射'}
+                    {telemetry.redN.toFixed(2)} / {telemetry.violetN.toFixed(2)}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">紫光偏折角</span>
+                  <span className="text-slate-500">偏折角 δ红 / δ紫</span>
                   <span className="font-semibold tabular-nums">
+                    {telemetry.redDeviationDeg !== null ? `${telemetry.redDeviationDeg.toFixed(1)}°` : '全反射'} /{' '}
                     {telemetry.violetDeviationDeg !== null ? `${telemetry.violetDeviationDeg.toFixed(1)}°` : '全反射'}
                   </span>
                 </div>
@@ -273,15 +276,15 @@ export const PrismDispersionView: React.FC<PrismDispersionViewProps> = ({
                 </div>
               </div>
               <div className="rounded-xl bg-slate-900/[0.04] px-3 py-2 text-[11.5px] leading-relaxed text-slate-700">
-                紫光频率高、折射率大、临界角小，通过三棱镜时偏折最大且最先在第二界面发生全反射
+                红光 n 小 ⇒ v = c/n 大、C = arcsin(1/n) 大、偏折最小；紫光 n 大 ⇒ 速度最慢、偏折最大、最先全反射
               </div>
             </div>
           )}
 
           {activePopover === 'params' && (
-            <div className="liquid-glass-sheet pointer-events-auto w-[312px] rounded-[26px] p-4 text-slate-900 sm:p-5">
+            <div className="liquid-glass-sheet pointer-events-auto w-[316px] rounded-[26px] p-4 text-slate-900 sm:p-5">
               <div className="mb-3.5 flex items-center justify-between">
-                <div className="text-[15px] font-semibold tracking-tight">实验参数</div>
+                <div className="text-[15px] font-semibold tracking-tight">物理变量控制</div>
                 <button
                   type="button"
                   onClick={() => setActivePopover('none')}
@@ -292,12 +295,27 @@ export const PrismDispersionView: React.FC<PrismDispersionViewProps> = ({
                 </button>
               </div>
               <div className="space-y-3.5 text-[12.5px]">
+                {config.mode === 'dispersion' && (
+                  <div>
+                    <div className="mb-1 flex justify-between">
+                      <span className="font-medium text-slate-600">棱镜顶角 A</span>
+                      <span className="font-semibold tabular-nums text-blue-700">{config.apexDeg}°</span>
+                    </div>
+                    <input
+                      type="range"
+                      className="ios-slider w-full"
+                      min={45}
+                      max={75}
+                      step={1}
+                      value={config.apexDeg}
+                      onChange={(e) => updateConfig({ apexDeg: parseFloat(e.target.value) })}
+                    />
+                  </div>
+                )}
                 <div>
                   <div className="mb-1 flex justify-between">
                     <span className="font-medium text-slate-600">入射角 i</span>
-                    <span className="font-semibold tabular-nums text-rose-700">
-                      {config.incidenceDeg}°
-                    </span>
+                    <span className="font-semibold tabular-nums text-rose-700">{config.incidenceDeg}°</span>
                   </div>
                   <input
                     type="range"
@@ -323,20 +341,6 @@ export const PrismDispersionView: React.FC<PrismDispersionViewProps> = ({
                     value={config.baseIndex}
                     onChange={(e) => updateConfig({ baseIndex: parseFloat(e.target.value) })}
                   />
-                </div>
-                <div className="flex items-center justify-between border-t border-slate-900/[0.07] pt-3">
-                  <span className="font-medium text-slate-600">入射面法线</span>
-                  <button
-                    type="button"
-                    onClick={() => updateConfig({ showNormals: !config.showNormals })}
-                    className={`rounded-full px-3 py-1 text-[11.5px] font-medium transition cursor-pointer ${
-                      config.showNormals
-                        ? 'bg-slate-900 text-white'
-                        : 'bg-slate-900/[0.07] text-slate-600'
-                    }`}
-                  >
-                    {config.showNormals ? '显示' : '隐藏'}
-                  </button>
                 </div>
               </div>
             </div>

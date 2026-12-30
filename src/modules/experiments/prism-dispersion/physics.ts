@@ -39,7 +39,6 @@ function raySegmentIntersect(
   const t = (qp.x * e.y - qp.y * e.x) / denom;
   const u = (qp.x * rd.y - qp.y * rd.x) / denom;
   if (t > 1e-4 && u >= -1e-4 && u <= 1 + 1e-4) {
-    // Outward normal for CCW polygon edge p1 -> p2 is (e.y, -e.x)
     const n = norm({ x: e.y, y: -e.x });
     return { t, pt: add(ro, scale(rd, t)), normal: n };
   }
@@ -53,7 +52,6 @@ function refract2D(
   nTo: number
 ): { dir: Vec2; isTIR: boolean; iDeg: number; rDeg: number | null } {
   const d = norm(dir);
-  // Ensure normal faces against incoming ray
   const n = dot(d, outwardNormal) < 0 ? outwardNormal : scale(outwardNormal, -1);
   const cosI = Math.max(-1, Math.min(1, -dot(d, n)));
   const sinI = Math.sqrt(Math.max(0, 1 - cosI * cosI));
@@ -61,7 +59,6 @@ function refract2D(
   const eta = nFrom / nTo;
   const sinT = eta * sinI;
   if (sinT >= 1.0) {
-    // Total internal reflection
     const refl = norm(add(d, scale(n, 2 * cosI)));
     return { dir: refl, isTIR: true, iDeg, rDeg: null };
   }
@@ -71,22 +68,33 @@ function refract2D(
   return { dir: refr, isTIR: false, iDeg, rDeg };
 }
 
-export function getPrismVertices(mode: PrismDispersionConfig['mode']): Vec2[] {
+export function getPrismVertices(
+  mode: PrismDispersionConfig['mode'],
+  apexDeg = 60
+): Vec2[] {
   if (mode === 'dispersion') {
-    // Equilateral 60° prism centered near (0, 0), CCW vertices
-    const s = 2.6;
-    const h = (Math.sqrt(3) / 2) * s;
+    // Isosceles prism with adjustable apex angle A (45° - 75°), CCW vertices
+    const h = 2.25;
+    const halfBase = h * Math.tan(((apexDeg / 2) * Math.PI) / 180);
     return [
-      { x: -s / 2, y: -h / 3 },
-      { x: s / 2, y: -h / 3 },
-      { x: 0, y: (2 * h) / 3 },
+      { x: -halfBase, y: -h * 0.36 },
+      { x: halfBase, y: -h * 0.36 },
+      { x: 0, y: h * 0.64 },
     ];
   }
-  // 45-45-90 right-angle TIR prism (CCW): left vertical leg, bottom horizontal leg, top-right hypotenuse
+  if (mode === 'tir90') {
+    // 90° deflection prism: left vertical leg, bottom leg, 45° hypotenuse
+    return [
+      { x: -1.1, y: -1.1 },
+      { x: 1.1, y: -1.1 },
+      { x: -1.1, y: 1.1 },
+    ];
+  }
+  // 180° Porro / retro-reflector prism: vertical hypotenuse on left, 90° apex on right!
   return [
-    { x: -1.1, y: -1.1 },
-    { x: 1.1, y: -1.1 },
-    { x: -1.1, y: 1.1 },
+    { x: -0.7, y: -1.45 },
+    { x: 0.75, y: 0 },
+    { x: -0.7, y: 1.45 },
   ];
 }
 
@@ -101,7 +109,7 @@ const SPECTRUM_BANDS = [
 ];
 
 export function tracePrismRays(config: PrismDispersionConfig): SpectralRayPath[] {
-  const verts = getPrismVertices(config.mode);
+  const verts = getPrismVertices(config.mode, config.apexDeg);
   const edges: Array<[Vec2, Vec2]> = [
     [verts[0], verts[1]],
     [verts[1], verts[2]],
@@ -110,21 +118,20 @@ export function tracePrismRays(config: PrismDispersionConfig): SpectralRayPath[]
 
   // Entry point on left face (edge 2: verts[2] -> verts[0])
   const leftEdge = edges[2];
+  const frac = config.mode === 'tir180' ? 0.28 : 0.5;
   const entryPt = {
-    x: leftEdge[0].x * 0.48 + leftEdge[1].x * 0.52,
-    y: leftEdge[0].y * 0.48 + leftEdge[1].y * 0.52,
+    x: leftEdge[0].x * (1 - frac) + leftEdge[1].x * frac,
+    y: leftEdge[0].y * (1 - frac) + leftEdge[1].y * frac,
   };
   const leftEdgeVec = sub(leftEdge[1], leftEdge[0]);
   const leftOutNormal = norm({ x: leftEdgeVec.y, y: -leftEdgeVec.x });
-  // Inward normal
   const inNormal = scale(leftOutNormal, -1);
   const incRad = (config.incidenceDeg * Math.PI) / 180;
-  // Rotate inward normal by incRad so positive incidence comes from below-left
   const inDir: Vec2 = {
     x: inNormal.x * Math.cos(incRad) - inNormal.y * Math.sin(incRad),
     y: inNormal.x * Math.sin(incRad) + inNormal.y * Math.cos(incRad),
   };
-  const startPt = add(entryPt, scale(inDir, -2.5));
+  const startPt = add(entryPt, scale(inDir, -2.2));
 
   const bands =
     config.mode === 'dispersion'
@@ -144,8 +151,7 @@ export function tracePrismRays(config: PrismDispersionConfig): SpectralRayPath[]
     let i2Deg = 0;
     let emergentDeg: number | null = null;
 
-    // Trace up to 3 internal bounces inside prism
-    for (let bounce = 0; bounce < 3; bounce++) {
+    for (let bounce = 0; bounce < 4; bounce++) {
       let bestHit: { t: number; pt: Vec2; normal: Vec2; idx: number } | null = null;
       for (let ei = 0; ei < 3; ei++) {
         if (ei === lastEdgeIdx) continue;
@@ -166,7 +172,7 @@ export function tracePrismRays(config: PrismDispersionConfig): SpectralRayPath[]
       } else {
         emergentDeg = res.rDeg;
         curDir = res.dir;
-        pts.push(add(bestHit.pt, scale(curDir, 3.3)));
+        pts.push(add(bestHit.pt, scale(curDir, 2.8)));
         break;
       }
     }
@@ -181,6 +187,7 @@ export function tracePrismRays(config: PrismDispersionConfig): SpectralRayPath[]
       color: band.color,
       label: band.label,
       n,
+      speedInGlass108: 3.0 / n,
       criticalDeg,
       r1Deg: step1.rDeg ?? 0,
       i2Deg,
@@ -205,9 +212,12 @@ export function buildPrismTelemetry(
 
   return {
     mode: config.mode,
+    apexDeg: config.apexDeg,
     incidenceDeg: config.incidenceDeg,
     redN: red.n,
     violetN: violet.n,
+    redSpeed108: red.speedInGlass108,
+    violetSpeed108: violet.speedInGlass108,
     redDeviationDeg: red.totalDeviationDeg,
     violetDeviationDeg: violet.totalDeviationDeg,
     angularSpreadDeg: spread,

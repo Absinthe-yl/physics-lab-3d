@@ -22,7 +22,7 @@ export interface MercuryUTubeCallbacks {
   onTiltDrag: (tiltDeg: number) => void;
 }
 
-const CM_TO_W = 0.078; // 44 cm -> 3.43 world units
+const CM_TO_W = 0.076;
 const ARM_HALF_X = 0.62;
 const PIVOT_Y = 1.24;
 const TUBE_OUTER_R = 0.145;
@@ -39,14 +39,24 @@ export class MercuryUTubeScene {
   private rafId = 0;
   private lastTs = 0;
 
-  // Tilting assembly
   private tiltGroup = new THREE.Group();
   private leftHgMesh!: THREE.Mesh;
   private rightHgMesh!: THREE.Mesh;
-  private gasFillMesh!: THREE.Mesh;
+  private gasAFillMesh!: THREE.Mesh;
+  private gasBFillMesh!: THREE.Mesh;
+  private rightSealedCap!: THREE.Mesh;
+  private refLevelLine!: THREE.Line;
   private deltaHLine!: THREE.Line;
 
-  // Draggable tilt handle
+  // World-space vertical plumb-line showing true vertical height Δh cosθ
+  private verticalPlumbLine!: THREE.Line;
+  // Acceleration direction arrow (visible in accel mode)
+  private accelArrowGroup = new THREE.Group();
+  private accelShaft!: THREE.Mesh;
+  private accelHead!: THREE.Mesh;
+
+  // Draggable tilt handle (visible in tilt mode)
+  private tiltHandleGroup = new THREE.Group();
   private tiltHandleRing!: THREE.Mesh;
   private tiltHit!: THREE.Mesh;
 
@@ -57,9 +67,10 @@ export class MercuryUTubeScene {
   private hover = false;
   private pointerDownInCanvas = false;
 
-  private gasAnchor = new THREE.Vector3();
+  private gasAAnchor = new THREE.Vector3();
+  private rightTopAnchor = new THREE.Vector3();
   private deltaHAnchor = new THREE.Vector3();
-  private tiltHandleAnchor = new THREE.Vector3();
+  private actionHintAnchor = new THREE.Vector3();
 
   private resizeObserver: ResizeObserver;
 
@@ -79,7 +90,7 @@ export class MercuryUTubeScene {
       this.stage.renderer.domElement,
       MERCURY_UTUBE_CAMERA_PRESETS,
       'front',
-      { minDistance: 3.4, maxDistance: 20, minHorizontalHalfSpan: 4.0 }
+      { minDistance: 3.4, maxDistance: 20, minHorizontalHalfSpan: 4.2 }
     );
 
     this.buildApparatus();
@@ -102,11 +113,8 @@ export class MercuryUTubeScene {
 
     const baseMat = new THREE.MeshStandardMaterial({ color: '#eae7df', roughness: 0.48, metalness: 0.08 });
     const trimMat = new THREE.MeshStandardMaterial({ color: '#2b323d', roughness: 0.4, metalness: 0.45 });
-    const hgMat = new THREE.MeshStandardMaterial({
-      color: '#cbd5e1',
-      roughness: 0.08,
-      metalness: 0.96,
-    });
+    const brassMat = new THREE.MeshStandardMaterial({ color: '#d4a94e', roughness: 0.28, metalness: 0.8 });
+    const hgMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.08, metalness: 0.96 });
     const glassMat = new THREE.MeshPhysicalMaterial({
       color: '#f0f9ff',
       roughness: 0.08,
@@ -117,13 +125,13 @@ export class MercuryUTubeScene {
     });
 
     // Plinth + nameplate
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.24, 2.2), baseMat);
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.24, 2.2), baseMat);
     plinth.position.set(0, 0.18, 0);
     plinth.castShadow = true;
     plinth.receiveShadow = true;
     scene.add(plinth);
 
-    const trim = new THREE.Mesh(new THREE.BoxGeometry(6.35, 0.08, 2.32), trimMat);
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(6.95, 0.08, 2.32), trimMat);
     trim.position.set(0, 0.06, 0);
     scene.add(trim);
 
@@ -140,12 +148,11 @@ export class MercuryUTubeScene {
     nameplate.position.set(0, 0.18, 1.106);
     scene.add(nameplate);
 
-    // Central pivot stand (elevated so board clears plinth even at 60° tilt)
+    // Elevated central pivot stand
     const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 0.96, 20), trimMat);
     stand.position.set(0, 0.76, -0.18);
     scene.add(stand);
 
-    // Tilting assembly pivoted at (0, PIVOT_Y, 0)
     this.tiltGroup.position.set(0, PIVOT_Y, 0);
     scene.add(this.tiltGroup);
 
@@ -177,27 +184,22 @@ export class MercuryUTubeScene {
     leftGlass.position.set(-ARM_HALF_X, armH / 2, 0);
     const rightGlass = new THREE.Mesh(new THREE.CylinderGeometry(TUBE_OUTER_R, TUBE_OUTER_R, armH, 28, 1, true), glassMat);
     rightGlass.position.set(ARM_HALF_X, armH / 2, 0);
-    const uBendGlass = new THREE.Mesh(
-      new THREE.TorusGeometry(ARM_HALF_X, TUBE_OUTER_R, 18, 36, Math.PI),
-      glassMat
-    );
+    const uBendGlass = new THREE.Mesh(new THREE.TorusGeometry(ARM_HALF_X, TUBE_OUTER_R, 18, 36, Math.PI), glassMat);
     uBendGlass.rotation.z = Math.PI;
-    uBendGlass.position.set(0, 0, 0);
     this.tiltGroup.add(leftGlass, rightGlass, uBendGlass);
 
-    // Left sealed brass cap
-    const leftCap = new THREE.Mesh(
-      new THREE.CylinderGeometry(TUBE_OUTER_R + 0.02, TUBE_OUTER_R + 0.02, 0.12, 24),
-      new THREE.MeshStandardMaterial({ color: '#d4a94e', roughness: 0.28, metalness: 0.8 })
-    );
+    // Left sealed brass cap (always sealed)
+    const leftCap = new THREE.Mesh(new THREE.CylinderGeometry(TUBE_OUTER_R + 0.02, TUBE_OUTER_R + 0.02, 0.12, 24), brassMat);
     leftCap.position.set(-ARM_HALF_X, armH + 0.06, 0);
     this.tiltGroup.add(leftCap);
 
-    // Mercury U-bend + dynamic left & right mercury columns
-    const uBendHg = new THREE.Mesh(
-      new THREE.TorusGeometry(ARM_HALF_X, TUBE_INNER_R, 16, 36, Math.PI),
-      hgMat
-    );
+    // Right sealed brass cap (visible ONLY in dual-gas mode!)
+    this.rightSealedCap = new THREE.Mesh(new THREE.CylinderGeometry(TUBE_OUTER_R + 0.02, TUBE_OUTER_R + 0.02, 0.12, 24), brassMat);
+    this.rightSealedCap.position.set(ARM_HALF_X, armH + 0.06, 0);
+    this.tiltGroup.add(this.rightSealedCap);
+
+    // Mercury U-bend + left & right columns
+    const uBendHg = new THREE.Mesh(new THREE.TorusGeometry(ARM_HALF_X, TUBE_INNER_R, 16, 36, Math.PI), hgMat);
     uBendHg.rotation.z = Math.PI;
     this.tiltGroup.add(uBendHg);
 
@@ -205,70 +207,101 @@ export class MercuryUTubeScene {
     this.rightHgMesh = new THREE.Mesh(new THREE.CylinderGeometry(TUBE_INNER_R, TUBE_INNER_R, 1, 24), hgMat);
     this.tiltGroup.add(this.leftHgMesh, this.rightHgMesh);
 
-    // Trapped ideal gas translucent tint inside left upper chamber
-    this.gasFillMesh = new THREE.Mesh(
+    // Left trapped gas A (amber-orange) & right trapped gas B (sky-blue, dual-gas mode)
+    this.gasAFillMesh = new THREE.Mesh(
       new THREE.CylinderGeometry(TUBE_INNER_R * 0.96, TUBE_INNER_R * 0.96, 1, 20),
-      new THREE.MeshBasicMaterial({ color: '#fb923c', transparent: true, opacity: 0.28 })
+      new THREE.MeshBasicMaterial({ color: '#f97316', transparent: true, opacity: 0.32 })
     );
-    this.tiltGroup.add(this.gasFillMesh);
+    this.gasBFillMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(TUBE_INNER_R * 0.96, TUBE_INNER_R * 0.96, 1, 20),
+      new THREE.MeshBasicMaterial({ color: '#0ea5e9', transparent: true, opacity: 0.32 })
+    );
+    this.tiltGroup.add(this.gasAFillMesh, this.gasBFillMesh);
 
-    // Δh dashed horizontal comparison line
+    // Initial reference level dashed line (shows how far left meniscus rose/fell!)
+    this.refLevelLine = new THREE.Line(
+      new THREE.BufferGeometry(),
+      new THREE.LineDashedMaterial({ color: '#64748b', dashSize: 0.07, gapSize: 0.05 })
+    );
+    this.tiltGroup.add(this.refLevelLine);
+
+    // Along-tube Δh comparison line
     this.deltaHLine = new THREE.Line(
       new THREE.BufferGeometry(),
       new THREE.LineDashedMaterial({ color: '#e11d48', dashSize: 0.08, gapSize: 0.06 })
     );
     this.tiltGroup.add(this.deltaHLine);
 
-    // Draggable rose tilt handle on top-right of backing board
+    // World-space TRUE vertical plumb-line (highlights Δh cosθ in tilt mode!)
+    this.verticalPlumbLine = new THREE.Line(
+      new THREE.BufferGeometry(),
+      new THREE.LineBasicMaterial({ color: '#e11d48' })
+    );
+    scene.add(this.verticalPlumbLine);
+
+    // Vertical acceleration arrow (accel mode)
+    const aMat = new THREE.MeshStandardMaterial({ color: '#2563eb', emissive: '#1d4ed8', emissiveIntensity: 0.2, roughness: 0.3 });
+    this.accelShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 14), aMat);
+    this.accelHead = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 16), aMat);
+    this.accelArrowGroup.add(this.accelShaft, this.accelHead);
+    scene.add(this.accelArrowGroup);
+
+    // Draggable tilt handle on top-right of board (visible in tilt mode)
     const handlePos = new THREE.Vector3(boardW * 0.5 + 0.16, armH + 0.12, 0);
     const knob = new THREE.Mesh(
       new THREE.SphereGeometry(0.12, 24, 18),
-      new THREE.MeshStandardMaterial({
-        color: '#e11d48',
-        emissive: '#9f1239',
-        emissiveIntensity: 0.22,
-        roughness: 0.24,
-      })
+      new THREE.MeshStandardMaterial({ color: '#e11d48', emissive: '#9f1239', emissiveIntensity: 0.22, roughness: 0.24 })
     );
     knob.position.copy(handlePos);
     this.tiltHandleRing = new THREE.Mesh(
       new THREE.TorusGeometry(0.19, 0.016, 12, 28),
-      new THREE.MeshBasicMaterial({ color: '#e11d48', transparent: true, opacity: 0.45 })
+      new THREE.MeshBasicMaterial({ color: '#e11d48', transparent: true, opacity: 0.48 })
     );
     this.tiltHandleRing.position.copy(handlePos);
-    this.tiltHit = new THREE.Mesh(
-      new THREE.SphereGeometry(0.42, 14, 12),
-      new THREE.MeshBasicMaterial({ visible: false })
-    );
+    this.tiltHit = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 12), new THREE.MeshBasicMaterial({ visible: false }));
     this.tiltHit.position.copy(handlePos);
-    this.tiltGroup.add(knob, this.tiltHandleRing, this.tiltHit);
+    this.tiltHandleGroup.add(knob, this.tiltHandleRing, this.tiltHit);
+    this.tiltGroup.add(this.tiltHandleGroup);
   }
 
   private syncVisuals(): void {
     this.telemetry = solveMercuryUTube(this.config);
-    const tiltRad = -(this.config.tiltDeg * Math.PI) / 180;
-    this.tiltGroup.rotation.z = tiltRad;
+    const isTilt = this.config.mode === 'tilt';
+    const isDual = this.config.mode === 'dual-gas';
+    const isAccel = this.config.mode === 'accel';
+
+    const tiltDeg = isTilt ? this.config.tiltDeg : 0;
+    this.tiltGroup.rotation.z = -(tiltDeg * Math.PI) / 180;
+    this.tiltHandleGroup.visible = isTilt;
+    this.rightSealedCap.visible = isDual;
+    this.gasBFillMesh.visible = isDual;
 
     const armH = TUBE_ARM_HEIGHT_CM * CM_TO_W;
     const hL = this.telemetry.leftHgHeightCm * CM_TO_W;
     const hR = this.telemetry.rightHgHeightCm * CM_TO_W;
-    const gL = this.telemetry.gasLengthCm * CM_TO_W;
+    const hRef = this.telemetry.refLeftHgCm * CM_TO_W;
+    const gA = this.telemetry.gasALengthCm * CM_TO_W;
+    const gB = this.telemetry.gasBLengthCm * CM_TO_W;
 
     this.leftHgMesh.scale.set(1, hL, 1);
     this.leftHgMesh.position.set(-ARM_HALF_X, hL / 2, 0);
-
     this.rightHgMesh.scale.set(1, hR, 1);
     this.rightHgMesh.position.set(ARM_HALF_X, hR / 2, 0);
 
-    this.gasFillMesh.scale.set(1, gL, 1);
-    this.gasFillMesh.position.set(-ARM_HALF_X, armH - gL / 2, 0);
+    this.gasAFillMesh.scale.set(1, gA, 1);
+    this.gasAFillMesh.position.set(-ARM_HALF_X, armH - gA / 2, 0);
+    this.gasBFillMesh.scale.set(1, gB, 1);
+    this.gasBFillMesh.position.set(ARM_HALF_X, armH - gB / 2, 0);
 
-    // Gas tint shifts blue (cool) -> amber (warm) -> rose (hot)
-    const tNorm = Math.max(0, Math.min(1, (this.config.temperatureK - 240) / 180));
-    const c = new THREE.Color().setHSL(0.58 - tNorm * 0.56, 0.85, 0.56);
-    (this.gasFillMesh.material as THREE.MeshBasicMaterial).color.copy(c);
+    // Reference initial left level line
+    this.refLevelLine.geometry.dispose();
+    this.refLevelLine.geometry = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-ARM_HALF_X - 0.32, hRef, 0.16),
+      new THREE.Vector3(-ARM_HALF_X + 0.32, hRef, 0.16),
+    ]);
+    this.refLevelLine.computeLineDistances();
 
-    // Horizontal reference line from left meniscus across to right column
+    // Along-tube Δh comparison line
     this.deltaHLine.geometry.dispose();
     this.deltaHLine.geometry = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(-ARM_HALF_X, hL, 0.16),
@@ -277,11 +310,53 @@ export class MercuryUTubeScene {
     ]);
     this.deltaHLine.computeLineDistances();
 
-    // Update world-space label anchors
+    // World-space vertical plumb height indicator (visible in tilt mode when tilt > 0)
     this.tiltGroup.updateMatrixWorld(true);
-    this.gasAnchor.set(-ARM_HALF_X - 0.55, armH - gL * 0.45, 0.15).applyMatrix4(this.tiltGroup.matrixWorld);
-    this.deltaHAnchor.set(ARM_HALF_X + 0.65, (hL + hR) * 0.5, 0.15).applyMatrix4(this.tiltGroup.matrixWorld);
-    this.tiltHandleAnchor.copy(this.tiltHit.position).add(new THREE.Vector3(0.42, 0.25, 0)).applyMatrix4(this.tiltGroup.matrixWorld);
+    const pLeftW = new THREE.Vector3(-ARM_HALF_X, hL, 0.18).applyMatrix4(this.tiltGroup.matrixWorld);
+    const pRightW = new THREE.Vector3(ARM_HALF_X, hR, 0.18).applyMatrix4(this.tiltGroup.matrixWorld);
+
+    this.verticalPlumbLine.visible = isTilt && tiltDeg > 2;
+    if (this.verticalPlumbLine.visible) {
+      const plumbX = Math.max(pLeftW.x, pRightW.x) + 0.45;
+      this.verticalPlumbLine.geometry.dispose();
+      this.verticalPlumbLine.geometry = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(pLeftW.x, pLeftW.y, 0.18),
+        new THREE.Vector3(plumbX, pLeftW.y, 0.18),
+        new THREE.Vector3(plumbX, pRightW.y, 0.18),
+        new THREE.Vector3(pRightW.x, pRightW.y, 0.18),
+      ]);
+    }
+
+    // Acceleration arrow (visible in accel mode when |a| > 0.2)
+    const a = this.config.accelMs2;
+    this.accelArrowGroup.visible = isAccel && Math.abs(a) > 0.2;
+    if (this.accelArrowGroup.visible) {
+      const sign = a >= 0 ? 1 : -1;
+      const len = 0.55 + (Math.abs(a) / 10) * 0.85;
+      const shaftLen = Math.max(0.2, len - 0.24);
+      this.accelArrowGroup.position.set(1.85, 2.55, 0);
+      this.accelShaft.scale.set(1, shaftLen, 1);
+      this.accelShaft.position.y = sign * (shaftLen / 2);
+      this.accelHead.position.y = sign * (shaftLen + 0.12);
+      this.accelHead.rotation.z = sign >= 0 ? 0 : Math.PI;
+    }
+
+    // Update world-space label anchors
+    this.gasAAnchor.set(-ARM_HALF_X - 0.95, armH - gA * 0.45, 0.15).applyMatrix4(this.tiltGroup.matrixWorld);
+    this.rightTopAnchor.set(ARM_HALF_X + 0.85, armH - (isDual ? gB * 0.45 : 0.2), 0.15).applyMatrix4(this.tiltGroup.matrixWorld);
+    this.deltaHAnchor.set(
+      isTilt ? Math.max(pLeftW.x, pRightW.x) + 0.95 : ARM_HALF_X + 0.92,
+      (pLeftW.y + pRightW.y) * 0.5,
+      0.18
+    );
+
+    if (isTilt) {
+      this.actionHintAnchor.copy(this.tiltHit.position).add(new THREE.Vector3(0.42, 0.28, 0)).applyMatrix4(this.tiltGroup.matrixWorld);
+    } else if (isAccel) {
+      this.actionHintAnchor.set(1.85, 3.85, 0);
+    } else {
+      this.actionHintAnchor.set(0, PIVOT_Y + armH + 0.55, 0);
+    }
   }
 
   private bindPointerEvents(): void {
@@ -295,6 +370,7 @@ export class MercuryUTubeScene {
 
     const onPointerDown = (ev: PointerEvent) => {
       this.pointerDownInCanvas = true;
+      if (this.config.mode !== 'tilt') return;
       updatePointer(ev);
       this.raycaster.setFromCamera(this.pointer, this.stage.camera);
       if (this.raycaster.intersectObject(this.tiltHit, false).length > 0) {
@@ -306,6 +382,7 @@ export class MercuryUTubeScene {
     };
 
     const onPointerMove = (ev: PointerEvent) => {
+      if (this.config.mode !== 'tilt') return;
       updatePointer(ev);
       this.raycaster.setFromCamera(this.pointer, this.stage.camera);
       if (this.dragging) {
@@ -314,7 +391,7 @@ export class MercuryUTubeScene {
           const dx = pt.x;
           const dy = Math.max(0.2, pt.y - PIVOT_Y);
           const rawAngle = (Math.atan2(dx, dy) * 180) / Math.PI - 16;
-          const nextTilt = Math.max(0, Math.min(60, Math.round(rawAngle)));
+          const nextTilt = Math.max(0, Math.min(65, Math.round(rawAngle)));
           if (nextTilt !== this.config.tiltDeg) {
             this.config.tiltDeg = nextTilt;
             this.syncVisuals();
@@ -368,9 +445,10 @@ export class MercuryUTubeScene {
 
     const { camera } = this.stage;
     this.callbacks.onLabels({
-      gasChamber: projectWorldToScreen(this.gasAnchor, camera, this.container),
+      gasA: projectWorldToScreen(this.gasAAnchor, camera, this.container),
+      rightTop: projectWorldToScreen(this.rightTopAnchor, camera, this.container),
       deltaH: projectWorldToScreen(this.deltaHAnchor, camera, this.container),
-      tiltHandle: projectWorldToScreen(this.tiltHandleAnchor, camera, this.container),
+      actionHint: projectWorldToScreen(this.actionHintAnchor, camera, this.container),
     });
   };
 

@@ -19,6 +19,7 @@ import {
 export interface IdealGasCycleCallbacks {
   onTelemetry: (t: IdealGasCycleTelemetry) => void;
   onLabels: (labels: IdealGasCycleLabels) => void;
+  onVolumeDrag?: (vL: number) => void;
 }
 
 const CYL_X = -0.55;
@@ -368,11 +369,18 @@ export class IdealGasCycleScene {
         const pt = new THREE.Vector3();
         if (this.raycaster.ray.intersectPlane(this.dragPlane, pt)) {
           const vRaw = (pt.y - CYL_BASE_Y - 0.09) / L_TO_H;
-          const frac = Math.max(0, Math.min(1, (vRaw - 1.0) / Math.max(0.2, this.config.vMaxL - 1.0)));
-          // Map piston height directly onto expansion stage B->C (1..2) or compression D->A (3..4)
-          this.progress = this.progress >= 2.5 ? 4 - frac : 1 + frac;
-          this.syncVisuals(0);
-          this.emitTelemetryNow();
+          if (this.config.processMode === 'isothermal' || this.config.processMode === 'isobaric') {
+            const nextV = Math.max(0.9, Math.min(2.8, Math.round(vRaw * 20) / 20));
+            this.config.singleVolumeL = nextV;
+            this.syncVisuals(0);
+            this.callbacks.onVolumeDrag?.(nextV);
+            this.emitTelemetryNow();
+          } else if (this.config.processMode === 'cycle') {
+            const frac = Math.max(0, Math.min(1, (vRaw - 1.0) / Math.max(0.2, this.config.vMaxL - 1.0)));
+            this.progress = this.progress >= 2.5 ? 4 - frac : 1 + frac;
+            this.syncVisuals(0);
+            this.emitTelemetryNow();
+          }
         }
         return;
       }

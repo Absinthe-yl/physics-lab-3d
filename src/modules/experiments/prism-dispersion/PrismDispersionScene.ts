@@ -169,7 +169,7 @@ export class PrismDispersionScene {
     this.clearGroup(this.prismGroup);
     this.clearGroup(this.raysGroup);
 
-    const verts = getPrismVertices(this.config.mode);
+    const verts = getPrismVertices(this.config.mode, this.config.apexDeg);
     const shape = new THREE.Shape();
     shape.moveTo(verts[0].x, verts[0].y);
     shape.lineTo(verts[1].x, verts[1].y);
@@ -263,8 +263,10 @@ export class PrismDispersionScene {
     this.entryAnchor.set(entryPt.x - 0.15, CENTER_Y + entryPt.y + 0.55, 0);
     const lastEnd = rays[Math.floor(rays.length / 2)].points;
     const tip = lastEnd[lastEnd.length - 1];
-    if (this.config.mode === 'tir') {
+    if (this.config.mode === 'tir90') {
       this.spectrumAnchor.set(0.85, CENTER_Y - 0.35, 0.1);
+    } else if (this.config.mode === 'tir180') {
+      this.spectrumAnchor.set(-1.9, CENTER_Y - 0.85, 0.1);
     } else {
       this.spectrumAnchor.set(tip.x * 0.78, CENTER_Y + tip.y * 0.78 + 0.42, 0);
     }
@@ -299,7 +301,7 @@ export class PrismDispersionScene {
       if (this.dragging) {
         const pt = new THREE.Vector3();
         if (this.raycaster.ray.intersectPlane(this.dragPlane, pt)) {
-          const verts = getPrismVertices(this.config.mode);
+          const verts = getPrismVertices(this.config.mode, this.config.apexDeg);
           const e = { x: verts[0].x - verts[2].x, y: verts[0].y - verts[2].y };
           const l = Math.hypot(e.x, e.y) || 1;
           const outN = { x: e.y / l, y: -e.x / l };

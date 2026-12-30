@@ -25,8 +25,12 @@ export function wavelengthToRgb(nm: number): [number, number, number] {
   return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
 }
 
+export function computeFringeContrast(misalignDeg: number): number {
+  const rad = (Math.min(30, Math.abs(misalignDeg)) * Math.PI) / 60;
+  return Math.max(0.04, Math.pow(Math.cos(rad), 2.5));
+}
+
 export function evaluateDoubleSlit(config: DoubleSlitConfig): DoubleSlitTelemetry {
-  // Δx (mm) = (L (m) / d (mm)) * λ (nm) * 10^-3
   const lam = config.lightPreset === 'white' ? 550 : config.wavelengthNm;
   const fringeSpacingMm = (config.screenDistM / config.slitSepMm) * (lam * 1e-3);
   return {
@@ -34,6 +38,9 @@ export function evaluateDoubleSlit(config: DoubleSlitConfig): DoubleSlitTelemetr
     wavelengthNm: lam,
     slitSepMm: config.slitSepMm,
     screenDistM: config.screenDistM,
+    slitMisalignDeg: config.slitMisalignDeg,
+    fringeContrast: computeFringeContrast(config.slitMisalignDeg),
+    reticleXMm: config.reticleXMm,
     fringeSpacingMm,
     fiveFringesMm: fringeSpacingMm * 5,
   };

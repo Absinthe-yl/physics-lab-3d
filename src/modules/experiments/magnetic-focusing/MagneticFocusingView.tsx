@@ -20,6 +20,7 @@ import {
   MagneticFocusingMode,
   MagneticFocusingPresetId,
   MagneticFocusingTelemetry,
+  MagneticParticleSpecies,
 } from './types';
 
 interface MagneticFocusingViewProps {
@@ -97,6 +98,11 @@ export const MagneticFocusingView: React.FC<MagneticFocusingViewProps> = ({
     setConfig((prev) => ({ ...prev, ...patch }));
   }, []);
 
+  const handleSnapFocusCondition = useCallback(() => {
+    const clampedB = Math.max(0.5, Math.min(2.0, Math.round(telemetry.requiredFocusBT * 20) / 20));
+    setConfig((prev) => ({ ...prev, fieldBT: clampedB }));
+  }, [telemetry.requiredFocusBT]);
+
   const handleSelectMode = useCallback((mode: MagneticFocusingMode) => {
     setConfig((prev) => ({ ...prev, mode }));
   }, []);
@@ -124,33 +130,33 @@ export const MagneticFocusingView: React.FC<MagneticFocusingViewProps> = ({
           <button
             type="button"
             onClick={() => handleSelectMode('focus')}
-            className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition cursor-pointer ${
+            className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition cursor-pointer ${
               config.mode === 'focus'
                 ? 'liquid-glass-active text-slate-900'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            磁聚焦（平行变汇聚）
+            磁聚焦
           </button>
           <button
             type="button"
             onClick={() => handleSelectMode('diverge')}
-            className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition cursor-pointer ${
+            className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition cursor-pointer ${
               config.mode === 'diverge'
                 ? 'liquid-glass-active text-slate-900'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            磁发散（点源变平行）
+            磁发散
           </button>
           <div className="mx-0.5 h-4 w-px bg-slate-900/10" />
           <button
             type="button"
-            onClick={() => updateConfig({ orbitRadiusM: config.fieldRadiusM })}
+            onClick={handleSnapFocusCondition}
             className="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11.5px] font-medium text-emerald-700 transition hover:bg-emerald-50 cursor-pointer"
           >
             <Target className="h-3 w-3" />
-            R = R₀
+            调至 R = R₀
           </button>
         </div>
       </div>
@@ -165,13 +171,13 @@ export const MagneticFocusingView: React.FC<MagneticFocusingViewProps> = ({
           ref={oBadgeRef}
           className="liquid-glass fixed left-0 top-0 rounded-full px-2 py-0.5 text-[11px] font-semibold text-blue-800 opacity-0 tabular-nums whitespace-nowrap"
         >
-          磁场圆心 O (R₀ = {telemetry.fieldRadiusM.toFixed(2)} m)
+          磁场圆心 O (R₀ = {telemetry.fieldRadiusM.toFixed(2)} m, B = {telemetry.fieldBT.toFixed(2)} T)
         </div>
         <div
           ref={opBadgeRef}
           className="liquid-glass fixed left-0 top-0 rounded-full px-2 py-0.5 text-[11px] font-semibold text-rose-700 opacity-0 tabular-nums whitespace-nowrap"
         >
-          轨道圆心 O' (拖拽调 R = {telemetry.orbitRadiusM.toFixed(2)} m)
+          轨道圆心 O' (R = mv/qB = {telemetry.orbitRadiusM.toFixed(2)} m)
         </div>
         <div
           ref={qBadgeRef}
@@ -179,11 +185,11 @@ export const MagneticFocusingView: React.FC<MagneticFocusingViewProps> = ({
         >
           {config.mode === 'focus'
             ? telemetry.isPerfectCondition
-              ? '汇聚焦点 Q'
-              : '出射点 Q'
+              ? '汇聚同一点 Q（菱形四边 = R₀）'
+              : '未聚焦（R ≠ R₀ 出现像差）'
             : telemetry.isPerfectCondition
-              ? '平行出射'
-              : '发散出射'}
+              ? '平行出射（R = R₀）'
+              : '非平行发散（R ≠ R₀）'}
         </div>
         <div
           ref={pBadgeRef}
@@ -252,10 +258,10 @@ export const MagneticFocusingView: React.FC<MagneticFocusingViewProps> = ({
           className="pointer-events-none fixed right-3 top-14 z-30 flex justify-end sm:right-6 sm:top-[68px]"
         >
           {activePopover === 'data' && (
-            <div className="liquid-glass-sheet pointer-events-auto w-[332px] rounded-[26px] p-4 text-slate-900 sm:w-[348px] sm:p-5">
+            <div className="liquid-glass-sheet pointer-events-auto w-[340px] rounded-[26px] p-4 text-slate-900 sm:w-[356px] sm:p-5">
               <div className="mb-3 flex items-center justify-between">
                 <div className="text-[15px] font-semibold tracking-tight">
-                  {config.mode === 'focus' ? '磁聚焦几何分析' : '磁发散几何分析'}
+                  {config.mode === 'focus' ? '磁聚焦条件与菱形证明' : '磁发散条件与菱形证明'}
                 </div>
                 <button
                   type="button"
@@ -266,42 +272,50 @@ export const MagneticFocusingView: React.FC<MagneticFocusingViewProps> = ({
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
-
               <div className="mb-3 grid grid-cols-2 gap-2">
                 <div className="rounded-2xl bg-white/75 p-3 ring-1 ring-white/90">
-                  <div className="text-[11px] text-slate-500">半径比 R / R₀</div>
-                  <div
-                    className={`mt-0.5 text-[22px] font-semibold tabular-nums ${
-                      telemetry.isPerfectCondition ? 'text-emerald-700' : 'text-rose-700'
-                    }`}
-                  >
-                    {telemetry.ratioRToR0.toFixed(2)}
+                  <div className="text-[11px] text-slate-500">轨道半径 R = mv/(qB)</div>
+                  <div className={`mt-0.5 text-[21px] font-semibold tabular-nums ${telemetry.isPerfectCondition ? 'text-emerald-700' : 'text-rose-700'}`}>
+                    {telemetry.orbitRadiusM.toFixed(2)}
+                    <span className="ml-1 text-[11px] font-normal text-slate-500">m</span>
                   </div>
                 </div>
                 <div className="rounded-2xl bg-white/75 p-3 ring-1 ring-white/90">
-                  <div className="text-[11px] text-slate-500">
-                    {config.mode === 'focus' ? '出射弥散宽度' : '出射角度发散'}
-                  </div>
-                  <div className="mt-0.5 text-[22px] font-semibold tabular-nums text-slate-900">
-                    {config.mode === 'focus'
-                      ? `${telemetry.focusSpreadM.toFixed(2)} m`
-                      : `${telemetry.focusSpreadM.toFixed(1)}°`}
+                  <div className="text-[11px] text-slate-500">聚焦所需磁场 B临</div>
+                  <div className="mt-0.5 text-[21px] font-semibold tabular-nums text-blue-700">
+                    {telemetry.requiredFocusBT.toFixed(2)}
+                    <span className="ml-1 text-[11px] font-normal text-slate-500">T</span>
                   </div>
                 </div>
               </div>
-
+              <div className="mb-3 space-y-1.5 rounded-2xl bg-white/65 p-3 text-[12px] ring-1 ring-white/85">
+                <div className="flex justify-between">
+                  <span className="text-slate-500">当前粒子</span>
+                  <span className="font-semibold">{telemetry.speciesLabel}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">半径比 R / R₀</span>
+                  <span className="font-semibold tabular-nums">{telemetry.ratioRToR0.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">{config.mode === 'focus' ? '出射弥散宽度' : '出射角发散'}</span>
+                  <span className="font-semibold tabular-nums">
+                    {config.mode === 'focus' ? `${telemetry.focusSpreadM.toFixed(2)} m` : `${telemetry.focusSpreadM.toFixed(1)}°`}
+                  </span>
+                </div>
+              </div>
               <div className="rounded-xl bg-slate-900/[0.04] px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-700">
                 {telemetry.isPerfectCondition
-                  ? '满足 R = R₀：四边形 OPO\'Q 四边等长构成菱形，OP ∥ O\'Q，所有射线严格汇聚于同一点（或平行射出）'
-                  : '当前 R ≠ R₀：OPO\'Q 不再为菱形，各射线无法汇于同一点，拖回 R = R₀ 即可恢复理想聚焦'}
+                  ? 'OP = OQ = O\'P = O\'Q = R₀ 构成菱形 ⇒ OQ ∥ O\'P 垂直于入射速度，所有射线必汇聚于最高点 Q'
+                  : '换用氘核/α 粒子（比荷减半）时 R 变为 2 倍，需将磁场 B 增大为 2 倍才能重新聚焦'}
               </div>
             </div>
           )}
 
           {activePopover === 'params' && (
-            <div className="liquid-glass-sheet pointer-events-auto w-[312px] rounded-[26px] p-4 text-slate-900 sm:p-5">
+            <div className="liquid-glass-sheet pointer-events-auto w-[316px] rounded-[26px] p-4 text-slate-900 sm:p-5">
               <div className="mb-3.5 flex items-center justify-between">
-                <div className="text-[15px] font-semibold tracking-tight">实验参数</div>
+                <div className="text-[15px] font-semibold tracking-tight">物理变量控制</div>
                 <button
                   type="button"
                   onClick={() => setActivePopover('none')}
@@ -313,30 +327,66 @@ export const MagneticFocusingView: React.FC<MagneticFocusingViewProps> = ({
               </div>
               <div className="space-y-3.5 text-[12.5px]">
                 <div>
+                  <div className="mb-1.5 font-medium text-slate-600">粒子种类（改变比荷 q/m）</div>
+                  <div className="grid grid-cols-3 rounded-full bg-slate-900/[0.06] p-0.5">
+                    {([
+                      ['proton', '质子'],
+                      ['deuteron', '氘核'],
+                      ['alpha', 'α粒子'],
+                    ] as Array<[MagneticParticleSpecies, string]>).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => updateConfig({ species: id })}
+                        className={`rounded-full py-1 text-[11.5px] font-medium transition cursor-pointer ${
+                          config.species === id
+                            ? 'bg-white text-slate-900 shadow-xs'
+                            : 'text-slate-500'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
                   <div className="mb-1 flex justify-between">
-                    <span className="font-medium text-slate-600">粒子轨道半径 R</span>
+                    <span className="font-medium text-slate-600">入射速率 v</span>
                     <span className="font-semibold tabular-nums text-rose-700">
-                      {config.orbitRadiusM.toFixed(2)} m
+                      {config.speedUnit.toFixed(2)}×10⁵ m/s
                     </span>
                   </div>
                   <input
                     type="range"
                     className="ios-slider w-full"
-                    min={1.0}
-                    max={3.0}
+                    min={0.8}
+                    max={3.6}
                     step={0.05}
-                    value={config.orbitRadiusM}
-                    onChange={(e) =>
-                      updateConfig({ orbitRadiusM: parseFloat(e.target.value) })
-                    }
+                    value={config.speedUnit}
+                    onChange={(e) => updateConfig({ speedUnit: parseFloat(e.target.value) })}
+                  />
+                </div>
+                <div>
+                  <div className="mb-1 flex justify-between">
+                    <span className="font-medium text-slate-600">磁感应强度 B</span>
+                    <span className="font-semibold tabular-nums text-blue-700">
+                      {config.fieldBT.toFixed(2)} T
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    className="ios-slider w-full"
+                    min={0.5}
+                    max={2.0}
+                    step={0.05}
+                    value={config.fieldBT}
+                    onChange={(e) => updateConfig({ fieldBT: parseFloat(e.target.value) })}
                   />
                 </div>
                 <div>
                   <div className="mb-1 flex justify-between">
                     <span className="font-medium text-slate-600">圆形磁场半径 R₀</span>
-                    <span className="font-semibold tabular-nums text-blue-700">
-                      {config.fieldRadiusM.toFixed(2)} m
-                    </span>
+                    <span className="font-semibold tabular-nums">{config.fieldRadiusM.toFixed(2)} m</span>
                   </div>
                   <input
                     type="range"
@@ -345,24 +395,8 @@ export const MagneticFocusingView: React.FC<MagneticFocusingViewProps> = ({
                     max={2.2}
                     step={0.05}
                     value={config.fieldRadiusM}
-                    onChange={(e) =>
-                      updateConfig({ fieldRadiusM: parseFloat(e.target.value) })
-                    }
+                    onChange={(e) => updateConfig({ fieldRadiusM: parseFloat(e.target.value) })}
                   />
-                </div>
-                <div className="flex items-center justify-between border-t border-slate-900/[0.07] pt-3">
-                  <span className="font-medium text-slate-600">几何证明菱形 OPO'Q</span>
-                  <button
-                    type="button"
-                    onClick={() => updateConfig({ showRhombus: !config.showRhombus })}
-                    className={`rounded-full px-3 py-1 text-[11.5px] font-medium transition cursor-pointer ${
-                      config.showRhombus
-                        ? 'bg-slate-900 text-white'
-                        : 'bg-slate-900/[0.07] text-slate-600'
-                    }`}
-                  >
-                    {config.showRhombus ? '显示' : '隐藏'}
-                  </button>
                 </div>
               </div>
             </div>

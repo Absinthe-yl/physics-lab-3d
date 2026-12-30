@@ -12,6 +12,7 @@ import { NotesSheet } from '../../../core/ui/NotesSheet';
 import { buildOscilloscopeTelemetry, computeOscilloscopeBeam } from './physics';
 import { OscilloscopeTubeScene } from './OscilloscopeTubeScene';
 import {
+  ChargedParticleType,
   INITIAL_OSCILLOSCOPE_CONFIG,
   OSCILLOSCOPE_CAMERA_PRESETS,
   OscilloscopeConfig,
@@ -26,7 +27,7 @@ interface OscilloscopeTubeViewProps {
 }
 
 const INITIAL_BEAM = computeOscilloscopeBeam(
-  INITIAL_OSCILLOSCOPE_CONFIG.accelVoltageV,
+  INITIAL_OSCILLOSCOPE_CONFIG,
   INITIAL_OSCILLOSCOPE_CONFIG.dcUyV,
   INITIAL_OSCILLOSCOPE_CONFIG.dcUxV
 );
@@ -105,7 +106,7 @@ export const OscilloscopeTubeView: React.FC<OscilloscopeTubeViewProps> = ({
     <div className="relative h-full w-full overflow-hidden select-none">
       <div ref={stageRef} className="h-full w-full" />
 
-      {/* Top-Center DC / AC Mode Pill */}
+      {/* Top-Center DC / AC + X-Sweep Pill */}
       <div
         style={{ marginTop: 'env(safe-area-inset-top)' }}
         className="pointer-events-none fixed inset-x-0 top-3 z-20 flex justify-center sm:top-5"
@@ -114,25 +115,41 @@ export const OscilloscopeTubeView: React.FC<OscilloscopeTubeViewProps> = ({
           <button
             type="button"
             onClick={() => updateConfig({ mode: 'dc' })}
-            className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition cursor-pointer ${
+            className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition cursor-pointer ${
               config.mode === 'dc'
                 ? 'liquid-glass-active text-slate-900'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            直流偏转（拖光斑）
+            直流偏转
           </button>
           <button
             type="button"
             onClick={() => updateConfig({ mode: 'ac' })}
-            className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition cursor-pointer ${
+            className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition cursor-pointer ${
               config.mode === 'ac'
                 ? 'liquid-glass-active text-slate-900'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            交流扫描（正弦波）
+            交流扫描
           </button>
+          {config.mode === 'ac' && (
+            <>
+              <div className="mx-0.5 h-4 w-px bg-slate-900/10" />
+              <button
+                type="button"
+                onClick={() => updateConfig({ xSweepEnabled: !config.xSweepEnabled })}
+                className={`rounded-full px-2.5 py-1.5 text-[11.5px] font-medium transition cursor-pointer ${
+                  config.xSweepEnabled
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-amber-100 text-amber-800'
+                }`}
+              >
+                {config.xSweepEnabled ? 'X 扫描 开' : 'X 扫描 关（竖线）'}
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -146,25 +163,29 @@ export const OscilloscopeTubeView: React.FC<OscilloscopeTubeViewProps> = ({
           ref={gunRef}
           className="liquid-glass fixed left-0 top-0 rounded-full px-2 py-0.5 text-[11px] font-semibold text-slate-700 opacity-0 tabular-nums whitespace-nowrap"
         >
-          电子枪 U₁ = {telemetry.accelVoltageV} V
+          {telemetry.particleLabel} 加速 U₁ = {telemetry.accelVoltageV} V
         </div>
         <div
           ref={yPlateRef}
           className="liquid-glass fixed left-0 top-0 rounded-full px-2 py-0.5 text-[11px] font-semibold text-amber-700 opacity-0 tabular-nums whitespace-nowrap"
         >
-          Y 偏转板 Uy = {telemetry.uyV.toFixed(0)} V
+          Y 板 L = {config.plateLengthCm.toFixed(1)} cm d = {config.plateSpacingCm.toFixed(1)} cm Uy = {telemetry.uyV.toFixed(0)} V
         </div>
         <div
           ref={xPlateRef}
           className="liquid-glass fixed left-0 top-0 rounded-full px-2 py-0.5 text-[11px] font-semibold text-blue-700 opacity-0 tabular-nums whitespace-nowrap"
         >
-          X 偏转板 Ux = {telemetry.uxV.toFixed(0)} V
+          X 板 Ux = {telemetry.uxV.toFixed(0)} V
         </div>
         <div
           ref={spotRef}
-          className="liquid-glass fixed left-0 top-0 rounded-full px-2 py-0.5 text-[11px] font-semibold text-emerald-700 opacity-0 tabular-nums whitespace-nowrap"
+          className={`liquid-glass fixed left-0 top-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold opacity-0 tabular-nums whitespace-nowrap ${
+            telemetry.hitYPlate ? 'text-rose-700' : 'text-emerald-700'
+          }`}
         >
-          光斑 ({telemetry.screenXCm.toFixed(1)}, {telemetry.screenYCm.toFixed(1)}) cm
+          {telemetry.hitYPlate
+            ? `撞击 Y 极板（|Uy| ≥ ${telemetry.maxSafeUyV.toFixed(0)} V）`
+            : `光斑 (${telemetry.screenXCm.toFixed(1)}, ${telemetry.screenYCm.toFixed(1)}) cm`}
         </div>
       </div>
 
@@ -227,9 +248,9 @@ export const OscilloscopeTubeView: React.FC<OscilloscopeTubeViewProps> = ({
           className="pointer-events-none fixed right-3 top-14 z-30 flex justify-end sm:right-6 sm:top-[68px]"
         >
           {activePopover === 'data' && (
-            <div className="liquid-glass-sheet pointer-events-auto w-[332px] rounded-[26px] p-4 text-slate-900 sm:w-[348px] sm:p-5">
+            <div className="liquid-glass-sheet pointer-events-auto w-[340px] rounded-[26px] p-4 text-slate-900 sm:w-[356px] sm:p-5">
               <div className="mb-3 flex items-center justify-between">
-                <div className="text-[15px] font-semibold tracking-tight">示波管偏转数据</div>
+                <div className="text-[15px] font-semibold tracking-tight">示波管偏转与打板临界</div>
                 <button
                   type="button"
                   onClick={() => setActivePopover('none')}
@@ -241,30 +262,42 @@ export const OscilloscopeTubeView: React.FC<OscilloscopeTubeViewProps> = ({
               </div>
               <div className="mb-3 grid grid-cols-2 gap-2">
                 <div className="rounded-2xl bg-white/75 p-3 ring-1 ring-white/90">
-                  <div className="text-[11px] text-slate-500">竖直偏转 y</div>
-                  <div className="mt-0.5 text-[22px] font-semibold tabular-nums text-emerald-700">
-                    {telemetry.screenYCm.toFixed(2)}
-                    <span className="ml-1 text-[12px] font-normal text-slate-500">cm</span>
+                  <div className="text-[11px] text-slate-500">板内侧移 y = UyL²/(4dU₁)</div>
+                  <div className={`mt-0.5 text-[21px] font-semibold tabular-nums ${telemetry.hitYPlate ? 'text-rose-700' : 'text-amber-700'}`}>
+                    {telemetry.yExitCm.toFixed(2)}
+                    <span className="ml-1 text-[11px] font-normal text-slate-500">cm</span>
                   </div>
                 </div>
                 <div className="rounded-2xl bg-white/75 p-3 ring-1 ring-white/90">
-                  <div className="text-[11px] text-slate-500">水平偏转 x</div>
-                  <div className="mt-0.5 text-[22px] font-semibold tabular-nums text-blue-700">
-                    {telemetry.screenXCm.toFixed(2)}
-                    <span className="ml-1 text-[12px] font-normal text-slate-500">cm</span>
+                  <div className="text-[11px] text-slate-500">打板临界电压 Uy临</div>
+                  <div className="mt-0.5 text-[21px] font-semibold tabular-nums text-slate-900">
+                    {telemetry.maxSafeUyV.toFixed(0)}
+                    <span className="ml-1 text-[11px] font-normal text-slate-500">V</span>
                   </div>
                 </div>
               </div>
+              <div className="mb-3 space-y-1.5 rounded-2xl bg-white/65 p-3 text-[12px] ring-1 ring-white/85">
+                <div className="flex justify-between">
+                  <span className="text-slate-500">当前粒子比荷 q/m</span>
+                  <span className="font-semibold tabular-nums">{telemetry.specificChargeLabel}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">荧光屏竖直偏移 Y</span>
+                  <span className="font-semibold tabular-nums text-emerald-700">
+                    {telemetry.hitYPlate ? '未射出（已撞板）' : `${telemetry.screenYCm.toFixed(2)} cm`}
+                  </span>
+                </div>
+              </div>
               <div className="rounded-xl bg-slate-900/[0.04] px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-700">
-                偏转量 Y = (Uy L / (2d U₁))(L/2 + D)，与电子比荷 e/m 无关；出射速度反向延长线恒过偏转极板中点
+                切换电子/质子/α 粒子轨迹完全重合（消去 q/m）；|Uy| ≥ 2d²U₁/L² 时粒子撞击极板无法到达荧光屏
               </div>
             </div>
           )}
 
           {activePopover === 'params' && (
-            <div className="liquid-glass-sheet pointer-events-auto w-[312px] rounded-[26px] p-4 text-slate-900 sm:p-5">
+            <div className="liquid-glass-sheet lab-scroll pointer-events-auto max-h-[calc(100dvh-130px)] w-[320px] overflow-y-auto rounded-[26px] p-4 text-slate-900 sm:p-5">
               <div className="mb-3.5 flex items-center justify-between">
-                <div className="text-[15px] font-semibold tracking-tight">实验参数</div>
+                <div className="text-[15px] font-semibold tracking-tight">物理变量控制</div>
                 <button
                   type="button"
                   onClick={() => setActivePopover('none')}
@@ -274,13 +307,36 @@ export const OscilloscopeTubeView: React.FC<OscilloscopeTubeViewProps> = ({
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <div className="space-y-3.5 text-[12.5px]">
+              <div className="space-y-3 text-[12.5px]">
+                {/* Particle species switcher */}
+                <div>
+                  <div className="mb-1.5 font-medium text-slate-600">粒子种类（验证与比荷无关）</div>
+                  <div className="grid grid-cols-3 rounded-full bg-slate-900/[0.06] p-0.5">
+                    {([
+                      ['electron', '电子'],
+                      ['proton', '质子'],
+                      ['alpha', 'α粒子'],
+                    ] as Array<[ChargedParticleType, string]>).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => updateConfig({ particleType: id })}
+                        className={`rounded-full py-1 text-[11.5px] font-medium transition cursor-pointer ${
+                          config.particleType === id
+                            ? 'bg-white text-slate-900 shadow-xs'
+                            : 'text-slate-500'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 <div>
                   <div className="mb-1 flex justify-between">
                     <span className="font-medium text-slate-600">加速电压 U₁</span>
-                    <span className="font-semibold tabular-nums text-slate-900">
-                      {config.accelVoltageV} V
-                    </span>
+                    <span className="font-semibold tabular-nums">{config.accelVoltageV} V</span>
                   </div>
                   <input
                     type="range"
@@ -289,9 +345,55 @@ export const OscilloscopeTubeView: React.FC<OscilloscopeTubeViewProps> = ({
                     max={1200}
                     step={50}
                     value={config.accelVoltageV}
-                    onChange={(e) =>
-                      updateConfig({ accelVoltageV: parseFloat(e.target.value) })
-                    }
+                    onChange={(e) => updateConfig({ accelVoltageV: parseFloat(e.target.value) })}
+                  />
+                </div>
+
+                <div>
+                  <div className="mb-1 flex justify-between">
+                    <span className="font-medium text-slate-600">偏转板长度 L</span>
+                    <span className="font-semibold tabular-nums">{config.plateLengthCm.toFixed(1)} cm</span>
+                  </div>
+                  <input
+                    type="range"
+                    className="ios-slider w-full"
+                    min={4.0}
+                    max={8.0}
+                    step={0.2}
+                    value={config.plateLengthCm}
+                    onChange={(e) => updateConfig({ plateLengthCm: parseFloat(e.target.value) })}
+                  />
+                </div>
+
+                <div>
+                  <div className="mb-1 flex justify-between">
+                    <span className="font-medium text-slate-600">极板间距 d</span>
+                    <span className="font-semibold tabular-nums">{config.plateSpacingCm.toFixed(1)} cm</span>
+                  </div>
+                  <input
+                    type="range"
+                    className="ios-slider w-full"
+                    min={2.0}
+                    max={5.0}
+                    step={0.2}
+                    value={config.plateSpacingCm}
+                    onChange={(e) => updateConfig({ plateSpacingCm: parseFloat(e.target.value) })}
+                  />
+                </div>
+
+                <div>
+                  <div className="mb-1 flex justify-between">
+                    <span className="font-medium text-slate-600">板到荧光屏距 D</span>
+                    <span className="font-semibold tabular-nums">{config.screenDistCm.toFixed(0)} cm</span>
+                  </div>
+                  <input
+                    type="range"
+                    className="ios-slider w-full"
+                    min={10}
+                    max={22}
+                    step={1}
+                    value={config.screenDistCm}
+                    onChange={(e) => updateConfig({ screenDistCm: parseFloat(e.target.value) })}
                   />
                 </div>
 
@@ -300,99 +402,50 @@ export const OscilloscopeTubeView: React.FC<OscilloscopeTubeViewProps> = ({
                     <div>
                       <div className="mb-1 flex justify-between">
                         <span className="font-medium text-slate-600">Y 偏转电压 Uy</span>
-                        <span className="font-semibold tabular-nums text-amber-700">
-                          {config.dcUyV} V
-                        </span>
+                        <span className="font-semibold tabular-nums text-amber-700">{config.dcUyV} V</span>
                       </div>
                       <input
                         type="range"
                         className="ios-slider w-full"
-                        min={-120}
-                        max={120}
+                        min={-180}
+                        max={180}
                         step={5}
                         value={config.dcUyV}
-                        onChange={(e) =>
-                          updateConfig({ dcUyV: parseFloat(e.target.value) })
-                        }
+                        onChange={(e) => updateConfig({ dcUyV: parseFloat(e.target.value) })}
                       />
                     </div>
                     <div>
                       <div className="mb-1 flex justify-between">
                         <span className="font-medium text-slate-600">X 偏转电压 Ux</span>
-                        <span className="font-semibold tabular-nums text-blue-700">
-                          {config.dcUxV} V
-                        </span>
+                        <span className="font-semibold tabular-nums text-blue-700">{config.dcUxV} V</span>
                       </div>
                       <input
                         type="range"
                         className="ios-slider w-full"
-                        min={-120}
-                        max={120}
+                        min={-180}
+                        max={180}
                         step={5}
                         value={config.dcUxV}
-                        onChange={(e) =>
-                          updateConfig({ dcUxV: parseFloat(e.target.value) })
-                        }
+                        onChange={(e) => updateConfig({ dcUxV: parseFloat(e.target.value) })}
                       />
-                    </div>
-                    <div className="flex items-center justify-between border-t border-slate-900/[0.07] pt-3">
-                      <span className="font-medium text-slate-600">中点反向延长线</span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateConfig({ showExtension: !config.showExtension })
-                        }
-                        className={`rounded-full px-3 py-1 text-[11.5px] font-medium transition cursor-pointer ${
-                          config.showExtension
-                            ? 'bg-slate-900 text-white'
-                            : 'bg-slate-900/[0.07] text-slate-600'
-                        }`}
-                      >
-                        {config.showExtension ? '显示' : '隐藏'}
-                      </button>
                     </div>
                   </>
                 ) : (
-                  <>
-                    <div>
-                      <div className="mb-1 flex justify-between">
-                        <span className="font-medium text-slate-600">正弦信号幅值 Um</span>
-                        <span className="font-semibold tabular-nums text-amber-700">
-                          {config.acAmpV} V
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        className="ios-slider w-full"
-                        min={20}
-                        max={120}
-                        step={5}
-                        value={config.acAmpV}
-                        onChange={(e) =>
-                          updateConfig({ acAmpV: parseFloat(e.target.value) })
-                        }
-                      />
+                  <div>
+                    <div className="mb-1 flex justify-between">
+                      <span className="font-medium text-slate-600">正弦信号幅值 Um</span>
+                      <span className="font-semibold tabular-nums text-amber-700">{config.acAmpV} V</span>
                     </div>
-                    <div>
-                      <div className="mb-1 flex justify-between">
-                        <span className="font-medium text-slate-600">屏内波形周期数</span>
-                        <span className="font-semibold tabular-nums text-slate-900">
-                          {config.acCycles} 个
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        className="ios-slider w-full"
-                        min={1}
-                        max={4}
-                        step={1}
-                        value={config.acCycles}
-                        onChange={(e) =>
-                          updateConfig({ acCycles: parseInt(e.target.value, 10) })
-                        }
-                      />
-                    </div>
-                  </>
+                    <input
+                      type="range"
+                      className="ios-slider w-full"
+                      min={20}
+                      max={160}
+                      step={5}
+                      value={config.acAmpV}
+                      onChange={(e) => updateConfig({ acAmpV: parseFloat(e.target.value) })}
+                    />
+                  </div>
                 )}
               </div>
             </div>

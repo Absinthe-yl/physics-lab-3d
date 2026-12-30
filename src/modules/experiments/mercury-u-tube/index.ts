@@ -7,7 +7,7 @@ export const mercuryUTubeModule: PhysicsModuleDefinition = {
   category: 'experiment',
   subject: 'thermodynamics',
   tag: '热学',
-  formula: 'p = p₀ + ρgΔh cosθ',
-  summary: '拖拽倾斜管身 注入水银 变温膨胀 液面差平衡',
+  formula: 'p = p₀ + ρ(g+a)Δh cosθ',
+  summary: '加汞压缩 双气柱假设法 超重失重 倾斜竖直高差',
   component: MercuryUTubeView,
 };

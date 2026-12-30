@@ -30,7 +30,8 @@ const INITIAL_TELEMETRY = buildRutherfordTelemetry(
   solveRutherfordPath(
     INITIAL_RUTHERFORD_CONFIG.impactParam,
     INITIAL_RUTHERFORD_CONFIG.kineticEnergyMev,
-    INITIAL_RUTHERFORD_CONFIG.targetZ
+    INITIAL_RUTHERFORD_CONFIG.targetZ,
+    INITIAL_RUTHERFORD_CONFIG.atomModel
   )
 );
 
@@ -94,9 +95,43 @@ export const RutherfordScatteringView: React.FC<RutherfordScatteringViewProps> =
     setActivePopover((prev) => (prev === t ? 'none' : t));
   };
 
+  const epPct = Math.round((telemetry.maxEpAtClosestMev / Math.max(0.1, telemetry.kineticEnergyMev)) * 100);
+  const ekPct = 100 - epPct;
+
   return (
     <div className="relative h-full w-full overflow-hidden select-none">
       <div ref={stageRef} className="h-full w-full" />
+
+      {/* Top-Center Nuclear vs Thomson Plum-Pudding Contrast Pill */}
+      <div
+        style={{ marginTop: 'env(safe-area-inset-top)' }}
+        className="pointer-events-none fixed inset-x-0 top-3 z-20 flex justify-center sm:top-5"
+      >
+        <div className="liquid-glass pointer-events-auto flex items-center gap-0.5 rounded-full p-1">
+          <button
+            type="button"
+            onClick={() => updateConfig({ atomModel: 'rutherford' })}
+            className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition cursor-pointer ${
+              config.atomModel === 'rutherford'
+                ? 'liquid-glass-active text-slate-900'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            核式结构（卢瑟福）
+          </button>
+          <button
+            type="button"
+            onClick={() => updateConfig({ atomModel: 'thomson' })}
+            className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition cursor-pointer ${
+              config.atomModel === 'thomson'
+                ? 'liquid-glass-active text-slate-900'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            枣饼模型（汤姆孙对照）
+          </button>
+        </div>
+      </div>
 
       {/* Projected 3D Labels */}
       <div
@@ -108,7 +143,9 @@ export const RutherfordScatteringView: React.FC<RutherfordScatteringViewProps> =
           ref={nucRef}
           className="liquid-glass fixed left-0 top-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 opacity-0 whitespace-nowrap"
         >
-          靶核 Z = {telemetry.targetZ}
+          {config.atomModel === 'rutherford'
+            ? `集中靶核 Z = ${telemetry.targetZ}`
+            : '正电荷均匀分布（枣饼）'}
         </div>
         <div
           ref={gunRef}
@@ -183,9 +220,9 @@ export const RutherfordScatteringView: React.FC<RutherfordScatteringViewProps> =
           className="pointer-events-none fixed right-3 top-14 z-30 flex justify-end sm:right-6 sm:top-[68px]"
         >
           {activePopover === 'data' && (
-            <div className="liquid-glass-sheet pointer-events-auto w-[332px] rounded-[26px] p-4 text-slate-900 sm:w-[348px] sm:p-5">
+            <div className="liquid-glass-sheet pointer-events-auto w-[340px] rounded-[26px] p-4 text-slate-900 sm:w-[356px] sm:p-5">
               <div className="mb-3 flex items-center justify-between">
-                <div className="text-[15px] font-semibold tracking-tight">散射轨迹与最近距离</div>
+                <div className="text-[15px] font-semibold tracking-tight">散射角与最近点能量守恒</div>
                 <button
                   type="button"
                   onClick={() => setActivePopover('none')}
@@ -195,6 +232,7 @@ export const RutherfordScatteringView: React.FC<RutherfordScatteringViewProps> =
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
+
               <div className="mb-3 grid grid-cols-2 gap-2">
                 <div className="rounded-2xl bg-white/75 p-3 ring-1 ring-white/90">
                   <div className="text-[11px] text-slate-500">散射偏转角 θ</div>
@@ -203,31 +241,38 @@ export const RutherfordScatteringView: React.FC<RutherfordScatteringViewProps> =
                   </div>
                 </div>
                 <div className="rounded-2xl bg-white/75 p-3 ring-1 ring-white/90">
-                  <div className="text-[11px] text-slate-500">轨迹最近距离 rmin</div>
+                  <div className="text-[11px] text-slate-500">最近距离 rmin</div>
                   <div className="mt-0.5 text-[22px] font-semibold tabular-nums text-slate-900">
                     {telemetry.closestApproachFm.toFixed(1)}
                     <span className="ml-1 text-[11px] font-normal text-slate-500">fm</span>
                   </div>
                 </div>
               </div>
-              <div className="mb-3 space-y-1.5 rounded-2xl bg-white/65 p-3 text-[12px] ring-1 ring-white/85">
-                <div className="flex justify-between">
-                  <span className="text-slate-500">正碰最近距离 d₀ = 2kZe² / Ek</span>
-                  <span className="font-semibold tabular-nums text-amber-700">
-                    {telemetry.headOnMinFm.toFixed(1)} fm
-                  </span>
+
+              {/* Energy conservation bar at closest approach: Ek + Ep = Ek0 */}
+              <div className="mb-3 rounded-2xl bg-white/75 p-3 ring-1 ring-white/90">
+                <div className="mb-1.5 flex justify-between text-[11.5px] font-medium">
+                  <span className="text-blue-700">最近点动能 Ek = {telemetry.minEkAtClosestMev.toFixed(2)} MeV</span>
+                  <span className="text-amber-700">电势能 Ep = {telemetry.maxEpAtClosestMev.toFixed(2)} MeV</span>
+                </div>
+                <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                  <div className="bg-blue-600 transition-all" style={{ width: `${ekPct}%` }} />
+                  <div className="bg-amber-500 transition-all" style={{ width: `${epPct}%` }} />
                 </div>
               </div>
+
               <div className="rounded-xl bg-slate-900/[0.04] px-3 py-2 text-[11.5px] leading-relaxed text-slate-700">
-                绝大多数 α 粒子几乎直行，极少数近核发生大角度甚至 180° 弹回，由此建立原子的核式结构模型
+                {config.atomModel === 'rutherford'
+                  ? `正碰最近距离 d₀ = 2kZe²/Ek = ${telemetry.headOnMinFm.toFixed(1)} fm；b 越小斥力越强、电势能占比越大`
+                  : '汤姆孙枣饼模型正电荷分散，库仑斥力极弱，根本无法产生大角度散射，因此被实验推翻'}
               </div>
             </div>
           )}
 
           {activePopover === 'params' && (
-            <div className="liquid-glass-sheet pointer-events-auto w-[312px] rounded-[26px] p-4 text-slate-900 sm:p-5">
+            <div className="liquid-glass-sheet pointer-events-auto w-[316px] rounded-[26px] p-4 text-slate-900 sm:p-5">
               <div className="mb-3.5 flex items-center justify-between">
-                <div className="text-[15px] font-semibold tracking-tight">实验参数</div>
+                <div className="text-[15px] font-semibold tracking-tight">物理变量控制</div>
                 <button
                   type="button"
                   onClick={() => setActivePopover('none')}
@@ -241,9 +286,7 @@ export const RutherfordScatteringView: React.FC<RutherfordScatteringViewProps> =
                 <div>
                   <div className="mb-1 flex justify-between">
                     <span className="font-medium text-slate-600">瞄准距离 b</span>
-                    <span className="font-semibold tabular-nums text-rose-700">
-                      {config.impactParam.toFixed(2)}
-                    </span>
+                    <span className="font-semibold tabular-nums text-rose-700">{config.impactParam.toFixed(2)}</span>
                   </div>
                   <input
                     type="range"
@@ -271,7 +314,7 @@ export const RutherfordScatteringView: React.FC<RutherfordScatteringViewProps> =
                   />
                 </div>
                 <div>
-                  <div className="mb-1.5 font-medium text-slate-600">靶核材料</div>
+                  <div className="mb-1.5 font-medium text-slate-600">靶核材料（改变核电荷数 Z）</div>
                   <div className="grid grid-cols-3 rounded-full bg-slate-900/[0.06] p-0.5">
                     {[
                       { z: 29, label: '铜 (29)' },
@@ -283,29 +326,13 @@ export const RutherfordScatteringView: React.FC<RutherfordScatteringViewProps> =
                         type="button"
                         onClick={() => updateConfig({ targetZ: item.z })}
                         className={`rounded-full py-1.5 text-[11.5px] font-medium transition cursor-pointer ${
-                          config.targetZ === item.z
-                            ? 'bg-white text-slate-900 shadow-xs'
-                            : 'text-slate-500'
+                          config.targetZ === item.z ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'
                         }`}
                       >
                         {item.label}
                       </button>
                     ))}
                   </div>
-                </div>
-                <div className="flex items-center justify-between border-t border-slate-900/[0.07] pt-3">
-                  <span className="font-medium text-slate-600">多粒子统计束</span>
-                  <button
-                    type="button"
-                    onClick={() => updateConfig({ showBeamFan: !config.showBeamFan })}
-                    className={`rounded-full px-3 py-1 text-[11.5px] font-medium transition cursor-pointer ${
-                      config.showBeamFan
-                        ? 'bg-slate-900 text-white'
-                        : 'bg-slate-900/[0.07] text-slate-600'
-                    }`}
-                  >
-                    {config.showBeamFan ? '显示' : '隐藏'}
-                  </button>
                 </div>
               </div>
             </div>

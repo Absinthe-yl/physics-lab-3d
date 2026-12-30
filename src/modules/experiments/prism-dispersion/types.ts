@@ -1,16 +1,18 @@
 import { CameraPresetConfig, ProjectedPoint } from '../../../core/types';
 
-export type PrismMode = 'dispersion' | 'tir';
+export type PrismMode = 'dispersion' | 'tir90' | 'tir180';
 
 export type PrismPresetId = 'front' | 'oblique' | 'top';
 
 export interface PrismDispersionConfig {
   mode: PrismMode;
-  /** Incidence angle i1 on first face in degrees (20° - 75° for dispersion; -20° to 20° for TIR) */
+  /** Prism apex angle A in degrees (45° - 75°, used in dispersion mode) */
+  apexDeg: number;
+  /** Incidence angle i1 on first face in degrees */
   incidenceDeg: number;
-  /** Base refractive index n_red (1.45 - 1.70, violet is n_red + dispersionSpan) */
+  /** Base refractive index n_red (1.45 - 1.70) */
   baseIndex: number;
-  /** Show surface normals at entry & exit points */
+  /** Show surface normals */
   showNormals: boolean;
 }
 
@@ -18,10 +20,11 @@ export interface SpectralRayPath {
   color: string;
   label: string;
   n: number;
+  speedInGlass108: number;
   criticalDeg: number;
   r1Deg: number;
   i2Deg: number;
-  emergentDeg: number | null; // null if total internal reflection at 2nd face
+  emergentDeg: number | null;
   totalDeviationDeg: number | null;
   isTIR: boolean;
   points: Array<{ x: number; y: number }>;
@@ -29,9 +32,12 @@ export interface SpectralRayPath {
 
 export interface PrismDispersionTelemetry {
   mode: PrismMode;
+  apexDeg: number;
   incidenceDeg: number;
   redN: number;
   violetN: number;
+  redSpeed108: number;
+  violetSpeed108: number;
   redDeviationDeg: number | null;
   violetDeviationDeg: number | null;
   angularSpreadDeg: number;
@@ -48,6 +54,7 @@ export interface PrismDispersionLabels {
 
 export const INITIAL_PRISM_CONFIG: PrismDispersionConfig = {
   mode: 'dispersion',
+  apexDeg: 60,
   incidenceDeg: 48,
   baseIndex: 1.52,
   showNormals: true,

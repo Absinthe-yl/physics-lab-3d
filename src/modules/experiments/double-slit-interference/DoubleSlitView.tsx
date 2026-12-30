@@ -51,6 +51,10 @@ export const DoubleSlitView: React.FC<DoubleSlitViewProps> = ({
   const [activePreset, setActivePreset] = useState<DoubleSlitPresetId>('oblique');
   const [activePopover, setActivePopover] = useState<'none' | 'data' | 'params' | 'notes'>('none');
 
+  // Interactive lab measurement record: x1 (1st bright fringe) & x6 (6th bright fringe)
+  const [recordedX1, setRecordedX1] = useState<number | null>(0);
+  const [recordedX6, setRecordedX6] = useState<number | null>(null);
+
   useEffect(() => {
     const container = stageRef.current;
     if (!container) return;
@@ -88,6 +92,8 @@ export const DoubleSlitView: React.FC<DoubleSlitViewProps> = ({
 
   const handleReset = useCallback(() => {
     setConfig(INITIAL_DOUBLE_SLIT_CONFIG);
+    setRecordedX1(0);
+    setRecordedX6(null);
     setActivePreset('oblique');
     sceneRef.current?.setCameraPreset('oblique');
   }, []);
@@ -95,6 +101,15 @@ export const DoubleSlitView: React.FC<DoubleSlitViewProps> = ({
   const togglePopover = (t: 'data' | 'params' | 'notes') => {
     setActivePopover((prev) => (prev === t ? 'none' : t));
   };
+
+  const measuredDxMm =
+    recordedX1 !== null && recordedX6 !== null
+      ? Math.abs(recordedX6 - recordedX1) / 5
+      : null;
+  const measuredLambdaNm =
+    measuredDxMm !== null
+      ? (config.slitSepMm / config.screenDistM) * measuredDxMm * 1000
+      : null;
 
   return (
     <div className="relative h-full w-full overflow-hidden select-none">
@@ -110,9 +125,7 @@ export const DoubleSlitView: React.FC<DoubleSlitViewProps> = ({
             <button
               key={p.id}
               type="button"
-              onClick={() =>
-                updateConfig({ lightPreset: p.id, wavelengthNm: p.nm })
-              }
+              onClick={() => updateConfig({ lightPreset: p.id, wavelengthNm: p.nm })}
               className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition cursor-pointer ${
                 config.lightPreset === p.id
                   ? 'liquid-glass-active text-slate-900'
@@ -135,13 +148,15 @@ export const DoubleSlitView: React.FC<DoubleSlitViewProps> = ({
           ref={slitRef}
           className="liquid-glass fixed left-0 top-0 rounded-full px-2 py-0.5 text-[11px] font-semibold text-slate-700 opacity-0 tabular-nums whitespace-nowrap"
         >
-          双缝间距 d = {telemetry.slitSepMm.toFixed(2)} mm
+          双缝 d = {telemetry.slitSepMm.toFixed(2)} mm {telemetry.slitMisalignDeg > 0 ? `偏转 ${telemetry.slitMisalignDeg}°` : '平行对准'}
         </div>
         <div
           ref={screenRef}
           className="liquid-glass fixed left-0 top-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 opacity-0 tabular-nums whitespace-nowrap"
         >
-          拖拽光屏 Δx = {telemetry.fringeSpacingMm.toFixed(2)} mm
+          {telemetry.fringeContrast < 0.3
+            ? '单双缝不平行 条纹模糊消失'
+            : `拖拽光屏 Δx = ${telemetry.fringeSpacingMm.toFixed(2)} mm`}
         </div>
         <div
           ref={distRef}
@@ -166,7 +181,7 @@ export const DoubleSlitView: React.FC<DoubleSlitViewProps> = ({
           }`}
         >
           <Ruler className="h-3.5 w-3.5" />
-          数据
+          测量
         </button>
         <button
           type="button"
@@ -210,9 +225,9 @@ export const DoubleSlitView: React.FC<DoubleSlitViewProps> = ({
           className="pointer-events-none fixed right-3 top-14 z-30 flex justify-end sm:right-6 sm:top-[68px]"
         >
           {activePopover === 'data' && (
-            <div className="liquid-glass-sheet pointer-events-auto w-[332px] rounded-[26px] p-4 text-slate-900 sm:w-[348px] sm:p-5">
+            <div className="liquid-glass-sheet pointer-events-auto w-[344px] rounded-[26px] p-4 text-slate-900 sm:w-[360px] sm:p-5">
               <div className="mb-3 flex items-center justify-between">
-                <div className="text-[15px] font-semibold tracking-tight">干涉条纹测量数据</div>
+                <div className="text-[15px] font-semibold tracking-tight">测量头分划板读数</div>
                 <button
                   type="button"
                   onClick={() => setActivePopover('none')}
@@ -222,32 +237,72 @@ export const DoubleSlitView: React.FC<DoubleSlitViewProps> = ({
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
+
+              {/* Interactive Reticle Handwheel Slider */}
+              <div className="mb-3 rounded-2xl bg-white/80 p-3 ring-1 ring-white/90">
+                <div className="mb-1 flex justify-between text-[12px]">
+                  <span className="font-medium text-slate-600">手轮调节分划板准星 x</span>
+                  <span className="font-semibold tabular-nums text-amber-700">
+                    {config.reticleXMm.toFixed(2)} mm
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  className="ios-slider w-full"
+                  min={-12}
+                  max={12}
+                  step={0.05}
+                  value={config.reticleXMm}
+                  onChange={(e) => updateConfig({ reticleXMm: parseFloat(e.target.value) })}
+                />
+                <div className="mt-2 grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setRecordedX1(config.reticleXMm)}
+                    className="rounded-full bg-slate-900/[0.07] py-1 text-[11.5px] font-medium text-slate-800 hover:bg-slate-900 hover:text-white transition cursor-pointer"
+                  >
+                    记为第 1 亮纹 x₁
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRecordedX6(config.reticleXMm)}
+                    className="rounded-full bg-slate-900/[0.07] py-1 text-[11.5px] font-medium text-slate-800 hover:bg-slate-900 hover:text-white transition cursor-pointer"
+                  >
+                    记为第 6 亮纹 x₆
+                  </button>
+                </div>
+              </div>
+
               <div className="mb-3 grid grid-cols-2 gap-2">
                 <div className="rounded-2xl bg-white/75 p-3 ring-1 ring-white/90">
-                  <div className="text-[11px] text-slate-500">相邻亮纹间距 Δx</div>
-                  <div className="mt-0.5 text-[22px] font-semibold tabular-nums text-rose-700">
+                  <div className="text-[11px] text-slate-500">理论间距 Δx = (L/d)λ</div>
+                  <div className="mt-0.5 text-[20px] font-semibold tabular-nums text-rose-700">
                     {telemetry.fringeSpacingMm.toFixed(2)}
-                    <span className="ml-1 text-[12px] font-normal text-slate-500">mm</span>
+                    <span className="ml-1 text-[11px] font-normal text-slate-500">mm</span>
                   </div>
                 </div>
                 <div className="rounded-2xl bg-white/75 p-3 ring-1 ring-white/90">
-                  <div className="text-[11px] text-slate-500">第 1 至第 6 亮纹距</div>
-                  <div className="mt-0.5 text-[22px] font-semibold tabular-nums text-slate-900">
-                    {telemetry.fiveFringesMm.toFixed(2)}
-                    <span className="ml-1 text-[12px] font-normal text-slate-500">mm</span>
+                  <div className="text-[11px] text-slate-500">实测反算 λ测</div>
+                  <div className="mt-0.5 text-[20px] font-semibold tabular-nums text-emerald-700">
+                    {measuredLambdaNm !== null ? `${measuredLambdaNm.toFixed(0)}` : '待测'}
+                    {measuredLambdaNm !== null && (
+                      <span className="ml-1 text-[11px] font-normal text-slate-500">nm</span>
+                    )}
                   </div>
                 </div>
               </div>
-              <div className="rounded-xl bg-slate-900/[0.04] px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-700">
-                条纹间距 Δx = (L / d) λ，采用多条纹放大法 Δx = (x₆ - x₁) / 5 减小误差；白光干涉中央为白亮纹，两侧呈彩色
+
+              <div className="rounded-xl bg-slate-900/[0.04] px-3 py-2 text-[11.5px] leading-relaxed text-slate-700">
+                x₁ = {recordedX1 !== null ? `${recordedX1.toFixed(2)} mm` : '未记'}，x₆ ={' '}
+                {recordedX6 !== null ? `${recordedX6.toFixed(2)} mm` : '未记'}；Δx测 = |x₆ - x₁| / 5（注意是除以 n - 1）
               </div>
             </div>
           )}
 
           {activePopover === 'params' && (
-            <div className="liquid-glass-sheet pointer-events-auto w-[312px] rounded-[26px] p-4 text-slate-900 sm:p-5">
+            <div className="liquid-glass-sheet pointer-events-auto w-[316px] rounded-[26px] p-4 text-slate-900 sm:p-5">
               <div className="mb-3.5 flex items-center justify-between">
-                <div className="text-[15px] font-semibold tracking-tight">实验参数</div>
+                <div className="text-[15px] font-semibold tracking-tight">实验变量控制</div>
                 <button
                   type="button"
                   onClick={() => setActivePopover('none')}
@@ -305,6 +360,23 @@ export const DoubleSlitView: React.FC<DoubleSlitViewProps> = ({
                     step={0.05}
                     value={config.screenDistM}
                     onChange={(e) => updateConfig({ screenDistM: parseFloat(e.target.value) })}
+                  />
+                </div>
+                <div>
+                  <div className="mb-1 flex justify-between">
+                    <span className="font-medium text-slate-600">单双缝不平行偏角</span>
+                    <span className="font-semibold tabular-nums text-rose-700">
+                      {config.slitMisalignDeg}°
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    className="ios-slider w-full"
+                    min={0}
+                    max={30}
+                    step={1}
+                    value={config.slitMisalignDeg}
+                    onChange={(e) => updateConfig({ slitMisalignDeg: parseFloat(e.target.value) })}
                   />
                 </div>
               </div>

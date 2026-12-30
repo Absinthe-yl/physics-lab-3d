@@ -6,6 +6,8 @@ export type NuclearPresetId = 'front' | 'oblique' | 'core';
 
 export interface NuclearReactionConfig {
   mode: NuclearMode;
+  /** Graphite/heavy-water moderator ON = slow thermal neutrons trigger U-235 fission; OFF = fast neutrons miss! */
+  moderatorOn: boolean;
   /** Cadmium control rod insertion depth (0 = pulled out, 1 = fully inserted) */
   controlRodDepth: number;
   /** Fusion plasma temperature in 10^7 K (2 - 20) */
@@ -14,9 +16,10 @@ export interface NuclearReactionConfig {
 
 export interface NuclearReactionTelemetry {
   mode: NuclearMode;
+  moderatorOn: boolean;
   controlRodDepth: number;
   kEff: number;
-  fissionState: '次临界 趋于熄灭' | '临界稳态 稳定输出' | '超临界 链式增殖';
+  fissionState: '无慢化剂 无法裂变' | '次临界 趋于熄灭' | '临界稳态 稳定输出' | '超临界 链式增殖';
   plasmaTemp107K: number;
   fusionIgnited: boolean;
   reactionEquation: string;
@@ -32,6 +35,7 @@ export interface NuclearReactionLabels {
 
 export const INITIAL_NUCLEAR_CONFIG: NuclearReactionConfig = {
   mode: 'fission',
+  moderatorOn: true,
   controlRodDepth: 0.52,
   plasmaTemp107K: 15,
 };

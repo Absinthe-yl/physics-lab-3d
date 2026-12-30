@@ -36,6 +36,8 @@ export class RutherfordScatteringScene {
   private phase = 0;
 
   private pathsGroup = new THREE.Group();
+  private nucleusMesh!: THREE.Mesh;
+  private puddingMesh!: THREE.Mesh;
   private probeParticle!: THREE.Mesh;
   private fanParticles: THREE.Mesh[] = [];
   private emitterKnob!: THREE.Mesh;
@@ -141,8 +143,8 @@ export class RutherfordScatteringScene {
     foil.position.set(0, CENTER_Y, 0);
     scene.add(foil);
 
-    // Central glowing gold nucleus (Au)
-    const nucleus = new THREE.Mesh(
+    // Central glowing gold nucleus (Rutherford) & diffuse plum-pudding sphere (Thomson contrast)
+    this.nucleusMesh = new THREE.Mesh(
       new THREE.SphereGeometry(0.19, 32, 24),
       new THREE.MeshStandardMaterial({
         color: '#f59e0b',
@@ -152,9 +154,23 @@ export class RutherfordScatteringScene {
         metalness: 0.75,
       })
     );
-    nucleus.position.set(0, CENTER_Y, 0);
-    nucleus.castShadow = true;
-    scene.add(nucleus);
+    this.nucleusMesh.position.set(0, CENTER_Y, 0);
+    this.nucleusMesh.castShadow = true;
+    scene.add(this.nucleusMesh);
+
+    this.puddingMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(1.45, 32, 24),
+      new THREE.MeshPhysicalMaterial({
+        color: '#fb923c',
+        roughness: 0.35,
+        transparent: true,
+        opacity: 0.22,
+        depthWrite: false,
+      })
+    );
+    this.puddingMesh.position.set(0, CENTER_Y, 0);
+    this.puddingMesh.visible = false;
+    scene.add(this.puddingMesh);
 
     // Draggable left α-source nozzle for probe impact parameter b
     this.emitterKnob = new THREE.Mesh(
@@ -218,11 +234,14 @@ export class RutherfordScatteringScene {
 
   private rebuildPaths(): void {
     this.clearGroup(this.pathsGroup);
+    this.nucleusMesh.visible = this.config.atomModel === 'rutherford';
+    this.puddingMesh.visible = this.config.atomModel === 'thomson';
 
     this.probeTraj = solveRutherfordPath(
       this.config.impactParam,
       this.config.kineticEnergyMev,
-      this.config.targetZ
+      this.config.targetZ,
+      this.config.atomModel
     );
 
     // Position draggable emitter knob at (-3.4, CENTER_Y + b)
@@ -256,7 +275,12 @@ export class RutherfordScatteringScene {
         opacity: 0.45,
       });
       for (const b of FAN_IMPACTS) {
-        const traj = solveRutherfordPath(b, this.config.kineticEnergyMev, this.config.targetZ);
+        const traj = solveRutherfordPath(
+          b,
+          this.config.kineticEnergyMev,
+          this.config.targetZ,
+          this.config.atomModel
+        );
         this.fanTrajs.push(traj);
         const fPts = traj.points.map((p) => new THREE.Vector3(p.x, CENTER_Y + p.y, 0));
         this.pathsGroup.add(

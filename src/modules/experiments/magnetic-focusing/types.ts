@@ -2,17 +2,23 @@ import { CameraPresetConfig, ProjectedPoint } from '../../../core/types';
 
 export type MagneticFocusingMode = 'focus' | 'diverge';
 
+export type MagneticParticleSpecies = 'proton' | 'deuteron' | 'alpha';
+
 export type MagneticFocusingPresetId = 'front' | 'oblique' | 'focusPoint';
 
 export interface MagneticFocusingConfig {
   mode: MagneticFocusingMode;
-  /** Circular magnetic field radius R0 in m (1.2 - 2.2 m, default 1.8 m) */
+  /** Real physical particle species (determines q/m!) */
+  species: MagneticParticleSpecies;
+  /** Incident speed v in 10^5 m/s (0.8 - 3.6) */
+  speedUnit: number;
+  /** Magnetic field B in T (0.5 - 2.0 T) */
+  fieldBT: number;
+  /** Circular magnetic field radius R0 in m (1.2 - 2.2 m) */
   fieldRadiusM: number;
-  /** Particle orbit radius R in m (1.0 - 3.0 m; R = R0 gives perfect focusing!) */
-  orbitRadiusM: number;
-  /** Selected highlighted beam index (0 - 6) for showing the rhombus O-P-O'-Q */
+  /** Highlighted beam index (0 - 6) for rhombus O-P-O'-Q geometric proof */
   selectedRayIndex: number;
-  /** Show the geometric rhombus O - entry P - orbit center O' - focus Q */
+  /** Show geometric rhombus O-P-O'-Q */
   showRhombus: boolean;
 }
 
@@ -34,8 +40,15 @@ export interface BeamRayTrajectory {
 
 export interface MagneticFocusingTelemetry {
   mode: MagneticFocusingMode;
+  speciesLabel: string;
+  qOverMRelative: number;
+  speedUnit: number;
+  fieldBT: number;
   fieldRadiusM: number;
+  /** Computed R = m v / (q B) in m */
   orbitRadiusM: number;
+  /** Required focusing magnetic field B_focus = m v / (q R0) in T */
+  requiredFocusBT: number;
   ratioRToR0: number;
   isPerfectCondition: boolean;
   selectedRayIndex: number;
@@ -54,8 +67,10 @@ export interface MagneticFocusingLabels {
 
 export const INITIAL_MAGNETIC_FOCUSING_CONFIG: MagneticFocusingConfig = {
   mode: 'focus',
+  species: 'proton',
+  speedUnit: 1.8,
+  fieldBT: 1.0,
   fieldRadiusM: 1.8,
-  orbitRadiusM: 1.8,
   selectedRayIndex: 4,
   showRhombus: true,
 };

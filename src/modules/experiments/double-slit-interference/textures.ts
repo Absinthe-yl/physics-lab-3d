@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { wavelengthToRgb } from './physics';
+import { computeFringeContrast, wavelengthToRgb } from './physics';
 import { DoubleSlitConfig } from './types';
 
 const FONT_STACK =
@@ -40,8 +40,8 @@ export function createDoubleSlitNameplateTexture(
 }
 
 /**
- * Draws the live optical interference fringe pattern onto a canvas (strict 1:1 aspect ratio).
- * Screen spans ±15 mm horizontally across its width.
+ * Draws live optical interference fringes with single/double-slit alignment contrast
+ * and interactive measurement-head reticle crosshair (x_cursor in mm).
  */
 export function renderInterferenceFringes(
   canvas: HTMLCanvasElement,
@@ -54,12 +54,14 @@ export function renderInterferenceFringes(
   ctx.fillRect(0, 0, w, h);
 
   const halfSpanMm = 14.0;
-  const samples = config.lightPreset === 'white'
-    ? [440, 480, 520, 560, 600, 650]
-    : [config.wavelengthNm];
+  const contrast = computeFringeContrast(config.slitMisalignDeg);
+  const samples =
+    config.lightPreset === 'white'
+      ? [440, 480, 520, 560, 600, 650]
+      : [config.wavelengthNm];
 
   for (let px = 0; px < w; px += 2) {
-    const xMm = ((px / w) - 0.5) * 2 * halfSpanMm;
+    const xMm = (px / w - 0.5) * 2 * halfSpanMm;
     let rr = 0;
     let gg = 0;
     let bb = 0;
@@ -67,26 +69,43 @@ export function renderInterferenceFringes(
     for (const lamNm of samples) {
       const dxMm = (config.screenDistM / config.slitSepMm) * (lamNm * 1e-3);
       const phase = (Math.PI * xMm) / Math.max(0.15, dxMm);
-      // Young's interference modulated by gentle single-slit diffraction envelope
-      const envArg = (Math.PI * xMm) / (dxMm * 5.2);
+      const envArg = (Math.PI * xMm) / (dxMm * 5.4);
       const sinc = Math.abs(envArg) < 1e-4 ? 1 : Math.sin(envArg) / envArg;
-      const intensity = Math.pow(Math.cos(phase), 2) * (0.25 + 0.75 * sinc * sinc);
+      const ideal = Math.pow(Math.cos(phase), 2);
+      // Misaligned single slit washes out fringes toward uniform background!
+      const vis = (0.35 * (1 - contrast) + contrast * ideal) * (0.25 + 0.75 * sinc * sinc);
       const [cr, cg, cb] = wavelengthToRgb(lamNm);
-      rr += cr * intensity;
-      gg += cg * intensity;
-      bb += cb * intensity;
+      rr += cr * vis;
+      gg += cg * vis;
+      bb += cb * vis;
     }
 
     const scale = config.lightPreset === 'white' ? 0.52 : 1.0;
-    const r = Math.min(255, Math.round(rr * scale));
-    const g = Math.min(255, Math.round(gg * scale));
-    const b = Math.min(255, Math.round(bb * scale));
-
-    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.fillStyle = `rgb(${Math.min(255, Math.round(rr * scale))},${Math.min(
+      255,
+      Math.round(gg * scale)
+    )},${Math.min(255, Math.round(bb * scale))})`;
     ctx.fillRect(px, h * 0.14, 2, h * 0.72);
   }
 
-  // Subtle mm scale along bottom edge of screen
+  // Interactive measurement-head reticle crosshair line!
+  const retPx = ((config.reticleXMm / halfSpanMm) * 0.5 + 0.5) * w;
+  ctx.strokeStyle = '#fef08a';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([10, 6]);
+  ctx.beginPath();
+  ctx.moveTo(retPx, h * 0.08);
+  ctx.lineTo(retPx, h * 0.87);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#fef08a';
+  ctx.font = `700 ${Math.round(h * 0.052)}px ${FONT_STACK}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(`x = ${config.reticleXMm.toFixed(2)} mm`, retPx, h * 0.11);
+
+  // mm scale along bottom edge
   ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
   ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
   ctx.lineWidth = 2;
