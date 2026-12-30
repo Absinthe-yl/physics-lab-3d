@@ -1369,6 +1369,102 @@ export const ModulePreview: React.FC<ModulePreviewProps> = ({
     );
   }
 
+  if (moduleId === 'transverse-wave') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="twBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#twBg)" />
+        <rect x="46" y="176" width="308" height="12" rx="3.5" fill="#eae7df" stroke="#d5cfc2" strokeWidth="0.9" />
+        <rect x="42" y="185" width="316" height="6" rx="2.5" fill="#2b323d" />
+        <line x1="58" y1="112" x2="342" y2="112" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 4" />
+        <path
+          d="M 60 112 Q 95 52, 130 112 T 200 112 T 270 112 T 340 112"
+          fill="none"
+          stroke="#2563eb"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        {[60, 84, 108, 130, 154, 178, 200, 224, 248, 270, 294, 318, 340].map((x, idx) => {
+          const y = 112 - Math.sin((idx / 6) * Math.PI) * 32;
+          return <circle key={x} cx={x} cy={y} r="4.2" fill="#3b82f6" />;
+        })}
+        <line x1="154" y1="62" x2="154" y2="174" stroke="#d4a94e" strokeWidth="1.8" />
+        <circle cx="154" cy="140" r="8" fill="#e11d48" />
+        <line x1="154" y1="128" x2="154" y2="96" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" />
+        <polygon points="154,90 149,99 159,99" fill="#059669" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'magnetic-dynamic-circle') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="mdcBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#mdcBg)" />
+        <rect x="148" y="34" width="142" height="148" rx="4" fill="#dbeafe" fillOpacity="0.6" stroke="#3b82f6" strokeWidth="1.4" />
+        {[174, 218, 262].map((x) =>
+          [64, 108, 152].map((y) => (
+            <g key={`${x}-${y}`} stroke="#1e40af" strokeOpacity="0.35" strokeWidth="1.5">
+              <line x1={x - 5} y1={y - 5} x2={x + 5} y2={y + 5} />
+              <line x1={x + 5} y1={y - 5} x2={x - 5} y2={y + 5} />
+            </g>
+          ))
+        )}
+        <path d="M 148 138 A 42 42 0 0 0 148 54" fill="none" stroke="#60a5fa" strokeWidth="1.6" strokeOpacity="0.6" />
+        <path d="M 148 138 A 66 66 0 0 0 214 72" fill="none" stroke="#2563eb" strokeWidth="2.8" />
+        <circle cx="148" cy="138" r="6" fill="#e11d48" />
+        <circle cx="204" cy="108" r="6" fill="#f59e0b" />
+        <circle cx="148" cy="72" r="4.5" fill="#0f766e" />
+        <line x1="148" y1="72" x2="204" y2="108" stroke="#0f766e" strokeWidth="1.4" strokeDasharray="3 3" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'capacitor-dynamics') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="cdBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#cdBg)" />
+        <rect x="44" y="182" width="312" height="12" rx="3.5" fill="#eae7df" stroke="#d5cfc2" strokeWidth="0.9" />
+        <rect x="64" y="132" width="46" height="50" rx="4" fill="#334155" />
+        <rect x="136" y="74" width="110" height="9" rx="2.5" fill="#cbd5e1" stroke="#64748b" strokeWidth="1" />
+        <rect x="136" y="144" width="110" height="9" rx="2.5" fill="#cbd5e1" stroke="#64748b" strokeWidth="1" />
+        <rect x="206" y="96" width="66" height="36" rx="3" fill="#60a5fa" fillOpacity="0.45" stroke="#0284c7" strokeWidth="1.2" />
+        <circle cx="182" cy="114" r="6.5" fill="#f59e0b" />
+        <circle cx="312" cy="116" r="32" fill="#ffffff" stroke="#334155" strokeWidth="3.5" />
+        <line x1="312" y1="116" x2="328" y2="96" stroke="#e11d48" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="312" cy="116" r="3.5" fill="#334155" />
+      </svg>
+    );
+  }
+
   // Generic studio-grade fallback illustration for newly registered modules
   return (
     <svg

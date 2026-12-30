@@ -1088,6 +1088,84 @@ export const DEFAULT_MODEL_NOTES: Record<string, PhysicsNoteItem[]> = {
         '光子激发须严格满足 hν = Em - En（或电离）；电子碰撞只需 Ek ≥ Em - En 即可',
     },
   ],
+  'transverse-wave': [
+    {
+      id: 'tw-1',
+      kind: 'conclusion',
+      title: '质点不随波迁移',
+      body:
+        '机械波向前传播的是振动形式与能量，各质点只在各自平衡位置上下往复振动\n' +
+        '波速由介质决定，周期与频率由波源决定，波长由波源和介质共同决定',
+    },
+    {
+      id: 'tw-2',
+      kind: 'formula',
+      title: '波速波长与上下坡法',
+      body:
+        '波速关系：v = λ / T = λf，一个周期内波形向前平移一个波长 λ\n' +
+        '上下坡法：顺着波的传播方向看，上坡质点向下振动，下坡质点向上振动',
+    },
+    {
+      id: 'tw-3',
+      kind: 'note',
+      title: '区分 y-x 图与 y-t 图',
+      body:
+        'y-x 图是某一时刻所有质点的空间合影，相邻波峰间距为波长 λ\n' +
+        'y-t 图是某一质点随时间的振动记录，相邻波峰间隔为周期 T',
+    },
+  ],
+  'magnetic-dynamic-circle': [
+    {
+      id: 'mdc-1',
+      kind: 'conclusion',
+      title: '三大动态圆圆心规律',
+      body:
+        '旋转圆（定速率变方向）：半径 R 相同，圆心落在以入射点为圆心、R 为半径的圆弧上\n' +
+        '放缩圆（定方向变速）：圆心共线；平移圆（定速度移狭缝）：轨道全等，圆心沿狭缝平移',
+    },
+    {
+      id: 'mdc-2',
+      kind: 'formula',
+      title: '半径、周期与偏转时间',
+      body:
+        '轨道半径 R = mv / (qB)，回旋周期 T = 2πm / (qB)（与速率 v 无关）\n' +
+        '场内运动时间 t = (θ / 2π) T，右边界相切临界满足 R(1 - sinα) = d',
+    },
+    {
+      id: 'mdc-3',
+      kind: 'note',
+      title: '弦长与最长时间判定',
+      body:
+        '半径一定时，弦越长对应圆心角 θ 越大，运动时间越长（直径对应半周期 T/2）\n' +
+        '右边界恰好相切时往往是从左边界射出与右边界射出的分界临界点',
+    },
+  ],
+  'capacitor-dynamics': [
+    {
+      id: 'cd-1',
+      kind: 'conclusion',
+      title: '断电拉远极板场强不变',
+      body:
+        '充电后断开开关（Q 恒定）：E = 4πkQ / (εrS)，与极板间距 d 无关\n' +
+        '拉开极板时电容 C 减小、静电计示数 U 增大，但板间场强 E 不变，带电油滴仍悬停',
+    },
+    {
+      id: 'cd-2',
+      kind: 'formula',
+      title: '决定式与定义式联立',
+      body:
+        '决定式 C = εrS / (4πkd)，定义式 C = Q / U，匀强场强 E = U / d\n' +
+        '闭合连电源（U 恒定）：d 增大则 C 减小、Q 减小、E = U / d 减小，油滴向下加速',
+    },
+    {
+      id: 'cd-3',
+      kind: 'note',
+      title: '电介质与正对面积影响',
+      body:
+        '插入电介质（εr 增大）或增大正对面积 S 均使电容 C 增大\n' +
+        'Q 恒定时插入电介质会使 U 与 E 同时减小，带电油滴立即向下加速',
+    },
+  ],
 };
 
 export function getDefaultNotesForModule(moduleId: string): PhysicsNoteItem[] {

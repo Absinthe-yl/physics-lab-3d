@@ -9,6 +9,7 @@ import { bohrHydrogenAtomModule } from './experiments/bohr-hydrogen-atom';
 import { brickClampingModule } from './experiments/brick-clamping';
 import { bulletBlockRampModule } from './experiments/bullet-block-ramp';
 import { caliperMicrometerModule } from './experiments/caliper-micrometer';
+import { capacitorDynamicsModule } from './experiments/capacitor-dynamics';
 import { circuitMeasurementModule } from './experiments/circuit-measurement';
 import { collisionLabModule } from './experiments/collision-lab';
 import { connectedBodiesModule } from './experiments/connected-bodies';
@@ -24,6 +25,7 @@ import { isochronousCircleModule } from './experiments/isochronous-circle';
 import { leverBalanceModule } from './experiments/lever-balance';
 import { linkedRodProjectileModule } from './experiments/linked-rod-projectile';
 import { locomotiveStartupModule } from './experiments/locomotive-startup';
+import { magneticDynamicCircleModule } from './experiments/magnetic-dynamic-circle';
 import { molecularForceModule } from './experiments/molecular-force';
 import { newtonsRingsModule } from './experiments/newtons-rings';
 import { opticalDiffractionModule } from './experiments/optical-diffraction';
@@ -36,6 +38,7 @@ import { semicircleRefractionModule } from './experiments/semicircle-refraction'
 import { simplePendulumModule } from './experiments/simple-pendulum';
 import { singleRodRailModule } from './experiments/single-rod-rail';
 import { slidingChainModule } from './experiments/sliding-chain';
+import { transverseWaveModule } from './experiments/transverse-wave';
 import { unequalDoubleRodModule } from './experiments/unequal-double-rod';
 import { verticalCircleModule } from './experiments/vertical-circle';
 import { verticalCylinderPistonModule } from './experiments/vertical-cylinder-piston';
@@ -70,7 +73,10 @@ export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   satelliteOrbitModule,
   connectedBodiesModule,
   inclinedPlaneModule,
+  transverseWaveModule,
   // 电磁学
+  magneticDynamicCircleModule,
+  capacitorDynamicsModule,
   unequalDoubleRodModule,
   hallEffectModule,
   dualChargeFieldModule,
