@@ -62,8 +62,8 @@ export const OVERFLOW_CAMERA_PRESETS: CameraPresetConfig[] = [
   {
     id: 'overview',
     label: '全景',
-    position: [0.55, 4.4, 13.8],
-    target: [0.55, 3.85, 0],
+    position: [0.55, 4.9, 16.4],
+    target: [0.55, 3.05, 0],
   },
   {
     id: 'valves',

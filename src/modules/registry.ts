@@ -1,4 +1,6 @@
 import { PhysicsModuleDefinition } from '../core/types';
+import { chengduYizhenCylinderOverflowModule } from './exams/2024-chengdu-yizhen-cylinder-overflow';
+import { chengduYizhenTroughCollisionModule } from './exams/2024-chengdu-yizhen-trough-collision';
 import { hljJlLnNmKeplerFieldModule } from './exams/2025-hlj-jl-ln-nm-kepler-field';
 import { jiangxiDecayFieldModule } from './exams/2026-jiangxi-decay-field';
 import { jiangxiSpringConveyorModule } from './exams/2026-jiangxi-spring-conveyor';
@@ -112,6 +114,8 @@ export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   decayCloudChamberModule,
   bohrHydrogenAtomModule,
   // 热门试题模型
+  chengduYizhenTroughCollisionModule,
+  chengduYizhenCylinderOverflowModule,
   hljJlLnNmKeplerFieldModule,
   jiangxiSpringConveyorModule,
   jiangxiDecayFieldModule,

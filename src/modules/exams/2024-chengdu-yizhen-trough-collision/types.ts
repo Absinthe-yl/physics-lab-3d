@@ -84,8 +84,8 @@ export const TROUGH_CAMERA_PRESETS: CameraPresetConfig[] = [
   {
     id: 'overview',
     label: '全景',
-    position: [3.2, 4.9, 11.4],
-    target: [0.0, 3.15, 0.0],
+    position: [3.6, 5.4, 13.8],
+    target: [0.0, 2.55, 0.0],
   },
   {
     id: 'bLine',

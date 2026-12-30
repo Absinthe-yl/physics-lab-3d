@@ -1260,18 +1260,26 @@ export const DEFAULT_MODEL_NOTES: Record<string, PhysicsNoteItem[]> = {
     {
       id: 'mut-1',
       kind: 'conclusion',
-      title: '液面高度差与倾斜效应',
+      title: '加汞压缩与液面差陷阱',
       body:
-        '封闭气体压强 p = p₀ + ρgΔh cosθ，其中 Δh 为沿管液面差，θ 为管身与竖直夹角\n' +
-        '缓慢倾斜 U 型管时 cosθ 减小，有效竖直高差变小，封闭气体压强降低而膨胀',
+        '向开口管注入长度 H 的水银，左液面上升 x，新液面差 Δh = H - 2x < H\n' +
+        '切忌把注入水银长度直接当成液面高度差，须联立 p₁L₁ = p₂L₂ 求解',
     },
     {
       id: 'mut-2',
-      kind: 'formula',
-      title: '理想气体状态方程联立',
+      kind: 'conclusion',
+      title: '双封闭气柱假设法',
       body:
-        '等温加汞或变温分析时，先找水银总长不变列出 Δh 与气柱长 L 的几何关系\n' +
-        '再联立 pL / T = 恒量 求解平衡后新的液面高度与气柱长度',
+        '两端封闭气柱同升高 ΔT 时，先假设体积不变：Δp = (p / T) ΔT\n' +
+        '初始压强大的（或初温低的）一侧 Δp 更大，水银柱必被推向另一侧',
+    },
+    {
+      id: 'mut-3',
+      kind: 'formula',
+      title: '超重失重与倾斜公式',
+      body:
+        '加速运动 p = p₀ + ρ(g + a)Δh，自由落体（a = -g）时水银柱失重，p = p₀\n' +
+        '管身倾斜 θ 时只看竖直高差：p = p₀ + ρgΔh cosθ，倾斜后气体压强减小而膨胀',
     },
   ],
   'ideal-gas-cycle': [
