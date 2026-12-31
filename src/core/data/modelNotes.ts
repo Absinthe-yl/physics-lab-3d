@@ -1603,6 +1603,60 @@ export const DEFAULT_MODEL_NOTES: Record<string, PhysicsNoteItem[]> = {
         '必须存在相对转速差 Δω 才能维持感应涡流，故稳态时铝盘转速始终小于磁铁：ω盘 < ω磁',
     },
   ],
+  '2026-t8-jm01-heart-prism': [
+    {
+      id: 't8hp-1',
+      kind: 'conclusion',
+      title: '标准答案汇总',
+      body:
+        '(1) 透明材料折射率 n = √2，全反射临界角 C = 45°\n' +
+        '(2) 光线在透明材料中传播时间 t = 5√6 R / (2c)',
+    },
+    {
+      id: 't8hp-2',
+      kind: 'formula',
+      title: '分步解答思路',
+      body:
+        '圆弧面法线为半径 O₁e，折射光垂直 aO₁ 得 r = 90° - 60° = 30°，n = sin 45° / sin 30° = √2\n' +
+        'ab 边 f 点入射角 60° > 45° 全反射，反射光垂直射向 bc 边 g 点，s = √3 R + 3√3/2 R = 5√3/2 R，t = ns / c',
+    },
+    {
+      id: 't8hp-3',
+      kind: 'note',
+      title: '高频避坑提醒',
+      body:
+        '圆弧边界的法线一定过圆心 O₁，切勿把竖直方向当法线\n' +
+        '第二段光程算完记得检查是否在 bc 边垂直出射，无需再算折射角',
+    },
+  ],
+  '2026-t8-jm01-frame-bounce': [
+    {
+      id: 't8fb-1',
+      kind: 'conclusion',
+      title: '标准答案汇总',
+      body:
+        '(1) 进入磁场电荷量 q = 2.5 C（B = 1 T）\n' +
+        '(2) 第一次落地弹起竖直速度 vy₃ = 6 m/s\n' +
+        '(3) 全过程总焦耳热 Q = 239/32 J（约 7.47 J）',
+    },
+    {
+      id: 't8fb-2',
+      kind: 'formula',
+      title: '分步解答关键方程',
+      body:
+        '匀速进入：B²l²vy₁ / R = mg ⇒ B = 1 T，q = Bl² / R = 2.5 C，Q₁ = mgl = 5 J\n' +
+        '触地瞬间仍在磁场内（xbc = 4.2 m < 4.3 m），摩擦冲量 If = μm(vy₃ + vy₂) = 1.4 N s ⇒ vx₁ = 2.6 m/s\n' +
+        '空中穿出 NP：-B²l³ / R = m(vx₂ - vx₁) ⇒ vx₂ = 1.35 m/s，Q₂ = ½m(2.6² - 1.35²) = 79/32 J',
+    },
+    {
+      id: 't8fb-3',
+      kind: 'note',
+      title: '压轴题两大隐藏陷阱',
+      body:
+        '陷阱一：必须先算触地时 bc 边横坐标 xbc = 4.2 m < 4.3 m，确认碰地时尚未碰到右边界 NP\n' +
+        '陷阱二：弹起总滞空时间 1.2 s 远大于穿出 NP 所需时间（约 0.30 s），不会二次触地',
+    },
+  ],
 };
 
 export function getDefaultNotesForModule(moduleId: string): PhysicsNoteItem[] {

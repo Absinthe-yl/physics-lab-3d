@@ -4,6 +4,8 @@ import { chengduYizhenTroughCollisionModule } from './exams/2024-chengdu-yizhen-
 import { hljJlLnNmKeplerFieldModule } from './exams/2025-hlj-jl-ln-nm-kepler-field';
 import { jiangxiDecayFieldModule } from './exams/2026-jiangxi-decay-field';
 import { jiangxiSpringConveyorModule } from './exams/2026-jiangxi-spring-conveyor';
+import { t8Jm01FrameBounceModule } from './exams/2026-t8-jm01-frame-bounce';
+import { t8Jm01HeartPrismModule } from './exams/2026-t8-jm01-heart-prism';
 import { acGeneratorModule } from './experiments/ac-generator';
 import { binaryStarModule } from './experiments/binary-star';
 import { blockPlankModule } from './experiments/block-plank';
@@ -132,6 +134,8 @@ export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   decayCloudChamberModule,
   bohrHydrogenAtomModule,
   // 热门试题模型
+  t8Jm01HeartPrismModule,
+  t8Jm01FrameBounceModule,
   chengduYizhenTroughCollisionModule,
   chengduYizhenCylinderOverflowModule,
   hljJlLnNmKeplerFieldModule,

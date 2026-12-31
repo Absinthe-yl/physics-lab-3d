@@ -2081,6 +2081,83 @@ export const ModulePreview: React.FC<ModulePreviewProps> = ({
     );
   }
 
+  if (moduleId === '2026-t8-jm01-heart-prism') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <rect width="400" height="230" fill="#eef2f7" />
+        {/* Heart glass cross-section: two semicircles + equilateral triangle */}
+        <path
+          d="M 200 186 L 136 75 A 32 32 0 0 1 200 75 A 32 32 0 0 1 264 75 Z"
+          fill="#dbeafe"
+          fillOpacity="0.72"
+          stroke="#3b82f6"
+          strokeWidth="2.2"
+        />
+        {/* Horizontal diameter & normal */}
+        <line x1="136" y1="75" x2="264" y2="75" stroke="#94a3b8" strokeWidth="1.2" strokeDasharray="4 3" />
+        <line x1="168" y1="75" x2="142" y2="30" stroke="#2563eb" strokeWidth="1.2" strokeDasharray="3 3" />
+        {/* Light ray: laser -> e -> f (TIR) -> g (90 deg exit) */}
+        <line x1="166" y1="16" x2="152" y2="47" stroke="#ef4444" strokeWidth="2.6" strokeLinecap="round" />
+        <line x1="152" y1="47" x2="152" y2="103" stroke="#f97316" strokeWidth="2.8" strokeLinecap="round" />
+        <line x1="152" y1="103" x2="224" y2="145" stroke="#f59e0b" strokeWidth="2.8" strokeLinecap="round" />
+        <line x1="224" y1="145" x2="286" y2="181" stroke="#10b981" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="152" cy="47" r="4" fill="#ef4444" />
+        <circle cx="152" cy="103" r="4.5" fill="#f59e0b" />
+        <circle cx="224" cy="145" r="4" fill="#10b981" />
+      </svg>
+    );
+  }
+
+  if (moduleId === '2026-t8-jm01-frame-bounce') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <rect width="400" height="230" fill="#eef2f7" />
+        {/* Ground PQ */}
+        <line x1="42" y1="190" x2="358" y2="190" stroke="#64748b" strokeWidth="2.4" />
+        {/* Magnetic field MNPQ */}
+        <rect
+          x="74"
+          y="88"
+          width="196"
+          height="102"
+          fill="#dbeafe"
+          fillOpacity="0.45"
+          stroke="#2563eb"
+          strokeWidth="1.6"
+          strokeDasharray="5 4"
+        />
+        {[104, 146, 188, 230].map((x) =>
+          [112, 142, 170].map((y) => (
+            <g key={`${x}-${y}`} stroke="#3b82f6" strokeOpacity="0.55" strokeWidth="1.4">
+              <line x1={x - 4} y1={y - 4} x2={x + 4} y2={y + 4} />
+              <line x1={x + 4} y1={y - 4} x2={x - 4} y2={y + 4} />
+            </g>
+          ))
+        )}
+        {/* Multi-stage trajectory */}
+        <path
+          d="M 86 46 Q 124 46 154 88 L 174 108 Q 214 142 252 178 Q 280 124 334 114"
+          fill="none"
+          stroke="#2563eb"
+          strokeWidth="2.2"
+          strokeDasharray="4 3"
+        />
+        {/* Wire frame at initial & exit positions */}
+        <rect x="74" y="34" width="22" height="22" fill="none" stroke="#d97706" strokeWidth="2.6" />
+        <rect x="260" y="122" width="22" height="22" fill="#fef3c7" fillOpacity="0.5" stroke="#d97706" strokeWidth="2.8" />
+        <circle cx="252" cy="188" r="4.5" fill="#e11d48" />
+      </svg>
+    );
+  }
+
   // Generic studio-grade fallback illustration for newly registered modules
   return (
     <svg
