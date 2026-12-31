@@ -4,6 +4,7 @@ import {
   RiverCrossingSnapshot,
   RiverPulleyConfig,
   RiverPulleyTelemetry,
+  SpeedRegime,
 } from './types';
 
 export const HEADING_MIN_DEG = 18;
@@ -19,17 +20,28 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
+export function getSpeedRegime(vBoat: number, vWater: number): SpeedRegime {
+  if (vBoat > vWater + 0.02) return 'faster';
+  if (vBoat < vWater - 0.02) return 'slower';
+  return 'equal';
+}
+
 /**
  * Computes the optimal heading angle θ (relative to upstream bank) for shortest displacement.
  * - If vBoat > vWater: cosθ = vWater / vBoat (cancels drift, straight across).
- * - If vBoat <= vWater: cosθ = vBoat / vWater (velocity circle tangent construction).
+ * - If vBoat = vWater: theoretical limit θ -> 0° (cannot cross straight; use smallest demo angle).
+ * - If vBoat < vWater: cosθ = vBoat / vWater (velocity circle tangent construction).
  */
 export function computeMinDispHeadingDeg(vBoat: number, vWater: number): number {
-  if (vBoat > vWater + 1e-4) {
+  const regime = getSpeedRegime(vBoat, vWater);
+  if (regime === 'faster') {
     const ratio = clamp(vWater / vBoat, 0, 0.96);
     return clamp(Math.acos(ratio) * RAD2DEG, HEADING_MIN_DEG, 90);
   }
-  const ratio = clamp(vBoat / Math.max(vWater, 0.05), 0.05, 0.95);
+  if (regime === 'equal') {
+    return HEADING_MIN_DEG;
+  }
+  const ratio = clamp(vBoat / Math.max(vWater, 0.05), 0.05, 0.96);
   return clamp(Math.acos(ratio) * RAD2DEG, HEADING_MIN_DEG, 89.5);
 }
 
@@ -60,9 +72,10 @@ export function solveRiverCrossingAt(
 
   const pathAngleDeg = Math.atan2(vyResult, vxResult) * RAD2DEG;
   const minTimeS = d / vb;
-  const canCrossStraight = vb > vw + 1e-4;
+  const speedRegime = getSpeedRegime(vb, vw);
+  const canCrossStraight = speedRegime === 'faster';
   const minDispHeadingDeg = computeMinDispHeadingDeg(vb, vw);
-  const minDispM = canCrossStraight ? d : (d * vw) / vb;
+  const minDispM = speedRegime === 'slower' ? (d * vw) / vb : d;
 
   let strategy: CrossingStrategy = 'custom';
   if (Math.abs(thetaDeg - 90) < 0.8) {
@@ -85,6 +98,7 @@ export function solveRiverCrossingAt(
     pathAngleDeg,
     minTimeS,
     canCrossStraight,
+    speedRegime,
     minDispHeadingDeg,
     minDispM,
     strategy,

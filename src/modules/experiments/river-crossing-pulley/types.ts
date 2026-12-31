@@ -6,6 +6,8 @@ export type RiverPulleyPresetId = 'front' | 'top' | 'iso';
 
 export type CrossingStrategy = 'custom' | 'min-time' | 'min-displacement';
 
+export type SpeedRegime = 'faster' | 'equal' | 'slower';
+
 export interface RiverPulleyConfig {
   mode: RiverPulleyMode;
   /** River width d (m), range 20 - 60 */
@@ -61,6 +63,8 @@ export interface RiverCrossingSnapshot {
   minTimeS: number;
   /** Whether v船 > v水 (can cross strictly perpendicular) */
   canCrossStraight: boolean;
+  /** Three-way speed comparison regime: v船 > v水, v船 = v水, v船 < v水 */
+  speedRegime: SpeedRegime;
   /** Optimal heading angle for shortest displacement (deg) */
   minDispHeadingDeg: number;
   /** Shortest possible displacement (m) */

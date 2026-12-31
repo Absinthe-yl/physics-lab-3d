@@ -1697,8 +1697,9 @@ export const DEFAULT_MODEL_NOTES: Record<string, PhysicsNoteItem[]> = {
       kind: 'formula',
       title: '最短位移分清船速与水速',
       body:
-        '当 v船 > v水 时，船头偏向上游满足 cosθ = v水 / v船，小船垂直渡河且最短位移 smin = d\n' +
-        '当 v船 < v水 时无法垂直对岸，合速度与半径 v船 的速度圆相切（cosθ = v船 / v水）时位移最短',
+        'v船 > v水 时偏向上游 cosθ = v水 / v船，垂直渡河最短位移 smin = d\n' +
+        'v船 = v水 时无法垂直渡河（θ→0° 停在原地），航程 s > d 随 θ 减小逼近 d\n' +
+        'v船 < v水 时由速度圆切线得 cosθ = v船 / v水，最短位移 smin = d v水 / v船',
     },
     {
       id: 'rcp-3',

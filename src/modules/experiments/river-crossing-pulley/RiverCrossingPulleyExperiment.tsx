@@ -139,6 +139,31 @@ export const RiverCrossingPulleyExperiment: React.FC<
     }));
   }, []);
 
+  const applyFastBoatCase = useCallback(() => {
+    const vBoat = 4.0;
+    const vWater = 2.5;
+    const headingDeg = Math.round(computeMinDispHeadingDeg(vBoat, vWater) * 2) / 2;
+    setConfig((prev) => ({
+      ...prev,
+      mode: 'river',
+      vBoat,
+      vWater,
+      headingDeg,
+    }));
+  }, []);
+
+  const applyEqualSpeedCase = useCallback(() => {
+    const vBoat = 3.5;
+    const vWater = 3.5;
+    setConfig((prev) => ({
+      ...prev,
+      mode: 'river',
+      vBoat,
+      vWater,
+      headingDeg: 45,
+    }));
+  }, []);
+
   const applySlowBoatCase = useCallback(() => {
     const vBoat = 2.4;
     const vWater = 4.0;
@@ -559,14 +584,18 @@ export const RiverCrossingPulleyExperiment: React.FC<
                   </div>
                   <div className="flex justify-between border-t border-slate-900/[0.06] pt-1.5">
                     <span>
-                      {rSnap.canCrossStraight
-                        ? '最短位移条件 v船 > v水'
-                        : '最短位移条件 v船 < v水'}
+                      {rSnap.speedRegime === 'faster'
+                        ? 'v船 > v水（可垂直渡河）'
+                        : rSnap.speedRegime === 'equal'
+                          ? 'v船 = v水（不可垂直渡河）'
+                          : 'v船 < v水（圆切线最短）'}
                     </span>
                     <span className="font-semibold text-emerald-700">
-                      {rSnap.canCrossStraight
+                      {rSnap.speedRegime === 'faster'
                         ? `smin = ${rSnap.minDispM.toFixed(1)} m`
-                        : `cosθ = v船 / v水`}
+                        : rSnap.speedRegime === 'equal'
+                          ? 's > d（θ→0° 逼近 d）'
+                          : `smin = ${rSnap.minDispM.toFixed(1)} m`}
                     </span>
                   </div>
                 </div>
@@ -751,13 +780,41 @@ export const RiverCrossingPulleyExperiment: React.FC<
                         最短位移
                       </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={applySlowBoatCase}
-                      className="w-full rounded-xl bg-amber-500/12 px-3 py-1.5 text-[11.5px] font-medium text-amber-900 transition hover:bg-amber-500/20 cursor-pointer"
-                    >
-                      切换 v船 &lt; v水 圆切线最短位移对照
-                    </button>
+                    <div className="grid grid-cols-3 gap-1.5 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={applyFastBoatCase}
+                        className={`rounded-xl px-2 py-1.5 text-[11.5px] font-medium transition cursor-pointer ${
+                          rSnap.speedRegime === 'faster'
+                            ? 'bg-emerald-600/15 text-emerald-800 ring-1 ring-emerald-500/40'
+                            : 'bg-slate-900/[0.05] text-slate-700 hover:bg-slate-900/[0.09]'
+                        }`}
+                      >
+                        v船 &gt; v水
+                      </button>
+                      <button
+                        type="button"
+                        onClick={applyEqualSpeedCase}
+                        className={`rounded-xl px-2 py-1.5 text-[11.5px] font-medium transition cursor-pointer ${
+                          rSnap.speedRegime === 'equal'
+                            ? 'bg-violet-600/15 text-violet-800 ring-1 ring-violet-500/40'
+                            : 'bg-slate-900/[0.05] text-slate-700 hover:bg-slate-900/[0.09]'
+                        }`}
+                      >
+                        v船 = v水
+                      </button>
+                      <button
+                        type="button"
+                        onClick={applySlowBoatCase}
+                        className={`rounded-xl px-2 py-1.5 text-[11.5px] font-medium transition cursor-pointer ${
+                          rSnap.speedRegime === 'slower'
+                            ? 'bg-amber-500/18 text-amber-900 ring-1 ring-amber-500/40'
+                            : 'bg-slate-900/[0.05] text-slate-700 hover:bg-slate-900/[0.09]'
+                        }`}
+                      >
+                        v船 &lt; v水
+                      </button>
+                    </div>
                   </div>
 
                   {/* Sliders */}
