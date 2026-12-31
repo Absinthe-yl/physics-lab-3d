@@ -2081,6 +2081,241 @@ export const ModulePreview: React.FC<ModulePreviewProps> = ({
     );
   }
 
+  if (moduleId === 'kinematics-pursuit') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="kpBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#kpBg)" />
+        {/* Track base */}
+        <rect x="34" y="150" width="332" height="32" rx="4" fill="#334155" />
+        <line x1="46" y1="166" x2="354" y2="166" stroke="#e2e8f0" strokeWidth="1.8" strokeDasharray="10 8" />
+        <rect x="30" y="182" width="340" height="7" rx="3" fill="#1e293b" />
+        {/* Blue Car A (chasing behind) */}
+        <g transform="translate(88, 134)">
+          <rect x="0" y="6" width="46" height="15" rx="4" fill="#2563eb" />
+          <path d="M 8 6 L 14 -2 L 34 -2 L 40 6 Z" fill="#60a5fa" />
+          <circle cx="11" cy="22" r="5" fill="#0f172a" />
+          <circle cx="35" cy="22" r="5" fill="#0f172a" />
+        </g>
+        {/* Red Car B (leading ahead) */}
+        <g transform="translate(232, 134)">
+          <rect x="0" y="6" width="46" height="15" rx="4" fill="#dc2626" />
+          <path d="M 8 6 L 14 -2 L 34 -2 L 40 6 Z" fill="#f87171" />
+          <circle cx="11" cy="22" r="5" fill="#0f172a" />
+          <circle cx="35" cy="22" r="5" fill="#0f172a" />
+        </g>
+        {/* Distance span bracket Delta x */}
+        <line x1="138" y1="124" x2="228" y2="124" stroke="#0f766e" strokeWidth="2" strokeDasharray="4 3" />
+        <line x1="138" y1="118" x2="138" y2="130" stroke="#0f766e" strokeWidth="2" />
+        <line x1="228" y1="118" x2="228" y2="130" stroke="#0f766e" strokeWidth="2" />
+        {/* Velocity arrows */}
+        <line x1="134" y1="146" x2="178" y2="146" stroke="#2563eb" strokeWidth="2.4" strokeLinecap="round" />
+        <polygon points="184,146 175,141.5 175,150.5" fill="#2563eb" />
+        <line x1="278" y1="146" x2="314" y2="146" stroke="#dc2626" strokeWidth="2.4" strokeLinecap="round" />
+        <polygon points="320,146 311,141.5 311,150.5" fill="#dc2626" />
+        {/* Mini v-t chart inset showing equal-velocity intersection */}
+        <rect x="116" y="28" width="168" height="74" rx="8" fill="#ffffff" fillOpacity="0.86" stroke="#cbd5e1" strokeWidth="1.2" />
+        <line x1="134" y1="88" x2="268" y2="88" stroke="#64748b" strokeWidth="1.3" />
+        <line x1="134" y1="40" x2="134" y2="88" stroke="#64748b" strokeWidth="1.3" />
+        <polygon points="134,88 134,60 202,60" fill="#2563eb" fillOpacity="0.14" />
+        <line x1="134" y1="60" x2="262" y2="60" stroke="#dc2626" strokeWidth="2.2" />
+        <line x1="134" y1="88" x2="256" y2="38" stroke="#2563eb" strokeWidth="2.2" />
+        <circle cx="202" cy="60" r="4" fill="#10b981" stroke="#ffffff" strokeWidth="1.4" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'river-crossing-pulley') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="rcpBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+          <linearGradient id="rcpWater" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#bae6fd" />
+            <stop offset="50%" stopColor="#7dd3fc" />
+            <stop offset="100%" stopColor="#bae6fd" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#rcpBg)" />
+        {/* Top & Bottom river banks */}
+        <rect x="34" y="34" width="332" height="24" rx="4" fill="#d6d3d1" stroke="#a8a29e" strokeWidth="1" />
+        <rect x="34" y="170" width="332" height="24" rx="4" fill="#d6d3d1" stroke="#a8a29e" strokeWidth="1" />
+        {/* River water channel */}
+        <rect x="34" y="58" width="332" height="112" fill="url(#rcpWater)" fillOpacity="0.6" />
+        {/* Water current streamlines */}
+        <g stroke="#0284c7" strokeOpacity="0.45" strokeWidth="1.6" strokeLinecap="round">
+          <line x1="64" y1="84" x2="112" y2="84" />
+          <line x1="252" y1="92" x2="312" y2="92" />
+          <line x1="78" y1="142" x2="134" y2="142" />
+          <line x1="268" y1="138" x2="326" y2="138" />
+        </g>
+        {/* Dashed actual crossing path */}
+        <line x1="154" y1="170" x2="218" y2="58" stroke="#10b981" strokeWidth="2.2" strokeDasharray="5 4" />
+        {/* Boat angled upstream */}
+        <g transform="translate(182, 120) rotate(-18)">
+          <path d="M 0 -22 C 9 -10 10 8 7 18 L -7 18 C -10 8 -9 -10 0 -22 Z" fill="#b45309" stroke="#78350f" strokeWidth="1.4" />
+          <rect x="-5" y="-4" width="10" height="12" rx="2" fill="#fef3c7" />
+        </g>
+        {/* Velocity vector parallelogram: v_boat (blue), v_water (cyan), v_result (emerald) */}
+        <line x1="182" y1="120" x2="162" y2="66" stroke="#2563eb" strokeWidth="2.6" strokeLinecap="round" />
+        <polygon points="160,60 158,70 167,67" fill="#2563eb" />
+        <line x1="182" y1="120" x2="236" y2="120" stroke="#0284c7" strokeWidth="2.4" strokeLinecap="round" />
+        <polygon points="242,120 233,115.5 233,124.5" fill="#0284c7" />
+        <line x1="162" y1="66" x2="216" y2="66" stroke="#64748b" strokeWidth="1.2" strokeDasharray="3 3" />
+        <line x1="236" y1="120" x2="216" y2="66" stroke="#64748b" strokeWidth="1.2" strokeDasharray="3 3" />
+        <line x1="182" y1="120" x2="214" y2="68" stroke="#059669" strokeWidth="2.8" strokeLinecap="round" />
+        <polygon points="217,63 208,68 216,73" fill="#059669" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'spring-separation') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="ssBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#ssBg)" />
+        <g stroke="#cbd5e1" strokeOpacity="0.45" strokeWidth="0.75">
+          <line x1="0" y1="188" x2="400" y2="188" />
+          <line x1="80" y1="188" x2="54" y2="230" />
+          <line x1="200" y1="188" x2="200" y2="230" />
+          <line x1="320" y1="188" x2="346" y2="230" />
+        </g>
+        {/* Base pedestal */}
+        <rect x="96" y="180" width="208" height="10" rx="3.5" fill="#eae7df" stroke="#d5cfc2" strokeWidth="0.9" />
+        <rect x="92" y="188" width="216" height="5" rx="2.5" fill="#2b323d" />
+        {/* Vertical ruler strip */}
+        <rect x="116" y="34" width="16" height="146" rx="2" fill="#ffffff" stroke="#94a3b8" strokeWidth="1" />
+        {[48, 68, 88, 108, 128, 148, 168].map((y) => (
+          <line key={y} x1="124" y1={y} x2="132" y2={y} stroke="#475569" strokeWidth="1.2" />
+        ))}
+        {/* Natural length dashed reference line */}
+        <line x1="138" y1="92" x2="288" y2="92" stroke="#10b981" strokeWidth="1.6" strokeDasharray="5 4" />
+        {/* Helical vertical spring */}
+        <path
+          d="M 200 180 L 200 170 L 184 164 L 216 154 L 184 144 L 216 134 L 184 124 L 216 114 L 200 108 L 200 102"
+          fill="none"
+          stroke="#475569"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        {/* Block B (lower, blue) */}
+        <rect x="172" y="76" width="56" height="26" rx="4" fill="#2563eb" stroke="#1d4ed8" strokeWidth="1.4" />
+        {/* Separation glow ring between A & B */}
+        <ellipse cx="200" cy="70" rx="34" ry="4.5" fill="none" stroke="#f59e0b" strokeWidth="2.2" strokeDasharray="4 3" />
+        {/* Block A (upper, crimson/orange) */}
+        <rect x="176" y="42" width="48" height="24" rx="4" fill="#ea580c" stroke="#c2410c" strokeWidth="1.4" />
+        {/* Upward pulling force F arrow */}
+        <line x1="200" y1="42" x2="200" y2="16" stroke="#e11d48" strokeWidth="2.8" strokeLinecap="round" />
+        <polygon points="200,10 195,19 205,19" fill="#e11d48" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'boat-recoil') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="brBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#brBg)" />
+        {/* Still water basin */}
+        <rect x="34" y="138" width="332" height="46" rx="4" fill="#7dd3fc" fillOpacity="0.45" stroke="#38bdf8" strokeWidth="1.2" />
+        <rect x="30" y="182" width="340" height="7" rx="3" fill="#2b323d" />
+        {/* Fixed green center-of-mass CM reference line */}
+        <line x1="200" y1="36" x2="200" y2="180" stroke="#10b981" strokeWidth="2" strokeDasharray="5 4" />
+        <circle cx="200" cy="46" r="5" fill="#10b981" />
+        {/* Wooden boat shifted left */}
+        <path d="M 96 132 L 266 132 L 250 152 L 112 152 Z" fill="#b45309" stroke="#78350f" strokeWidth="1.6" />
+        <rect x="108" y="128" width="146" height="5" rx="2" fill="#d97706" />
+        {/* Person walking right on boat */}
+        <g transform="translate(226, 90)">
+          <circle cx="0" cy="0" r="8" fill="#e11d48" />
+          <line x1="0" y1="8" x2="0" y2="26" stroke="#be123c" strokeWidth="3.6" strokeLinecap="round" />
+          <line x1="0" y1="26" x2="-7" y2="38" stroke="#be123c" strokeWidth="3" strokeLinecap="round" />
+          <line x1="0" y1="26" x2="8" y2="38" stroke="#be123c" strokeWidth="3" strokeLinecap="round" />
+        </g>
+        {/* Opposite displacement arrows: person right (red), boat left (blue) */}
+        <line x1="202" y1="74" x2="254" y2="74" stroke="#e11d48" strokeWidth="2.6" strokeLinecap="round" />
+        <polygon points="260,74 251,69.5 251,78.5" fill="#e11d48" />
+        <line x1="198" y1="164" x2="152" y2="164" stroke="#2563eb" strokeWidth="2.6" strokeLinecap="round" />
+        <polygon points="146,164 155,159.5 155,168.5" fill="#2563eb" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'wave-interference') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="wiBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#wiBg)" />
+        {/* Ripple tank surface */}
+        <rect x="44" y="34" width="312" height="156" rx="10" fill="#0f172a" fillOpacity="0.9" stroke="#334155" strokeWidth="2" />
+        {/* Concentric wave fronts from S1 and S2 */}
+        <g fill="none" stroke="#38bdf8" strokeOpacity="0.55" strokeWidth="1.5">
+          {[22, 44, 66, 88, 110].map((r) => (
+            <circle key={`s1-${r}`} cx="148" cy="112" r={r} />
+          ))}
+        </g>
+        <g fill="none" stroke="#22d3ee" strokeOpacity="0.55" strokeWidth="1.5">
+          {[22, 44, 66, 88, 110].map((r) => (
+            <circle key={`s2-${r}`} cx="252" cy="112" r={r} />
+          ))}
+        </g>
+        {/* Central constructive hyperbola (solid) & nodal lines (dashed) */}
+        <line x1="200" y1="40" x2="200" y2="184" stroke="#f59e0b" strokeWidth="2" />
+        <path d="M 164 40 Q 178 112 164 184" fill="none" stroke="#f43f5e" strokeWidth="1.5" strokeDasharray="4 4" />
+        <path d="M 236 40 Q 222 112 236 184" fill="none" stroke="#f43f5e" strokeWidth="1.5" strokeDasharray="4 4" />
+        {/* Coherent sources S1, S2 & draggable probe buoy P */}
+        <circle cx="148" cy="112" r="6" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.5" />
+        <circle cx="252" cy="112" r="6" fill="#22d3ee" stroke="#ffffff" strokeWidth="1.5" />
+        <line x1="148" y1="112" x2="200" y2="70" stroke="#fde047" strokeWidth="1.3" strokeDasharray="3 3" />
+        <line x1="252" y1="112" x2="200" y2="70" stroke="#fde047" strokeWidth="1.3" strokeDasharray="3 3" />
+        <circle cx="200" cy="70" r="6.5" fill="#f59e0b" stroke="#ffffff" strokeWidth="1.8" />
+      </svg>
+    );
+  }
+
   if (moduleId === '2026-t8-jm01-heart-prism') {
     return (
       <svg

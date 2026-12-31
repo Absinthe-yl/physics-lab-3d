@@ -9,6 +9,7 @@ import { t8Jm01HeartPrismModule } from './exams/2026-t8-jm01-heart-prism';
 import { acGeneratorModule } from './experiments/ac-generator';
 import { binaryStarModule } from './experiments/binary-star';
 import { blockPlankModule } from './experiments/block-plank';
+import { boatRecoilModule } from './experiments/boat-recoil';
 import { bohrHydrogenAtomModule } from './experiments/bohr-hydrogen-atom';
 import { brickClampingModule } from './experiments/brick-clamping';
 import { bulletBlockRampModule } from './experiments/bullet-block-ramp';
@@ -33,6 +34,7 @@ import { idealGasCycleModule } from './experiments/ideal-gas-cycle';
 import { inclinedConveyorModule } from './experiments/inclined-conveyor';
 import { inclinedPlaneModule } from './experiments/inclined-plane';
 import { isochronousCircleModule } from './experiments/isochronous-circle';
+import { kinematicsPursuitModule } from './experiments/kinematics-pursuit';
 import { leverBalanceModule } from './experiments/lever-balance';
 import { linkedRodProjectileModule } from './experiments/linked-rod-projectile';
 import { locomotiveStartupModule } from './experiments/locomotive-startup';
@@ -49,6 +51,7 @@ import { parallelogramForceLawModule } from './experiments/parallelogram-force-l
 import { photoelectricEffectModule } from './experiments/photoelectric-effect';
 import { prismDispersionModule } from './experiments/prism-dispersion';
 import { projectileMotionModule } from './experiments/projectile-motion';
+import { riverCrossingPulleyModule } from './experiments/river-crossing-pulley';
 import { rutherfordScatteringModule } from './experiments/rutherford-scattering';
 import { satelliteOrbitModule } from './experiments/satellite-orbit';
 import { selfInductionBulbModule } from './experiments/self-induction-bulb';
@@ -56,12 +59,14 @@ import { semicircleRefractionModule } from './experiments/semicircle-refraction'
 import { simplePendulumModule } from './experiments/simple-pendulum';
 import { singleRodRailModule } from './experiments/single-rod-rail';
 import { slidingChainModule } from './experiments/sliding-chain';
+import { springSeparationModule } from './experiments/spring-separation';
 import { transformerTransmissionModule } from './experiments/transformer-transmission';
 import { transverseWaveModule } from './experiments/transverse-wave';
 import { turntableBowlBlocksModule } from './experiments/turntable-bowl-blocks';
 import { unequalDoubleRodModule } from './experiments/unequal-double-rod';
 import { verticalCircleModule } from './experiments/vertical-circle';
 import { verticalCylinderPistonModule } from './experiments/vertical-cylinder-piston';
+import { waveInterferenceModule } from './experiments/wave-interference';
 import { wireframeMagneticFieldModule } from './experiments/wireframe-magnetic-field';
 
 /**
@@ -72,6 +77,11 @@ import { wireframeMagneticFieldModule } from './experiments/wireframe-magnetic-f
  */
 export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   // 力学
+  kinematicsPursuitModule,
+  riverCrossingPulleyModule,
+  springSeparationModule,
+  boatRecoilModule,
+  waveInterferenceModule,
   leverBalanceModule,
   dryingRackModule,
   isochronousCircleModule,
