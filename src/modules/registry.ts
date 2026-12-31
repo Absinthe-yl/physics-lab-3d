@@ -10,16 +10,21 @@ import { blockPlankModule } from './experiments/block-plank';
 import { bohrHydrogenAtomModule } from './experiments/bohr-hydrogen-atom';
 import { brickClampingModule } from './experiments/brick-clamping';
 import { bulletBlockRampModule } from './experiments/bullet-block-ramp';
+import { bungeeElasticCordModule } from './experiments/bungee-elastic-cord';
 import { caliperMicrometerModule } from './experiments/caliper-micrometer';
 import { capacitorDynamicsModule } from './experiments/capacitor-dynamics';
 import { circuitMeasurementModule } from './experiments/circuit-measurement';
 import { collisionLabModule } from './experiments/collision-lab';
 import { connectedBodiesModule } from './experiments/connected-bodies';
+import { crossedFieldCycloidModule } from './experiments/crossed-field-cycloid';
+import { cyclotronMassSpecModule } from './experiments/cyclotron-mass-spec';
 import { decayCloudChamberModule } from './experiments/decay-cloud-chamber';
 import { doubleSlitInterferenceModule } from './experiments/double-slit-interference';
 import { dryingRackModule } from './experiments/drying-rack';
 import { dualChargeFieldModule } from './experiments/dual-charge-field';
 import { dynamicEquilibriumModule } from './experiments/dynamic-equilibrium';
+import { eddyCurrentDampingModule } from './experiments/eddy-current-damping';
+import { equivalentGravityFieldModule } from './experiments/equivalent-gravity-field';
 import { fluidImpulseModule } from './experiments/fluid-impulse';
 import { hallEffectModule } from './experiments/hall-effect';
 import { idealGasCycleModule } from './experiments/ideal-gas-cycle';
@@ -38,6 +43,7 @@ import { nuclearFissionFusionModule } from './experiments/nuclear-fission-fusion
 import { opticalDiffractionModule } from './experiments/optical-diffraction';
 import { oscilloscopeTubeModule } from './experiments/oscilloscope-tube';
 import { overweightWeightlessModule } from './experiments/overweight-weightless';
+import { parallelogramForceLawModule } from './experiments/parallelogram-force-law';
 import { photoelectricEffectModule } from './experiments/photoelectric-effect';
 import { prismDispersionModule } from './experiments/prism-dispersion';
 import { projectileMotionModule } from './experiments/projectile-motion';
@@ -48,10 +54,13 @@ import { semicircleRefractionModule } from './experiments/semicircle-refraction'
 import { simplePendulumModule } from './experiments/simple-pendulum';
 import { singleRodRailModule } from './experiments/single-rod-rail';
 import { slidingChainModule } from './experiments/sliding-chain';
+import { transformerTransmissionModule } from './experiments/transformer-transmission';
 import { transverseWaveModule } from './experiments/transverse-wave';
+import { turntableBowlBlocksModule } from './experiments/turntable-bowl-blocks';
 import { unequalDoubleRodModule } from './experiments/unequal-double-rod';
 import { verticalCircleModule } from './experiments/vertical-circle';
 import { verticalCylinderPistonModule } from './experiments/vertical-cylinder-piston';
+import { wireframeMagneticFieldModule } from './experiments/wireframe-magnetic-field';
 
 /**
  * 物理实验与试卷压轴题统一注册表
@@ -84,7 +93,16 @@ export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   connectedBodiesModule,
   inclinedPlaneModule,
   transverseWaveModule,
+  bungeeElasticCordModule,
+  turntableBowlBlocksModule,
+  parallelogramForceLawModule,
   // 电磁学
+  cyclotronMassSpecModule,
+  transformerTransmissionModule,
+  crossedFieldCycloidModule,
+  wireframeMagneticFieldModule,
+  equivalentGravityFieldModule,
+  eddyCurrentDampingModule,
   magneticDynamicCircleModule,
   magneticFocusingModule,
   oscilloscopeTubeModule,

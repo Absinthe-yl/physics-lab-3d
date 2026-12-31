@@ -1142,6 +1142,81 @@ export const DEFAULT_MODEL_NOTES: Record<string, PhysicsNoteItem[]> = {
         '液柱全部流出过程中，pB 减小而 VB 增大，乘积 pBVB 先增后减，最高温不在“刚到顶”也不在“流光时”，而在中间极值点！',
     },
   ],
+  'bungee-elastic-cord': [
+    {
+      id: 'bec-1',
+      kind: 'conclusion',
+      title: '速度最大点与最低点易错辨析',
+      body:
+        '绳刚绷直（x = l₀）时速度并非最大，此后弹力小于重力仍继续加速\n' +
+        '当 k(x - l₀) = mg 时 a = 0、动能 Ek 最大；最低点速度为 0 且向上加速度 a > g！',
+    },
+    {
+      id: 'bec-2',
+      kind: 'formula',
+      title: '四条核心图像特征速记',
+      body:
+        'a - x：0 到 l₀ 水平为 g，之后 V 形折线过零点升至大于 g\n' +
+        'Ep - x：过原点向下斜直线；E球 - x：0 到 l₀ 水平，此后因弹力做负功抛物线下降',
+    },
+    {
+      id: 'bec-3',
+      kind: 'note',
+      title: '系统守恒 vs 小球机械能',
+      body:
+        '小球与弹性绳组成的系统机械能守恒，但小球自身机械能（Ek + Ep重）在绳伸长后持续减小',
+    },
+  ],
+  'turntable-bowl-blocks': [
+    {
+      id: 'tbb-1',
+      kind: 'conclusion',
+      title: '偏心半球碗内外物块受力差异',
+      body:
+        '外侧乙支持力水平分力指向转轴，ω 较小时摩擦力沿壁向上，达临界 ω₀ 时 f乙 = 0，更大时翻转向壁下\n' +
+        '内侧甲支持力水平分力背离转轴，因此摩擦力始终沿壁向上且随 ω 增大而增大',
+    },
+    {
+      id: 'tbb-2',
+      kind: 'formula',
+      title: '临界角速度与正交平衡方程',
+      body:
+        '外侧乙零摩擦临界：mg tanα = mω₀²r乙 ⇒ ω₀ = √(g tanα / r乙)\n' +
+        '内侧甲：f甲 = mg sinα + mω²r甲 cosα（成都一诊特例 d = 2.5R、θ = 60° 时 f甲 = 5mg / 6）',
+    },
+    {
+      id: 'tbb-3',
+      kind: 'note',
+      title: '审题高频防错',
+      body:
+        '务必先画清转轴 OO′ 位置，区分旋转半径 r甲 = d - R sinα 与 r乙 = d + R sinα，切忌把碗半径 R 当旋转半径',
+    },
+  ],
+  'parallelogram-force-law': [
+    {
+      id: 'pfl-1',
+      kind: 'conclusion',
+      title: '核心实验思想：等效替代法',
+      body:
+        '两次把橡皮筋与细绳结点拉到同一位置 O，保证两分力共同作用效果与单力 F′ 完全相同\n' +
+        '弹簧测力计必须与木板平面平行，读数估读到最小分度下一位（如 3.40 N）',
+    },
+    {
+      id: 'pfl-2',
+      kind: 'formula',
+      title: '动态旋转 90° 力三角形规律',
+      body:
+        '保持结点 O 不变（F合 恒定）、b 示数不变并顺时针向 PO 方向缓转 90°：\n' +
+        'Fa = √(F合² + Fb² - 2 F合 Fb sinφ)，随 φ 增大 Fa 一直减小',
+    },
+    {
+      id: 'pfl-3',
+      kind: 'note',
+      title: '理论值与实验值区分',
+      body:
+        '用平行四边形作出的对角线是理论值 F，单测力计直接拉到 O 点的是实验值 F′（方向必沿 PO）',
+    },
+  ],
   'transverse-wave': [
     {
       id: 'tw-1',

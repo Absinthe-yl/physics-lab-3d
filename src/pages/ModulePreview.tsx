@@ -1440,6 +1440,90 @@ export const ModulePreview: React.FC<ModulePreviewProps> = ({
     );
   }
 
+  if (moduleId === 'bungee-elastic-cord') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="becBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#becBg)" />
+        {/* Retort stand */}
+        <rect x="78" y="186" width="120" height="10" rx="3" fill="#334155" />
+        <rect x="96" y="34" width="8" height="152" rx="2" fill="#64748b" />
+        <rect x="96" y="38" width="76" height="7" rx="2" fill="#475569" />
+        {/* Elastic cord & falling crimson ball */}
+        <line x1="158" y1="45" x2="158" y2="128" stroke="#f59e0b" strokeWidth="3.5" strokeLinecap="round" />
+        <line x1="112" y1="96" x2="190" y2="96" stroke="#94a3b8" strokeWidth="1.2" strokeDasharray="4 3" />
+        <circle cx="158" cy="136" r="12" fill="#be123c" />
+        {/* Force arrows */}
+        <line x1="158" y1="124" x2="158" y2="98" stroke="#d97706" strokeWidth="2.4" />
+        <line x1="158" y1="148" x2="158" y2="174" stroke="#334155" strokeWidth="2.4" />
+        {/* Mini a-x V-shape chart on right */}
+        <rect x="234" y="48" width="126" height="122" rx="10" fill="#ffffff" fillOpacity="0.86" stroke="#cbd5e1" strokeWidth="1.2" />
+        <line x1="252" y1="150" x2="344" y2="150" stroke="#64748b" strokeWidth="1.4" />
+        <line x1="252" y1="68" x2="252" y2="150" stroke="#64748b" strokeWidth="1.4" />
+        <path d="M 252 94 L 284 94 L 308 150 L 338 78" fill="none" stroke="#be123c" strokeWidth="2.6" strokeLinejoin="round" />
+        <circle cx="308" cy="150" r="4" fill="#2563eb" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'turntable-bowl-blocks') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="tbbBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#tbbBg)" />
+        {/* Turntable disc & rotation axis OO' */}
+        <ellipse cx="200" cy="158" rx="144" ry="30" fill="#cbd5e1" stroke="#64748b" strokeWidth="1.6" />
+        <line x1="150" y1="34" x2="150" y2="188" stroke="#475569" strokeWidth="2" strokeDasharray="5 4" />
+        <path d="M 132 54 A 20 8 0 1 1 168 54" fill="none" stroke="#2563eb" strokeWidth="2.2" />
+        <polygon points="172,56 164,49 166,59" fill="#2563eb" />
+        {/* Off-center hemispherical glass bowl */}
+        <path d="M 206 112 A 54 48 0 0 0 314 112 Z" fill="#38bdf8" fillOpacity="0.24" stroke="#0284c7" strokeWidth="2.2" />
+        <ellipse cx="260" cy="112" rx="54" ry="11" fill="#e0f2fe" fillOpacity="0.55" stroke="#0284c7" strokeWidth="1.6" />
+        {/* Blocks A (crimson, inner) & B (cobalt, outer) */}
+        <rect x="224" y="132" width="16" height="12" rx="2.5" transform="rotate(28 232 138)" fill="#be123c" />
+        <rect x="280" y="132" width="16" height="12" rx="2.5" transform="rotate(-28 288 138)" fill="#2563eb" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'parallelogram-force-law') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="pflBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#pflBg)" />
+        {/* Wooden board & white sheet */}
+        <rect x="74" y="28" width="252" height="174" rx="10" fill="#e6d3b3" stroke="#b5986d" strokeWidth="2" />
+        <rect x="92" y="42" width="216" height="146" rx="4" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.2" />
+        {/* Thumbtack P & rubber band to O */}
+        <circle cx="200" cy="58" r="5" fill="#d97706" />
+        <line x1="200" y1="63" x2="200" y2="104" stroke="#ef4444" strokeWidth="3" />
+        <circle cx="200" cy="104" r="4" fill="#0f172a" />
+        {/* Parallelogram dashed lines */}
+        <line x1="146" y1="158" x2="200" y2="158" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
+        <line x1="254" y1="104" x2="200" y2="158" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
+        {/* Force vectors F1 (crimson), F2 (cobalt), Resultant (emerald) */}
+        <line x1="200" y1="104" x2="146" y2="158" stroke="#be123c" strokeWidth="3" strokeLinecap="round" />
+        <line x1="200" y1="104" x2="254" y2="104" stroke="#2563eb" strokeWidth="3" strokeLinecap="round" />
+        <line x1="200" y1="104" x2="200" y2="158" stroke="#059669" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
   if (moduleId === 'transverse-wave') {
     return (
       <svg
@@ -1643,6 +1727,356 @@ export const ModulePreview: React.FC<ModulePreviewProps> = ({
         <circle cx="200" cy="122" r="16" fill="#fde047" fillOpacity="0.7" />
         <circle cx="200" cy="122" r="9" fill="#f59e0b" />
         <circle cx="240" cy="132" r="11" fill="#2563eb" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'cyclotron-mass-spec') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="cmsBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+          <linearGradient id="cmsCopper" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#e5a97c" />
+            <stop offset="50%" stopColor="#c97b49" />
+            <stop offset="100%" stopColor="#9a5228" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#cmsBg)" />
+        <g stroke="#cbd5e1" strokeOpacity="0.45" strokeWidth="0.75">
+          <line x1="0" y1="186" x2="400" y2="186" />
+          <line x1="80" y1="186" x2="54" y2="230" />
+          <line x1="200" y1="186" x2="200" y2="230" />
+          <line x1="320" y1="186" x2="346" y2="230" />
+        </g>
+        <ellipse cx="200" cy="194" rx="116" ry="8" fill="#0f172a" fillOpacity="0.08" />
+        {/* Pedestal */}
+        <rect x="102" y="180" width="196" height="10" rx="3.5" fill="#eae7df" stroke="#d5cfc2" strokeWidth="0.9" />
+        <rect x="98" y="188" width="204" height="5" rx="2.5" fill="#2b323d" />
+        {/* Magnetic field region glow */}
+        <circle cx="200" cy="108" r="76" fill="#0ea5e9" fillOpacity="0.08" stroke="#38bdf8" strokeOpacity="0.45" strokeDasharray="4 4" />
+        {/* Left & Right Copper D-boxes */}
+        <path d="M 192 42 A 66 66 0 1 0 192 174 Z" fill="url(#cmsCopper)" fillOpacity="0.28" stroke="#b45309" strokeWidth="2.2" />
+        <path d="M 208 42 A 66 66 0 1 1 208 174 Z" fill="url(#cmsCopper)" fillOpacity="0.28" stroke="#b45309" strokeWidth="2.2" />
+        {/* Gap alternating electric field glow */}
+        <rect x="193" y="44" width="14" height="128" fill="#f97316" fillOpacity="0.14" />
+        <g stroke="#ea580c" strokeWidth="1.5" strokeLinecap="round">
+          <line x1="195" y1="74" x2="205" y2="74" />
+          <line x1="195" y1="108" x2="205" y2="108" />
+          <line x1="195" y1="142" x2="205" y2="142" />
+        </g>
+        {/* Expanding spiral ion trajectory */}
+        <path
+          d="M 200 108 A 10 10 0 0 1 200 128 A 18 18 0 0 1 200 92 A 27 27 0 0 1 200 146 A 37 37 0 0 1 200 72 A 48 48 0 0 1 200 164 A 58 58 0 0 1 258 106 L 318 92"
+          fill="none"
+          stroke="#2563eb"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        {/* Exit ion pulse & target */}
+        <circle cx="294" cy="97.5" r="5.5" fill="#0ea5e9" />
+        <circle cx="294" cy="97.5" r="10" fill="#38bdf8" fillOpacity="0.25" />
+        <rect x="322" y="72" width="8" height="44" rx="2" fill="#0f172a" />
+        <circle cx="326" cy="91" r="2.6" fill="#22c55e" />
+        <circle cx="326" cy="102" r="2.6" fill="#f59e0b" />
+        {/* Field cross markers */}
+        <g stroke="#0284c7" strokeOpacity="0.55" strokeWidth="1.2">
+          {[
+            [156, 78],
+            [156, 138],
+            [244, 78],
+            [244, 138],
+          ].map(([cx, cy]) => (
+            <g key={`${cx}-${cy}`}>
+              <line x1={cx - 3.5} y1={cy - 3.5} x2={cx + 3.5} y2={cy + 3.5} />
+              <line x1={cx + 3.5} y1={cy - 3.5} x2={cx - 3.5} y2={cy + 3.5} />
+            </g>
+          ))}
+        </g>
+      </svg>
+    );
+  }
+
+  if (moduleId === 'transformer-transmission') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="ttBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#ttBg)" />
+        <g stroke="#cbd5e1" strokeOpacity="0.45" strokeWidth="0.75">
+          <line x1="0" y1="186" x2="400" y2="186" />
+          <line x1="70" y1="186" x2="44" y2="230" />
+          <line x1="200" y1="186" x2="200" y2="230" />
+          <line x1="330" y1="186" x2="356" y2="230" />
+        </g>
+        <rect x="34" y="178" width="332" height="10" rx="3.5" fill="#eae7df" stroke="#d5cfc2" strokeWidth="0.9" />
+        <rect x="30" y="186" width="340" height="5" rx="2.5" fill="#2b323d" />
+        {/* Step-up transformer core (left) */}
+        <rect x="52" y="110" width="52" height="66" rx="4" fill="#64748b" stroke="#334155" strokeWidth="1.4" />
+        <rect x="65" y="123" width="26" height="40" rx="2" fill="#e8ecf3" />
+        {/* Primary & Secondary copper coils */}
+        <g fill="#d97706" stroke="#92400e" strokeWidth="0.6">
+          {[126, 137, 148].map((y) => (
+            <rect key={`p1-${y}`} x="48" y={y} width="18" height="6.5" rx="2" />
+          ))}
+          {[122, 130, 138, 146, 154].map((y) => (
+            <rect key={`s1-${y}`} x="90" y={y} width="18" height="5.5" rx="2" />
+          ))}
+        </g>
+        {/* Two high-voltage transmission towers */}
+        {[154, 246].map((tx) => (
+          <g key={tx} stroke="#475569" strokeWidth="2" fill="none">
+            <path d={`M ${tx - 14} 178 L ${tx - 4} 78 L ${tx + 4} 78 L ${tx + 14} 178`} />
+            <line x1={tx - 20} y1="92" x2={tx + 20} y2="92" strokeWidth="2.4" />
+            <line x1={tx - 10} y1="126" x2={tx + 10} y2="126" strokeWidth="1.3" />
+            <line x1={tx - 12} y1="154" x2={tx + 12} y2="154" strokeWidth="1.3" />
+          </g>
+        ))}
+        {/* High-voltage overhead lines with thermal glow */}
+        <path d="M 108 124 L 138 92 Q 200 108 262 92 L 292 124" fill="none" stroke="#ef4444" strokeOpacity="0.28" strokeWidth="7" strokeLinecap="round" />
+        <path d="M 108 124 L 138 92 Q 200 108 262 92 L 292 124" fill="none" stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M 108 156 L 142 100 Q 200 116 258 100 L 292 156" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" />
+        {/* Moving current pulses */}
+        <circle cx="176" cy="99" r="3.2" fill="#f97316" />
+        <circle cx="222" cy="99" r="3.2" fill="#f97316" />
+        {/* Step-down transformer core (right) */}
+        <rect x="292" y="110" width="48" height="66" rx="4" fill="#64748b" stroke="#334155" strokeWidth="1.4" />
+        <rect x="304" y="123" width="24" height="40" rx="2" fill="#e8ecf3" />
+        <g fill="#d97706" stroke="#92400e" strokeWidth="0.6">
+          {[122, 130, 138, 146, 154].map((y) => (
+            <rect key={`p2-${y}`} x="288" y={y} width="16" height="5.5" rx="2" />
+          ))}
+          {[128, 140, 152].map((y) => (
+            <rect key={`s2-${y}`} x="328" y={y} width="16" height="6.5" rx="2" />
+          ))}
+        </g>
+        {/* User load glowing lamp */}
+        <circle cx="364" cy="136" r="14" fill="#facc15" fillOpacity="0.32" />
+        <circle cx="364" cy="136" r="8" fill="#fde047" stroke="#ca8a04" strokeWidth="1.4" />
+        <rect x="360" y="144" width="8" height="10" rx="1.5" fill="#475569" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'crossed-field-cycloid') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="cfcBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#cfcBg)" />
+        <g stroke="#cbd5e1" strokeOpacity="0.45" strokeWidth="0.75">
+          <line x1="0" y1="188" x2="400" y2="188" />
+          <line x1="80" y1="188" x2="54" y2="230" />
+          <line x1="200" y1="188" x2="200" y2="230" />
+          <line x1="320" y1="188" x2="346" y2="230" />
+        </g>
+        {/* Top & bottom parallel plates */}
+        <rect x="52" y="40" width="296" height="8" rx="3" fill="#be123c" fillOpacity="0.82" />
+        <rect x="52" y="176" width="296" height="8" rx="3" fill="#1d4ed8" fillOpacity="0.82" />
+        {/* Field chamber & downward E arrows */}
+        <rect x="58" y="48" width="284" height="128" fill="#0ea5e9" fillOpacity="0.06" />
+        <g stroke="#fb7185" strokeOpacity="0.42" strokeWidth="1.2" strokeDasharray="3 3">
+          {[96, 164, 232, 300].map((x) => (
+            <line key={x} x1={x} y1="52" x2={x} y2="170" />
+          ))}
+        </g>
+        {/* Uniform translation center line */}
+        <line x1="68" y1="112" x2="332" y2="112" stroke="#10b981" strokeOpacity="0.55" strokeWidth="1.4" strokeDasharray="5 4" />
+        {/* Cycloid trajectory */}
+        <path
+          d="M 72 72 C 94 72, 108 152, 140 152 C 172 152, 186 72, 208 72 C 230 72, 244 152, 276 152 C 308 152, 322 72, 344 72"
+          fill="none"
+          stroke="#2563eb"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+        {/* Velocity-matching auxiliary circle */}
+        <circle cx="140" cy="112" r="40" fill="#8b5cf6" fillOpacity="0.09" stroke="#7c3aed" strokeWidth="1.8" strokeDasharray="4 3" />
+        <circle cx="140" cy="112" r="3.5" fill="#10b981" />
+        <line x1="140" y1="112" x2="140" y2="152" stroke="#7c3aed" strokeWidth="1.5" />
+        {/* Particle at lowest point with v_match + v_circ = v_max */}
+        <circle cx="140" cy="152" r="5.5" fill="#e11d48" />
+        <line x1="140" y1="152" x2="196" y2="152" stroke="#e11d48" strokeWidth="2.6" strokeLinecap="round" />
+        <line x1="140" y1="112" x2="174" y2="112" stroke="#10b981" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'wireframe-magnetic-field') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="wmfBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#wmfBg)" />
+        <g stroke="#cbd5e1" strokeOpacity="0.45" strokeWidth="0.75">
+          <line x1="0" y1="186" x2="400" y2="186" />
+          <line x1="80" y1="186" x2="54" y2="230" />
+          <line x1="200" y1="186" x2="200" y2="230" />
+          <line x1="320" y1="186" x2="346" y2="230" />
+        </g>
+        {/* Rail & pedestal */}
+        <rect x="46" y="176" width="308" height="10" rx="3" fill="#eae7df" stroke="#d5cfc2" strokeWidth="0.9" />
+        <rect x="42" y="184" width="316" height="5" rx="2.5" fill="#2b323d" />
+        <line x1="56" y1="158" x2="344" y2="158" stroke="#64748b" strokeWidth="3" strokeLinecap="round" />
+        {/* Bounded magnetic field zone */}
+        <rect x="164" y="46" width="136" height="118" rx="4" fill="#38bdf8" fillOpacity="0.16" stroke="#0284c7" strokeWidth="1.6" strokeDasharray="5 3" />
+        <g stroke="#0369a1" strokeOpacity="0.58" strokeWidth="1.3">
+          {[190, 232, 274].flatMap((x) =>
+            [72, 105, 138].map((y) => (
+              <g key={`${x}-${y}`}>
+                <line x1={x - 4} y1={y - 4} x2={x + 4} y2={y + 4} />
+                <line x1={x + 4} y1={y - 4} x2={x - 4} y2={y + 4} />
+              </g>
+            ))
+          )}
+        </g>
+        {/* Copper square wireframe entering magnetic field */}
+        <rect x="122" y="68" width="84" height="84" rx="3" fill="none" stroke="#c2642a" strokeWidth="5.5" />
+        <rect x="122" y="68" width="84" height="84" rx="3" fill="none" stroke="#f59e0b" strokeWidth="1.6" strokeDasharray="7 5" />
+        {/* Velocity vector (right) & Ampere force vector (left) */}
+        <line x1="206" y1="110" x2="246" y2="110" stroke="#2563eb" strokeWidth="2.6" strokeLinecap="round" />
+        <polygon points="252,110 242,105 242,115" fill="#2563eb" />
+        <line x1="122" y1="110" x2="84" y2="110" stroke="#e11d48" strokeWidth="2.6" strokeLinecap="round" />
+        <polygon points="78,110 88,105 88,115" fill="#e11d48" />
+        {/* Mini induced current square-wave cue */}
+        <path d="M 314 102 L 322 102 L 322 86 L 336 86 L 336 102 L 348 102 L 348 118 L 362 118 L 362 102 L 370 102" fill="none" stroke="#0f766e" strokeWidth="1.8" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'equivalent-gravity-field') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="egfBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#egfBg)" />
+        <g stroke="#cbd5e1" strokeOpacity="0.45" strokeWidth="0.75">
+          <line x1="0" y1="188" x2="400" y2="188" />
+          <line x1="80" y1="188" x2="54" y2="230" />
+          <line x1="200" y1="188" x2="200" y2="230" />
+          <line x1="320" y1="188" x2="346" y2="230" />
+        </g>
+        {/* Pedestal */}
+        <rect x="84" y="180" width="232" height="10" rx="3" fill="#eae7df" stroke="#d5cfc2" strokeWidth="0.9" />
+        <rect x="80" y="188" width="240" height="5" rx="2.5" fill="#2b323d" />
+        {/* Left (+) and Right (-) vertical capacitor plates */}
+        <rect x="88" y="42" width="10" height="138" rx="3" fill="#be123c" fillOpacity="0.82" />
+        <rect x="302" y="42" width="10" height="138" rx="3" fill="#1d4ed8" fillOpacity="0.82" />
+        {/* Horizontal electric field lines */}
+        <g stroke="#fb7185" strokeOpacity="0.38" strokeWidth="1.3">
+          {[68, 108, 148].map((y) => (
+            <line key={y} x1="106" y1={y} x2="294" y2={y} strokeDasharray="4 4" />
+          ))}
+        </g>
+        {/* Circular reference orbit & tilted equivalent gravity axis */}
+        <circle cx="200" cy="108" r="54" fill="none" stroke="#64748b" strokeWidth="1.5" strokeDasharray="4 4" />
+        <line x1="164" y1="60" x2="236" y2="156" stroke="#7c3aed" strokeWidth="1.6" strokeDasharray="5 3" />
+        {/* Equivalent highest (red) & lowest (green) markers */}
+        <circle cx="168" cy="65" r="5" fill="none" stroke="#e11d48" strokeWidth="2.2" />
+        <circle cx="232" cy="151" r="5" fill="none" stroke="#10b981" strokeWidth="2.2" />
+        {/* Pivot O, string, and charged metallic sphere */}
+        <circle cx="200" cy="108" r="4" fill="#334155" />
+        <line x1="200" y1="108" x2="242" y2="142" stroke="#475569" strokeWidth="2" />
+        <circle cx="242" cy="142" r="9.5" fill="#f59e0b" stroke="#b45309" strokeWidth="1.5" />
+        {/* Force vectors: mg (down), qE (right), mg_eff (diagonal) */}
+        <line x1="242" y1="142" x2="242" y2="174" stroke="#2563eb" strokeWidth="2.2" strokeLinecap="round" />
+        <line x1="242" y1="142" x2="268" y2="142" stroke="#e11d48" strokeWidth="2.2" strokeLinecap="round" />
+        <line x1="242" y1="142" x2="264" y2="171" stroke="#7c3aed" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'eddy-current-damping') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="ecdBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+          <linearGradient id="ecdCopper" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#b45309" />
+            <stop offset="50%" stopColor="#e5a97c" />
+            <stop offset="100%" stopColor="#92400e" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#ecdBg)" />
+        <g stroke="#cbd5e1" strokeOpacity="0.45" strokeWidth="0.75">
+          <line x1="0" y1="188" x2="400" y2="188" />
+          <line x1="80" y1="188" x2="54" y2="230" />
+          <line x1="200" y1="188" x2="200" y2="230" />
+          <line x1="320" y1="188" x2="346" y2="230" />
+        </g>
+        {/* Base pedestal & top gantry bar */}
+        <rect x="68" y="178" width="264" height="10" rx="3.5" fill="#eae7df" stroke="#d5cfc2" strokeWidth="0.9" />
+        <rect x="64" y="186" width="272" height="5" rx="2.5" fill="#2b323d" />
+        <rect x="88" y="34" width="224" height="7" rx="3" fill="#475569" />
+
+        {/* Tube 1: Closed copper tube with slow magnet & upper/lower eddy rings */}
+        <rect x="106" y="42" width="36" height="136" rx="4" fill="url(#ecdCopper)" fillOpacity="0.34" stroke="#b45309" strokeWidth="2" />
+        {/* Upper & lower glowing eddy current rings */}
+        <ellipse cx="124" cy="82" rx="22" ry="6" fill="none" stroke="#06b6d4" strokeWidth="2.4" />
+        <ellipse cx="124" cy="116" rx="22" ry="6" fill="none" stroke="#f97316" strokeWidth="2.4" />
+        {/* Falling N/S magnet floating slowly mid-tube */}
+        <rect x="115" y="88" width="18" height="11" rx="1.5" fill="#dc2626" />
+        <rect x="115" y="99" width="18" height="11" rx="1.5" fill="#2563eb" />
+        {/* Upward damping force arrow */}
+        <line x1="124" y1="88" x2="124" y2="62" stroke="#10b981" strokeWidth="2.4" strokeLinecap="round" />
+        <polygon points="124,56 119.5,65 128.5,65" fill="#10b981" />
+
+        {/* Tube 2: Slotted copper tube (vertical dark slit) with magnet near bottom */}
+        <rect x="182" y="42" width="36" height="136" rx="4" fill="url(#ecdCopper)" fillOpacity="0.3" stroke="#b45309" strokeWidth="2" />
+        <rect x="197" y="43" width="6" height="134" fill="#f1f5f9" stroke="#334155" strokeWidth="0.8" />
+        <rect x="191" y="144" width="18" height="11" rx="1.5" fill="#dc2626" />
+        <rect x="191" y="155" width="18" height="11" rx="1.5" fill="#2563eb" />
+
+        {/* Tube 3: Translucent PVC plastic tube with magnet landed at bottom */}
+        <rect x="258" y="42" width="36" height="136" rx="4" fill="#cbd5e1" fillOpacity="0.38" stroke="#64748b" strokeWidth="1.6" />
+        <rect x="267" y="152" width="18" height="11" rx="1.5" fill="#dc2626" />
+        <rect x="267" y="163" width="18" height="11" rx="1.5" fill="#2563eb" />
       </svg>
     );
   }
