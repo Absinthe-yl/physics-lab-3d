@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { applyProjectedStyle } from '../../../core/three/projection';
 import { BottomStageBar } from '../../../core/ui/BottomStageBar';
+import { CircuitSchematicCard } from '../../../core/ui/CircuitSchematicCard';
+import { MultimeterSchematic } from '../../../core/ui/CircuitSchematics';
 import { NotesSheet } from '../../../core/ui/NotesSheet';
 import {
   MultimeterLabels,
@@ -899,6 +901,27 @@ export const MultimeterOhmmeterExperiment: React.FC<
           </div>
         )}
       </div>
+
+      {/* Top-Left Live Equivalent Circuit Schematic */}
+      <CircuitSchematicCard
+        title="欧姆表等效电路"
+        subtitle={
+          config.connection === 'short'
+            ? '红黑表笔短接调零'
+            : config.connection === 'open'
+              ? '表笔断开（断路）'
+              : config.testComponent === 'diode-fwd'
+                ? '二极管正接（黑正红负）'
+                : config.testComponent === 'diode-rev'
+                  ? '二极管反接（红正黑负）'
+                  : '黑正红负 测待测电阻 Rx'
+        }
+      >
+        <MultimeterSchematic
+          connection={config.connection}
+          testComponent={config.testComponent}
+        />
+      </CircuitSchematicCard>
 
       {/* Bottom Floating Camera Presets & Focus Mode Toggle */}
       <BottomStageBar

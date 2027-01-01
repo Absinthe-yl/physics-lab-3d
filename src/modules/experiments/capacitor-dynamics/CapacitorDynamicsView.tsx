@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { applyProjectedStyle } from '../../../core/three/projection';
 import { BottomStageBar } from '../../../core/ui/BottomStageBar';
+import { CircuitSchematicCard } from '../../../core/ui/CircuitSchematicCard';
+import { CapacitorDynamicsSchematic } from '../../../core/ui/CircuitSchematics';
 import { NotesSheet } from '../../../core/ui/NotesSheet';
 import { evaluateCapacitorState } from './physics';
 import { CapacitorDynamicsScene } from './CapacitorDynamicsScene';
@@ -444,6 +446,20 @@ export const CapacitorDynamicsView: React.FC<CapacitorDynamicsViewProps> = ({
           )}
         </div>
       )}
+
+      {/* Top-Left Live Circuit Schematic */}
+      <CircuitSchematicCard
+        subtitle={
+          config.circuitMode === 'U_const'
+            ? '闭合接电源：电压 U 恒定'
+            : '断开电源：电荷量 Q 恒定'
+        }
+      >
+        <CapacitorDynamicsSchematic
+          circuitMode={config.circuitMode}
+          hasDielectric={config.dielectricInsertion > 0.05}
+        />
+      </CircuitSchematicCard>
 
       {/* Bottom Stage Bar */}
       <BottomStageBar

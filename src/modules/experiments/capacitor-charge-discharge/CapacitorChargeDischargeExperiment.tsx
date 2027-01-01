@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { applyProjectedStyle } from '../../../core/three/projection';
 import { BottomStageBar } from '../../../core/ui/BottomStageBar';
+import { CircuitSchematicCard } from '../../../core/ui/CircuitSchematicCard';
+import { CapacitorChargeDischargeSchematic } from '../../../core/ui/CircuitSchematics';
 import { NotesSheet } from '../../../core/ui/NotesSheet';
 import { SegmentedControl } from '../../../core/ui/SegmentedControl';
 import {
@@ -968,6 +970,19 @@ export const CapacitorChargeDischargeExperiment: React.FC<
           </div>
         }
       />
+
+      {/* Top-Left Live Circuit Schematic */}
+      <CircuitSchematicCard
+        subtitle={
+          config.switchPos === 'charge'
+            ? 'S 接 1：充电回路'
+            : config.switchPos === 'discharge'
+              ? 'S 接 2：反向放电回路'
+              : 'S 断开：电路断路'
+        }
+      >
+        <CapacitorChargeDischargeSchematic switchPos={config.switchPos} />
+      </CircuitSchematicCard>
     </div>
   );
 };

@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { applyProjectedStyle } from '../../../core/three/projection';
 import { BottomStageBar } from '../../../core/ui/BottomStageBar';
+import { CircuitSchematicCard } from '../../../core/ui/CircuitSchematicCard';
+import { TransformerTransmissionSchematic } from '../../../core/ui/CircuitSchematics';
 import { NotesSheet } from '../../../core/ui/NotesSheet';
 import { SegmentedControl } from '../../../core/ui/SegmentedControl';
 import {
@@ -820,6 +822,17 @@ export const TransformerTransmissionExperiment: React.FC<
           </div>
         }
       />
+
+      {/* Top-Left Live Power Transmission Schematic */}
+      <CircuitSchematicCard
+        title="远距离输电原理图"
+        subtitle={`升压 1:${config.stepUpRatio}  降压 ${config.stepDownRatio}:1`}
+      >
+        <TransformerTransmissionSchematic
+          stepUpRatio={config.stepUpRatio}
+          stepDownRatio={config.stepDownRatio}
+        />
+      </CircuitSchematicCard>
     </div>
   );
 };

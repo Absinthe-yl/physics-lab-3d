@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BarChart3, NotebookPen, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { applyProjectedStyle } from '../../../core/three/projection';
 import { BottomStageBar } from '../../../core/ui/BottomStageBar';
+import { CircuitSchematicCard } from '../../../core/ui/CircuitSchematicCard';
+import { CircuitMeasurementSchematic } from '../../../core/ui/CircuitSchematics';
 import { NotesSheet } from '../../../core/ui/NotesSheet';
 import { DataSheet } from './components/DataSheet';
 import { ParamsSheet } from './components/ParamsSheet';
@@ -332,6 +334,25 @@ export const CircuitMeasurementExperiment: React.FC<
           </div>
         )}
       </div>
+
+      {/* Top-Left Live Circuit Schematic */}
+      <CircuitSchematicCard
+        subtitle={
+          config.mode === 'resistance'
+            ? config.resistanceWiring === 'internal'
+              ? '伏安测电阻（电流表内接）'
+              : '伏安测电阻（电流表外接）'
+            : config.emfWiring === 'source-external'
+              ? '测电动势（相对电源外接）'
+              : '测电动势（相对电源内接）'
+        }
+      >
+        <CircuitMeasurementSchematic
+          mode={config.mode}
+          resistanceWiring={config.resistanceWiring}
+          emfWiring={config.emfWiring}
+        />
+      </CircuitSchematicCard>
 
       {/* Bottom Floating Camera Presets & Focus Mode Toggle */}
       <BottomStageBar

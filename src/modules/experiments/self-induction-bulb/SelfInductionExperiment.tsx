@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BarChart3, NotebookPen, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { applyProjectedStyle } from '../../../core/three/projection';
 import { BottomStageBar } from '../../../core/ui/BottomStageBar';
+import { CircuitSchematicCard } from '../../../core/ui/CircuitSchematicCard';
+import { SelfInductionSchematic } from '../../../core/ui/CircuitSchematics';
 import { NotesSheet } from '../../../core/ui/NotesSheet';
 import { TimelineBar } from '../../../core/ui/TimelineBar';
 import { DataSheet } from './components/DataSheet';
@@ -293,6 +295,23 @@ export const SelfInductionExperiment: React.FC<SelfInductionExperimentProps> = (
           </div>
         )}
       </div>
+
+      {/* Top-Left Live Circuit Schematic */}
+      <CircuitSchematicCard
+        subtitle={
+          config.mode === 'cutoff'
+            ? telemetry.phase === 'cutoff-decay'
+              ? '断电瞬间：自感反向环流'
+              : '断电自感并联回路'
+            : '通电自感双支路对比'
+        }
+      >
+        <SelfInductionSchematic
+          mode={config.mode}
+          switchClosed={telemetry.switchClosed}
+          isDecaying={telemetry.phase === 'cutoff-decay'}
+        />
+      </CircuitSchematicCard>
 
       {/* Bottom Floating Camera Presets & Precision Timeline Scrubber */}
       <BottomStageBar

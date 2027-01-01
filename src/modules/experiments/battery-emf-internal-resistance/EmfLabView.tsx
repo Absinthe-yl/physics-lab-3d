@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { applyProjectedStyle } from '../../../core/three/projection';
 import { BottomStageBar } from '../../../core/ui/BottomStageBar';
+import { CircuitSchematicCard } from '../../../core/ui/CircuitSchematicCard';
+import { EmfLabSchematic } from '../../../core/ui/CircuitSchematics';
 import { NotesSheet } from '../../../core/ui/NotesSheet';
 import { EmfLabelAnchors, EmfLabScene } from './EmfLabScene';
 import { solveEmfCircuit } from './physics';
@@ -594,6 +596,19 @@ export const EmfLabView: React.FC<EmfLabViewProps> = ({
           />
         )}
       </div>
+
+      {/* Top-Left Live Circuit Schematic */}
+      <CircuitSchematicCard
+        subtitle={
+          params.mode === 'volt-ammeter-ext'
+            ? '伏安法（相对电源外接）'
+            : params.mode === 'volt-ammeter-int'
+              ? '伏安法（相对电源内接）'
+              : '安阻法（电阻箱串联）'
+        }
+      >
+        <EmfLabSchematic mode={params.mode} switchClosed={params.switchClosed} />
+      </CircuitSchematicCard>
 
       {/* Bottom Stage Bar with Circuit Topology Switcher */}
       <BottomStageBar
