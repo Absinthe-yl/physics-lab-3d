@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "build:ota": "npm run build && node scripts/build-ota.mjs",
     "cap:sync": "npm run build && npx cap sync android",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@capacitor/app": "^7.1.2",
@@ -23,6 +24,7 @@
   "devDependencies": {
     "@capacitor/android": "^7.6.11",
     "@capacitor/cli": "^7.6.11",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.0.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",

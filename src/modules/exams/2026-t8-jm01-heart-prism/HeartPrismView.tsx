@@ -29,7 +29,7 @@ import {
 } from './types';
 
 const HEART_PRISM_QUESTION: ExamQuestionContent = {
-  paperTitle: '2026届高三T8联考（八省12月联考）物理试卷（JM01） 第13题',
+  paperTitle: '2027届高三T8联考（八省12月联考）物理试卷（JM01） 第13题',
   stem: [
     '13.（10分）如图所示，一透明材料做成的工件的截面 abcd 由两个半圆形与一个等边三角形组合而成，两个半圆形的半径均为 R，圆心分别为 O₁、O₂。e 为圆弧 ad 上一点，eO₁ 与 aO₁ 的夹角为 θ₁ = 60°。一束光线沿截面从 e 点射入，入射角为 45°，经 e 点折射后的光线与 aO₁ 垂直，已知光在真空中的传播速率为 c。',
   ],
@@ -329,7 +329,7 @@ export const HeartPrismView: React.FC<HeartPrismViewProps> = ({
                   分步解析
                 </div>
                 <div className="mt-0.5 text-[11px] font-medium text-slate-500">
-                  2026届高三T8联考（八省12月联考）物理试卷（JM01） 第13题
+                   2027届高三T8联考（八省12月联考）物理试卷（JM01） 第13题
                 </div>
               </div>
               <button

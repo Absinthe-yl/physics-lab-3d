@@ -30,7 +30,7 @@ import {
 } from './types';
 
 const FRAME_BOUNCE_QUESTION: ExamQuestionContent = {
-  paperTitle: '2026届高三T8联考（八省12月联考）物理试卷（JM01） 第15题',
+  paperTitle: '2027届高三T8联考（八省12月联考）物理试卷（JM01） 第15题',
   stem: [
     '15.（18分）如图所示，水平地面上方有一个竖直截面为矩形 MNPQ 的匀强磁场，磁场 MN 长为 4.3 m，MQ 长为 2.9 m，磁场方向垂直纸面向里。边长 l = 0.5 m 的单匝匀质正方形刚性导线框 abcd 位于磁场上方，线框的 cd 边到磁场上边界 MN 的距离 h = 0.8 m，ad 边与磁场的左边界 MQ 在同一条竖直线上，线框质量为 m = 1 kg，电阻 R = 0.1 Ω。',
     '将线框以水平方向的初速度 v₀ = 4 m/s 抛出，线框恰好能匀速进入磁场。线框与地面间的动摩擦因数 μ = 0.1，当线框与地面碰撞时，相互作用时间极短，相互作用力极大，碰撞后竖直方向的分速度大小变为碰前的 0.75。线框在运动的全过程中始终处于同一竖直平面，且 ab 边始终与地面保持平行，空气阻力不计，忽略电磁辐射，g 取 10 m/s²。',
@@ -334,7 +334,7 @@ export const FrameBounceView: React.FC<FrameBounceViewProps> = ({
                   分步解析与图像
                 </div>
                 <div className="mt-0.5 text-[11px] font-medium text-slate-500">
-                  2026届高三T8联考（八省12月联考）物理试卷（JM01） 第15题
+                  2027届高三T8联考（八省12月联考）物理试卷（JM01） 第15题
                 </div>
               </div>
               <button

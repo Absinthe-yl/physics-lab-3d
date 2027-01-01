@@ -2,7 +2,7 @@ import { HeartPrismPoint2D, HeartPrismStageId, HeartPrismState } from './types';
 
 /**
  * Exact analytical geometry & optical timing for:
- * 2026届高三T8联考（八省12月联考）物理试卷（JM01） 第13题
+ * 2027届高三T8联考（八省12月联考）物理试卷（JM01） 第13题
  *
  * Local coordinates (u, v) in units of semicircle radius R, with d = (0, 0):
  *   a  = (-2, 0),  O1 = (-1, 0),  d = (0, 0),  O2 = (1, 0),  c = (2, 0)

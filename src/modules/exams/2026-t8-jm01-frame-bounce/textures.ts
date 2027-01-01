@@ -26,7 +26,7 @@ export function createFrameBounceNameplateTexture(maxAnisotropy: number): THREE.
   ctx.font = '600 58px "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('2026届高三T8联考（八省12月联考）物理试卷（JM01） 第15题', 1000, 104);
+  ctx.fillText('2027届高三T8联考（八省12月联考）物理试卷（JM01） 第15题', 1000, 104);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

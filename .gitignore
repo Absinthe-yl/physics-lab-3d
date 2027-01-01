@@ -9,3 +9,8 @@ dist/
 *.keystore
 android/app/release.keystore
 android/local.properties
+.e2e-artifacts/
+test-results/
+playwright-report/
+blob-report/
+.tmp-esbuild/

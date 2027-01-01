@@ -1629,6 +1629,35 @@ export const DEFAULT_MODEL_NOTES: Record<string, PhysicsNoteItem[]> = {
         '第二段光程算完记得检查是否在 bc 边垂直出射，无需再算折射角',
     },
   ],
+  '2027-t8-jm01-trough-launch': [
+    {
+      id: 't8tl-1',
+      kind: 'conclusion',
+      title: '标准答案汇总',
+      body:
+        '(1) C 点小球速度 vC = 2√(gR/3) = √(4gR/3)\n' +
+        '(2) C 点时滑板位移 x板 = 2R/3，方向向左\n' +
+        '(3) 最高点距 D 点高度 h = (6+3√2)R/8',
+    },
+    {
+      id: 't8tl-2',
+      kind: 'formula',
+      title: '分步关键方程',
+      body:
+        'A→C：mg(2R) = ½mvC² + ½Mv板²，0 = mvC - Mv板\n' +
+        'A→C 位移：mx球 = Mx板，x球 + x板 = R\n' +
+        'D 点：vy = vx + v板，v板 = 2vx，mg(R + √2R/2) = ½m(vx² + vy²) + ½Mv板²',
+    },
+    {
+      id: 't8tl-3',
+      kind: 'note',
+      title: '三个易错点',
+      body:
+        'C 点速度是相对地面的速度，滑板反冲速度不能漏掉\n' +
+        'D 点 45° 是相对速度方向，vx、vy 都是对地分速度\n' +
+        '最高点只把竖直分速度减为 0，水平分速度仍保持不变',
+    },
+  ],
   '2026-t8-jm01-frame-bounce': [
     {
       id: 't8fb-1',

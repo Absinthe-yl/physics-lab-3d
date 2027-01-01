@@ -2639,6 +2639,76 @@ export const ModulePreview: React.FC<ModulePreviewProps> = ({
     );
   }
 
+  if (moduleId === '2027-t8-jm01-trough-launch') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="t8tlBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+          <linearGradient id="t8tlBoard" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#edf2f8" />
+            <stop offset="55%" stopColor="#d7e1ed" />
+            <stop offset="100%" stopColor="#b8c7d9" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#t8tlBg)" />
+        {/* Bench */}
+        <rect x="52" y="190" width="306" height="17" rx="3" fill="#d6dfea" stroke="#a9b7c8" strokeWidth="1" />
+        <line x1="64" y1="200" x2="346" y2="200" stroke="#edf2f8" strokeWidth="2" />
+        {/* L-shaped board with circular recess */}
+        <path
+          d="M 84 190 L 330 190 L 330 169 L 211 169 A 58 58 0 0 1 112 128 L 112 70 L 84 70 Z"
+          fill="url(#t8tlBoard)"
+          stroke="#6b7e93"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        {/* BCD arc and radii */}
+        <path
+          d="M 112 128 A 58 58 0 0 0 211 169"
+          fill="none"
+          stroke="#64748b"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <line x1="170" y1="128" x2="112" y2="128" stroke="#94a3b8" strokeWidth="1.2" strokeDasharray="4 3" />
+        <line x1="170" y1="128" x2="211" y2="169" stroke="#94a3b8" strokeWidth="1.2" strokeDasharray="4 3" />
+        {/* Trajectory: free fall, arc, and projectile ascent */}
+        <path
+          d="M 112 70 L 112 128 C 112 160 142 186 170 186 C 198 186 211 169 211 169"
+          fill="none"
+          stroke="#0ea5e9"
+          strokeWidth="2"
+          strokeDasharray="4 3"
+        />
+        <path
+          d="M 211 169 Q 260 105 303 96"
+          fill="none"
+          stroke="#f59e0b"
+          strokeWidth="2.2"
+          strokeDasharray="5 3"
+        />
+        {/* Ball at release and ghost at apex */}
+        <circle cx="112" cy="70" r="8" fill="#dc5a2c" stroke="#9a3412" strokeWidth="1" />
+        <circle cx="112" cy="66" r="2.2" fill="#fed7aa" fillOpacity="0.8" />
+        <circle cx="303" cy="96" r="5.5" fill="#f59e0b" fillOpacity="0.28" stroke="#d97706" strokeWidth="1.5" strokeDasharray="3 2" />
+        <circle cx="170" cy="128" r="2.4" fill="#3b82f6" />
+        {/* Labels */}
+        <text x="100" y="60" fontSize="10" fontWeight="700" fill="#475569">A</text>
+        <text x="97" y="131" fontSize="10" fontWeight="700" fill="#475569">B</text>
+        <text x="166" y="199" fontSize="10" fontWeight="700" fill="#475569">C</text>
+        <text x="216" y="166" fontSize="10" fontWeight="700" fill="#b45309">D</text>
+        <text x="176" y="119" fontSize="9.5" fontWeight="600" fill="#64748b">135°</text>
+      </svg>
+    );
+  }
+
   if (moduleId === 'battery-emf-internal-resistance') {
     return (
       <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
@@ -2731,4 +2801,3 @@ export const ModulePreview: React.FC<ModulePreviewProps> = ({
     </svg>
   );
 };
-

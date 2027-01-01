@@ -2,7 +2,7 @@ import { FrameBounceStageId, FrameBounceState } from './types';
 
 /**
  * Exact 5-stage analytical solver for:
- * 2026届高三T8联考（八省12月联考）物理试卷（JM01） 第15题
+ * 2027届高三T8联考（八省12月联考）物理试卷（JM01） 第15题
  */
 
 export const FIELD_WIDTH_M = 4.3; // MN = 4.3 m

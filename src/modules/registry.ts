@@ -6,6 +6,7 @@ import { jiangxiDecayFieldModule } from './exams/2026-jiangxi-decay-field';
 import { jiangxiSpringConveyorModule } from './exams/2026-jiangxi-spring-conveyor';
 import { t8Jm01FrameBounceModule } from './exams/2026-t8-jm01-frame-bounce';
 import { t8Jm01HeartPrismModule } from './exams/2026-t8-jm01-heart-prism';
+import { t8Jm01TroughLaunchModule } from './exams/2027-t8-jm01-trough-launch';
 import { acGeneratorModule } from './experiments/ac-generator';
 import { airTrackNewtonLawModule } from './experiments/air-track-newton-law';
 import { batteryEmfInternalResistanceModule } from './experiments/battery-emf-internal-resistance';
@@ -159,6 +160,7 @@ export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   bohrHydrogenAtomModule,
   // 热门试题模型
   t8Jm01HeartPrismModule,
+  t8Jm01TroughLaunchModule,
   t8Jm01FrameBounceModule,
   chengduYizhenTroughCollisionModule,
   chengduYizhenCylinderOverflowModule,

@@ -8,11 +8,12 @@ export const t8Jm01HeartPrismModule: PhysicsModuleDefinition = {
   subject: 'optics',
   tag: '第13题',
   examMeta: {
-    paperName: '2026届高三T8联考（八省12月联考）物理试卷（JM01）',
+    paperName: '2027届高三T8联考（八省12月联考）物理试卷（JM01）',
     questionNumber: '第13题',
-    year: 2026,
+    year: 2027,
     source: 'T8联考',
     keywords: [
+      '2027届',
       '几何光学',
       '折射率',
       '全反射',
