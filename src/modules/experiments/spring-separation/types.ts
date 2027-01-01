@@ -45,20 +45,20 @@ export const SPRING_CAMERA_PRESETS: SpringCameraPreset[] = [
   {
     id: 'front',
     label: '正视',
-    position: [0, 3.15, 13.8],
-    target: [0, 2.85, 0],
+    position: [0, 3.1, 14.2],
+    target: [0, 2.75, 0],
   },
   {
     id: 'iso',
     label: '斜视',
-    position: [7.6, 4.9, 11.4],
-    target: [0, 2.85, 0],
+    position: [7.6, 4.9, 11.6],
+    target: [0, 2.75, 0],
   },
   {
     id: 'closeup',
     label: '近景',
     position: [1.8, 3.45, 7.6],
-    target: [0, 3.15, 0],
+    target: [0, 3.1, 0],
   },
 ];
 
@@ -119,6 +119,7 @@ export interface SpringTelemetry extends SpringPhysicsState {
   playing: boolean;
   speed: number;
   isDragging: boolean;
+  isFreezeHighlighting: boolean;
   phaseLabel: string;
 }
 
@@ -126,10 +127,8 @@ export interface SpringLabels {
   fSpring: ProjectedPoint;
   fNormal: ProjectedPoint;
   fPull: ProjectedPoint;
-  mg: ProjectedPoint;
   fRestoring: ProjectedPoint;
-  vel: ProjectedPoint;
-  sepRing: ProjectedPoint;
+  sepMark: ProjectedPoint;
   eqMark: ProjectedPoint;
   natMark: ProjectedPoint;
 }

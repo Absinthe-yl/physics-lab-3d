@@ -13,6 +13,7 @@ import { NotesSheet } from '../../../core/ui/NotesSheet';
 import { SegmentedControl } from '../../../core/ui/SegmentedControl';
 import { TimelineBar } from '../../../core/ui/TimelineBar';
 import { computeSeparationMetrics, evaluateSpringPhysics } from './physics';
+import { MiniSeparationChart } from './components/MiniSeparationChart';
 import {
   buildInitialSpringTelemetry,
   SpringSeparationScene,
@@ -47,10 +48,8 @@ export const SpringSeparationExperiment: React.FC<SpringSeparationExperimentProp
   const fSpringRef = useRef<HTMLDivElement | null>(null);
   const fNormalRef = useRef<HTMLDivElement | null>(null);
   const fPullRef = useRef<HTMLDivElement | null>(null);
-  const mgRef = useRef<HTMLDivElement | null>(null);
   const fRestoringRef = useRef<HTMLDivElement | null>(null);
-  const velRef = useRef<HTMLDivElement | null>(null);
-  const sepRingRef = useRef<HTMLDivElement | null>(null);
+  const sepMarkRef = useRef<HTMLDivElement | null>(null);
   const eqMarkRef = useRef<HTMLDivElement | null>(null);
   const natMarkRef = useRef<HTMLDivElement | null>(null);
 
@@ -69,10 +68,8 @@ export const SpringSeparationExperiment: React.FC<SpringSeparationExperimentProp
         applyProjectedStyle(fSpringRef.current, labels.fSpring);
         applyProjectedStyle(fNormalRef.current, labels.fNormal);
         applyProjectedStyle(fPullRef.current, labels.fPull);
-        applyProjectedStyle(mgRef.current, labels.mg);
         applyProjectedStyle(fRestoringRef.current, labels.fRestoring);
-        applyProjectedStyle(velRef.current, labels.vel);
-        applyProjectedStyle(sepRingRef.current, labels.sepRing);
+        applyProjectedStyle(sepMarkRef.current, labels.sepMark);
         applyProjectedStyle(eqMarkRef.current, labels.eqMark);
         applyProjectedStyle(natMarkRef.current, labels.natMark);
       },
@@ -130,6 +127,7 @@ export const SpringSeparationExperiment: React.FC<SpringSeparationExperimentProp
   const handleReset = useCallback(() => {
     setConfig(INITIAL_SPRING_CONFIG);
     setActivePreset('front');
+    sceneRef.current?.setSpeed(0.25);
     sceneRef.current?.setCameraPreset('front');
     sceneRef.current?.restart();
   }, []);
@@ -273,6 +271,8 @@ export const SpringSeparationExperiment: React.FC<SpringSeparationExperimentProp
   const totalMassSep = config.massA + config.massB;
   const xEqSep = (totalMassSep * GRAVITY_G) / config.stiffnessK;
   const mgTotal = totalMassSep * GRAVITY_G;
+  const nearSep = telemetry.atSeparationInstant || telemetry.isFreezeHighlighting;
+  const showSepNormalPill = telemetry.isSeparated || nearSep;
 
   const totalE = Math.max(telemetry.totalEnergyJ, 0.001);
   const ekPct = Math.min(100, (telemetry.kineticEnergyJ / totalE) * 100);
@@ -284,12 +284,37 @@ export const SpringSeparationExperiment: React.FC<SpringSeparationExperimentProp
       {/* Full-Bleed 3D Studio Stage */}
       <div ref={stageRef} className="absolute inset-0 h-full w-full" />
 
-      {/* 3D-Tracked 60fps DOM Labels (Tailwind opacity-0 avoids inline override) */}
+      {/* Always-Visible Desktop Compact Mini-Graph Card (Scrubbable) */}
+      <div className="pointer-events-none hidden sm:block fixed left-6 top-[72px] z-20 w-[256px]">
+        <MiniSeparationChart
+          config={config}
+          telemetry={telemetry}
+          onSeek={handleSeek}
+        />
+      </div>
+
+      {/* 3D-Tracked 60fps DOM Labels (Left: ruler reference heights; Right: 3 key force pills) */}
       <div
         className={`pointer-events-none absolute inset-0 z-10 overflow-hidden ${
           focusMode ? 'hidden' : ''
         }`}
       >
+        <div
+          ref={fPullRef}
+          className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-blue-600/92 px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-sm backdrop-blur-md tabular-nums opacity-0"
+        >
+          F拉 {telemetry.pullForceN.toFixed(1)} N
+        </div>
+
+        <div
+          ref={fNormalRef}
+          className={`absolute left-0 top-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold text-white shadow-sm backdrop-blur-md tabular-nums transition-colors opacity-0 ${
+            showSepNormalPill ? 'bg-amber-500/95' : 'bg-rose-700/92'
+          }`}
+        >
+          {showSepNormalPill ? 'N = 0 分离!' : `N ${telemetry.normalForceN.toFixed(1)} N`}
+        </div>
+
         <div
           ref={fSpringRef}
           className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-emerald-600/92 px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-sm backdrop-blur-md tabular-nums opacity-0"
@@ -298,49 +323,28 @@ export const SpringSeparationExperiment: React.FC<SpringSeparationExperimentProp
         </div>
 
         <div
-          ref={fNormalRef}
-          className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-amber-600/92 px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-sm backdrop-blur-md tabular-nums opacity-0"
-        >
-          N {telemetry.normalForceN.toFixed(1)} N
-        </div>
-
-        <div
-          ref={fPullRef}
-          className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-rose-600/92 px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-sm backdrop-blur-md tabular-nums opacity-0"
-        >
-          F拉 {telemetry.pullForceN.toFixed(1)} N
-        </div>
-
-        <div
-          ref={mgRef}
-          className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-slate-900/90 px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-sm backdrop-blur-md tabular-nums opacity-0"
-        >
-          G {mgTotal.toFixed(1)} N
-        </div>
-
-        <div
           ref={fRestoringRef}
-          className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-rose-600/92 px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-sm backdrop-blur-md tabular-nums opacity-0"
+          className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-rose-700/92 px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-sm backdrop-blur-md tabular-nums opacity-0"
         >
           F回 {Math.abs(telemetry.restoringForceN).toFixed(1)} N
         </div>
 
         <div
-          ref={velRef}
-          className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-sky-600/92 px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-sm backdrop-blur-md tabular-nums opacity-0"
+          ref={natMarkRef}
+          className="liquid-glass absolute left-0 top-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold text-emerald-700 opacity-0"
         >
-          v {telemetry.vB >= 0 ? `+${telemetry.vB.toFixed(2)}` : telemetry.vB.toFixed(2)} m/s
+          原长 y=0
         </div>
 
         <div
-          ref={sepRingRef}
-          className={`absolute left-0 top-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold shadow-sm backdrop-blur-md transition-colors opacity-0 ${
-            telemetry.atSeparationInstant
-              ? 'bg-rose-600 text-white'
+          ref={sepMarkRef}
+          className={`absolute left-0 top-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold shadow-sm backdrop-blur-md transition-colors opacity-0 ${
+            nearSep
+              ? 'bg-amber-500 text-white'
               : 'liquid-glass text-amber-800'
           }`}
         >
-          {telemetry.atSeparationInstant ? '分离瞬间 N = 0  aA = aB' : '分离临界位'}
+          分离位
         </div>
 
         <div
@@ -348,13 +352,6 @@ export const SpringSeparationExperiment: React.FC<SpringSeparationExperimentProp
           className="liquid-glass absolute left-0 top-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold text-blue-700 opacity-0"
         >
           平衡位
-        </div>
-
-        <div
-          ref={natMarkRef}
-          className="liquid-glass absolute left-0 top-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold text-emerald-700 opacity-0"
-        >
-          原长位
         </div>
       </div>
 
@@ -468,6 +465,24 @@ export const SpringSeparationExperiment: React.FC<SpringSeparationExperimentProp
                     <div className="text-slate-400">加速度 aB</div>
                     <div className="font-semibold text-blue-700">
                       {telemetry.aB.toFixed(2)} m/s²
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-slate-400">总重力 G</div>
+                    <div className="font-semibold text-slate-700">
+                      {mgTotal.toFixed(1)} N
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-slate-400">速度 vA</div>
+                    <div className="font-semibold text-sky-700">
+                      {telemetry.vA.toFixed(2)} m/s
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-slate-400">速度 vB</div>
+                    <div className="font-semibold text-sky-700">
+                      {telemetry.vB.toFixed(2)} m/s
                     </div>
                   </div>
                 </div>
@@ -982,7 +997,7 @@ export const SpringSeparationExperiment: React.FC<SpringSeparationExperimentProp
         )}
       </div>
 
-      {/* Bottom Camera Presets + Precision Timeline + Focus Toggle */}
+      {/* Bottom Camera Presets + Precision Timeline + Critical Actions + Focus Toggle */}
       <BottomStageBar
         presets={SPRING_CAMERA_PRESETS}
         activePreset={activePreset}
@@ -990,16 +1005,75 @@ export const SpringSeparationExperiment: React.FC<SpringSeparationExperimentProp
         onSelectPreset={handleSelectPreset}
         onToggleFocus={onToggleFocus}
         centerSlot={
-          <TimelineBar
-            time={telemetry.t}
-            duration={telemetry.duration}
-            playing={telemetry.playing}
-            speed={telemetry.speed}
-            onTogglePlay={handleTogglePlay}
-            onSeek={handleSeek}
-            onSpeedChange={handleSpeedChange}
-            onRestart={handleRestart}
-          />
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <TimelineBar
+              time={telemetry.t}
+              duration={telemetry.duration}
+              playing={telemetry.playing}
+              speed={telemetry.speed}
+              speeds={[0.15, 0.25, 0.5, 1]}
+              onTogglePlay={handleTogglePlay}
+              onSeek={handleSeek}
+              onSpeedChange={handleSpeedChange}
+              onRestart={handleRestart}
+            />
+
+            {!isOsc && telemetry.tSep !== null && (
+              <button
+                type="button"
+                onClick={handleJumpSeparation}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-semibold transition active:scale-95 cursor-pointer ${
+                  nearSep
+                    ? 'bg-amber-500 text-white shadow-md'
+                    : 'liquid-glass text-amber-800 hover:text-amber-950'
+                }`}
+              >
+                <Crosshair className="h-3.5 w-3.5" />
+                跳至分离临界
+              </button>
+            )}
+
+            {!isOsc && config.separationSubMode === 'compress-release' && (
+              <div className="liquid-glass flex items-center gap-1 rounded-full p-1 text-[11.5px] font-semibold">
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateConfig({
+                      initialCompressionM: Math.max(
+                        Math.round((xEqSep + 0.05) * 100) / 100,
+                        Math.round(xEqSep * 1.45 * 100) / 100
+                      ),
+                    })
+                  }
+                  className={`rounded-full px-2.5 py-1 transition cursor-pointer ${
+                    !telemetry.willSeparate
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  压不够(不分离)
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateConfig({
+                      initialCompressionM: Math.min(
+                        0.64,
+                        Math.round(xEqSep * 2.25 * 100) / 100
+                      ),
+                    })
+                  }
+                  className={`rounded-full px-2.5 py-1 transition cursor-pointer ${
+                    telemetry.willSeparate
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  压够(原长分离)
+                </button>
+              </div>
+            )}
+          </div>
         }
       />
     </div>

@@ -117,8 +117,9 @@ export function buildInitialSpringTelemetry(
   return {
     ...state,
     playing: true,
-    speed: 1,
+    speed: 0.25,
     isDragging: false,
+    isFreezeHighlighting: false,
     phaseLabel: getPhaseLabel(config, state),
   };
 }
@@ -132,7 +133,9 @@ export class SpringSeparationScene {
   private config: SpringSeparationConfig;
   private simTime = 0;
   private playing = true;
-  private speed = 1;
+  private speed = 0.25;
+  private sepFreezeRemaining = 0;
+  private hasFrozenThisCycle = false;
   private rafId = 0;
   private lastFrameMs = 0;
   private lastTelemetryMs = 0;
@@ -166,13 +169,11 @@ export class SpringSeparationScene {
   private sepRingMesh!: THREE.Mesh;
   private sepRingMat!: THREE.MeshStandardMaterial;
 
-  // 3D Vectors
+  // 3D Vectors (clean key forces matching mini-chart palette)
   private arrowSpring!: VectorArrow3D;
   private arrowNormal!: VectorArrow3D;
   private arrowPull!: VectorArrow3D;
-  private arrowGravity!: VectorArrow3D;
   private arrowRestoring!: VectorArrow3D;
-  private arrowVelocity!: VectorArrow3D;
 
   // Direct 3D drag state
   private readonly raycaster = new THREE.Raycaster();
@@ -474,21 +475,17 @@ export class SpringSeparationScene {
     this.sepRingMesh.visible = false;
     scene.add(this.sepRingMesh);
 
-    // 9. 3D Force & Velocity Arrows
+    // 9. 3D Force Arrows (colors aligned with live mini-chart)
     this.arrowSpring = new VectorArrow3D('#059669');
-    this.arrowNormal = new VectorArrow3D('#d97706');
-    this.arrowPull = new VectorArrow3D('#e11d48');
-    this.arrowGravity = new VectorArrow3D('#334155');
-    this.arrowRestoring = new VectorArrow3D('#e11d48');
-    this.arrowVelocity = new VectorArrow3D('#0284c7');
+    this.arrowNormal = new VectorArrow3D('#be123c');
+    this.arrowPull = new VectorArrow3D('#2563eb');
+    this.arrowRestoring = new VectorArrow3D('#be123c');
 
     scene.add(
       this.arrowSpring.group,
       this.arrowNormal.group,
       this.arrowPull.group,
-      this.arrowGravity.group,
-      this.arrowRestoring.group,
-      this.arrowVelocity.group
+      this.arrowRestoring.group
     );
   }
 
@@ -670,41 +667,41 @@ export class SpringSeparationScene {
       this.initTickMesh.position.y = yInitWorld;
     }
 
-    // Critical Separation Highlight Ring
+    // Critical Separation Highlight Ring (golden pulse at A-B contact seam)
+    const isCriticalGlow =
+      !isOsc &&
+      state.ySep !== null &&
+      (state.atSeparationInstant || this.sepFreezeRemaining > 0);
     if (!isOsc && state.ySep !== null) {
       this.sepRingMesh.visible = true;
       const ringY = physToWorldY(state.ySep) + BLOCK_B_H;
       this.sepRingMesh.position.set(0, ringY, 0);
 
-      if (state.atSeparationInstant) {
-        this.pulsePhase += dt * 10;
-        const s = 1.04 + 0.06 * Math.sin(this.pulsePhase);
+      if (isCriticalGlow) {
+        this.pulsePhase += dt * 11;
+        const s = 1.06 + 0.08 * Math.sin(this.pulsePhase);
         this.sepRingMesh.scale.set(s, s, 1);
-        this.sepRingMat.color.set('#e11d48');
-        this.sepRingMat.emissive.set('#e11d48');
-        this.sepRingMat.emissiveIntensity = 0.85;
-        this.sepRingMat.opacity = 0.96;
+        this.sepRingMat.color.set('#fbbf24');
+        this.sepRingMat.emissive.set('#f59e0b');
+        this.sepRingMat.emissiveIntensity = 0.95 + 0.3 * Math.sin(this.pulsePhase);
+        this.sepRingMat.opacity = 0.98;
       } else {
         this.sepRingMesh.scale.set(1, 1, 1);
         this.sepRingMat.color.set('#f59e0b');
         this.sepRingMat.emissive.set('#f59e0b');
-        this.sepRingMat.emissiveIntensity = 0.32;
-        this.sepRingMat.opacity = 0.72;
+        this.sepRingMat.emissiveIntensity = 0.28;
+        this.sepRingMat.opacity = 0.62;
       }
     } else {
       this.sepRingMesh.visible = false;
     }
 
-    // 3D Force & Velocity Arrows
+    // 3D Force Arrows (clean key forces only, zero visual clutter)
     const forceScale = 0.042; // world units per Newton
-    const velScale = 0.42; // world units per m/s
 
     let showSpring = false;
-    let showNormal = false;
     let showPull = false;
-    let showGravity = false;
     let showRestoring = false;
-    let showVel = false;
 
     if (!isOsc) {
       showSpring = this.arrowSpring.setVertical(
@@ -713,8 +710,8 @@ export class SpringSeparationScene {
         0.26,
         state.springForceN * forceScale
       );
-      showNormal = this.arrowNormal.setVertical(
-        0.48,
+      this.arrowNormal.setVertical(
+        0.52,
         yAWorld,
         0.26,
         state.normalForceN * forceScale
@@ -727,20 +724,10 @@ export class SpringSeparationScene {
             state.pullForceN * forceScale
           )
         : this.arrowPull.setVertical(0, 0, 0, 0);
-
-      const mgVal = (this.config.massA + this.config.massB) * 10;
-      showGravity = this.arrowGravity.setVertical(
-        0.84,
-        yBWorld + BLOCK_B_H * 0.5,
-        0.16,
-        -mgVal * forceScale
-      );
       this.arrowRestoring.setVertical(0, 0, 0, 0);
-      this.arrowVelocity.setVertical(0, 0, 0, 0);
     } else {
       this.arrowNormal.setVertical(0, 0, 0, 0);
       this.arrowPull.setVertical(0, 0, 0, 0);
-      this.arrowGravity.setVertical(0, 0, 0, 0);
       showSpring = this.arrowSpring.setVertical(
         -0.42,
         yBWorld + BLOCK_B_H * 0.5,
@@ -748,42 +735,54 @@ export class SpringSeparationScene {
         state.springForceN * forceScale
       );
       showRestoring = this.arrowRestoring.setVertical(
-        -0.84,
+        0.56,
         yBWorld + BLOCK_B_H * 0.5,
-        0.18,
+        0.22,
         state.restoringForceN * forceScale
-      );
-      showVel = this.arrowVelocity.setVertical(
-        0.82,
-        yBWorld + BLOCK_B_H * 0.5,
-        0.18,
-        state.vB * velScale
       );
     }
 
-    // Project 3D label anchors (well-separated to prevent any pill overlap)
+    // Project 3D label anchors:
+    // - Reference height markers strictly LEFT of ruler (x = -2.25)
+    // - Key force pills strictly RIGHT at well-separated heights (x = 1.28)
     const cam = this.stage.camera;
     const el = this.container;
 
     const proj = (v: THREE.Vector3, active: boolean): ProjectedPoint =>
       active ? projectWorldToScreen(v, cam, el) : HIDDEN_PT;
 
+    const natAnchor = new THREE.Vector3(-2.25, Y_NATURAL, -0.15);
+    const eqAnchor = new THREE.Vector3(-2.25, yEqWorld, -0.15);
+    const showSepMark =
+      !isOsc &&
+      state.ySep !== null &&
+      Math.abs(state.ySep) > 0.015 &&
+      Math.abs(state.ySep - state.yEq) > 0.025;
     const sepAnchor = new THREE.Vector3(
-      1.32,
-      state.ySep !== null ? physToWorldY(state.ySep) + BLOCK_B_H : Y_NATURAL,
-      0.1
+      -2.25,
+      state.ySep !== null ? physToWorldY(state.ySep) : Y_NATURAL,
+      -0.15
     );
-    const eqAnchor = new THREE.Vector3(-1.82, yEqWorld, -0.15);
-    const natAnchor = new THREE.Vector3(-1.82, Y_NATURAL, -0.15);
+
+    const pullAnchor = new THREE.Vector3(1.28, yAWorld + BLOCK_A_H + 0.34, 0.15);
+    const normalAnchor = new THREE.Vector3(1.28, yBWorld + BLOCK_B_H, 0.15);
+    const springAnchor = new THREE.Vector3(
+      1.28,
+      (Y_SPRING_BASE + yBWorld) * 0.5,
+      0.15
+    );
+    const restoringAnchor = new THREE.Vector3(
+      1.28,
+      yBWorld + BLOCK_B_H * 0.72,
+      0.15
+    );
 
     this.callbacks.onLabels({
-      fSpring: proj(this.arrowSpring.tipWorld, showSpring),
-      fNormal: proj(this.arrowNormal.tipWorld, showNormal),
-      fPull: proj(this.arrowPull.tipWorld, showPull),
-      mg: proj(this.arrowGravity.tipWorld, showGravity),
-      fRestoring: proj(this.arrowRestoring.tipWorld, showRestoring),
-      vel: proj(this.arrowVelocity.tipWorld, showVel),
-      sepRing: proj(sepAnchor, !isOsc && state.ySep !== null),
+      fSpring: proj(springAnchor, showSpring),
+      fNormal: proj(normalAnchor, !isOsc),
+      fPull: proj(pullAnchor, showPull),
+      fRestoring: proj(restoringAnchor, showRestoring),
+      sepMark: proj(sepAnchor, showSepMark),
       eqMark: proj(eqAnchor, Math.abs(yEqWorld - Y_NATURAL) > 0.25),
       natMark: proj(natAnchor, true),
     });
@@ -891,9 +890,14 @@ export class SpringSeparationScene {
       this.config.separationSubMode === 'compress-release'
     ) {
       this.simTime = 0;
+      this.hasFrozenThisCycle = false;
     }
+    this.sepFreezeRemaining = 0;
     this.playing = true;
     const state = evaluateSpringPhysics(this.config, this.simTime);
+    if (state.tSep !== null && this.simTime < state.tSep - 1e-4) {
+      this.hasFrozenThisCycle = false;
+    }
     this.emitTelemetry(state);
   };
 
@@ -915,10 +919,14 @@ export class SpringSeparationScene {
     if (modeChanged) {
       this.simTime = 0;
       this.playing = true;
+      this.sepFreezeRemaining = 0;
+      this.hasFrozenThisCycle = false;
     } else {
       const stateCheck = evaluateSpringPhysics(this.config, this.simTime);
       if (this.simTime > stateCheck.duration) {
         this.simTime = 0;
+        this.sepFreezeRemaining = 0;
+        this.hasFrozenThisCycle = false;
       }
     }
     const state = evaluateSpringPhysics(this.config, this.simTime);
@@ -934,7 +942,9 @@ export class SpringSeparationScene {
     const state = evaluateSpringPhysics(this.config, this.simTime);
     if (!this.playing && this.simTime >= state.duration - 0.01) {
       this.simTime = 0;
+      this.hasFrozenThisCycle = false;
     }
+    this.sepFreezeRemaining = 0;
     this.playing = !this.playing;
     this.emitTelemetry(evaluateSpringPhysics(this.config, this.simTime));
   }
@@ -942,6 +952,10 @@ export class SpringSeparationScene {
   public seek(t: number): void {
     const state = evaluateSpringPhysics(this.config, t);
     this.simTime = state.t;
+    this.sepFreezeRemaining = 0;
+    if (state.tSep !== null && this.simTime < state.tSep - 1e-4) {
+      this.hasFrozenThisCycle = false;
+    }
     this.applyStateToScene(state, 0);
     this.emitTelemetry(state);
   }
@@ -950,6 +964,8 @@ export class SpringSeparationScene {
     const metrics = computeSeparationMetrics(this.config);
     if (metrics.tSep === null) return;
     this.playing = false;
+    this.sepFreezeRemaining = 0;
+    this.hasFrozenThisCycle = true;
     this.simTime = metrics.tSep;
     const state = evaluateSpringPhysics(this.config, this.simTime);
     this.applyStateToScene(state, 0);
@@ -964,6 +980,8 @@ export class SpringSeparationScene {
   public restart(): void {
     this.simTime = 0;
     this.playing = true;
+    this.sepFreezeRemaining = 0;
+    this.hasFrozenThisCycle = false;
     const state = evaluateSpringPhysics(this.config, 0);
     this.applyStateToScene(state, 0);
     this.emitTelemetry(state);
@@ -975,6 +993,7 @@ export class SpringSeparationScene {
       playing: this.playing,
       speed: this.speed,
       isDragging: this.isDragging,
+      isFreezeHighlighting: this.sepFreezeRemaining > 0,
       phaseLabel: getPhaseLabel(this.config, state),
     });
   }
@@ -987,14 +1006,33 @@ export class SpringSeparationScene {
     this.lastFrameMs = nowMs;
 
     if (this.playing && !this.isDragging) {
-      const probe = evaluateSpringPhysics(this.config, this.simTime);
-      this.simTime += dt * this.speed;
-      if (this.simTime >= probe.duration) {
-        if (this.config.mode === 'oscillator') {
-          this.simTime = this.simTime % probe.duration;
+      if (this.sepFreezeRemaining > 0) {
+        this.sepFreezeRemaining = Math.max(0, this.sepFreezeRemaining - dt);
+      } else {
+        const prevT = this.simTime;
+        const probe = evaluateSpringPhysics(this.config, this.simTime);
+        const nextT = this.simTime + dt * this.speed;
+
+        if (
+          this.config.mode === 'separation' &&
+          probe.tSep !== null &&
+          !this.hasFrozenThisCycle &&
+          prevT < probe.tSep &&
+          nextT >= probe.tSep
+        ) {
+          this.simTime = probe.tSep;
+          this.sepFreezeRemaining = 1.0;
+          this.hasFrozenThisCycle = true;
         } else {
-          // Loop smoothly after a brief pause at end, or loop cleanly
-          this.simTime = 0;
+          this.simTime = nextT;
+          if (this.simTime >= probe.duration) {
+            if (this.config.mode === 'oscillator') {
+              this.simTime = this.simTime % probe.duration;
+            } else {
+              this.simTime = 0;
+              this.hasFrozenThisCycle = false;
+            }
+          }
         }
       }
     }
@@ -1027,9 +1065,7 @@ export class SpringSeparationScene {
     this.arrowSpring.dispose();
     this.arrowNormal.dispose();
     this.arrowPull.dispose();
-    this.arrowGravity.dispose();
     this.arrowRestoring.dispose();
-    this.arrowVelocity.dispose();
 
     this.cameraRig.dispose();
     this.stage.dispose();
