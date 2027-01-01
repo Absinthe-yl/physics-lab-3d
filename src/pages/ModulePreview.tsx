@@ -2316,6 +2316,252 @@ export const ModulePreview: React.FC<ModulePreviewProps> = ({
     );
   }
 
+  if (moduleId === 'newton-second-law-lab') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="nslBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#nslBg)" />
+        <g stroke="#cbd5e1" strokeOpacity="0.45" strokeWidth="0.75">
+          <line x1="0" y1="186" x2="400" y2="186" />
+          <line x1="80" y1="186" x2="54" y2="230" />
+          <line x1="200" y1="186" x2="200" y2="230" />
+          <line x1="320" y1="186" x2="346" y2="230" />
+        </g>
+        {/* Base & leveling wedge block under left end */}
+        <rect x="40" y="180" width="290" height="8" rx="3" fill="#2b323d" />
+        <polygon points="56,180 96,180 96,158" fill="#d97706" stroke="#92400e" strokeWidth="1" />
+        {/* Tilted long wooden track */}
+        <g transform="rotate(3.5 314 148)">
+          <rect x="52" y="144" width="262" height="12" rx="2.5" fill="#e6d9be" stroke="#b8a07a" strokeWidth="1.2" />
+          {/* Ticker timer on left */}
+          <rect x="60" y="120" width="28" height="24" rx="3" fill="#334155" />
+          <circle cx="74" cy="128" r="3" fill="#ef4444" />
+          {/* Paper tape with expanding dots */}
+          <rect x="88" y="132" width="110" height="5" fill="#ffffff" stroke="#cbd5e1" strokeWidth="0.6" />
+          {[96, 106, 120, 138, 160, 186].map((dx) => (
+            <circle key={dx} cx={dx} cy="134.5" r="1.5" fill="#e11d48" />
+          ))}
+          {/* Blue lab cart with weights */}
+          <rect x="196" y="118" width="48" height="20" rx="4" fill="#2563eb" />
+          <rect x="208" y="110" width="24" height="8" rx="1.5" fill="#94a3b8" stroke="#475569" strokeWidth="0.8" />
+          <circle cx="207" cy="140" r="5" fill="#0f172a" />
+          <circle cx="233" cy="140" r="5" fill="#0f172a" />
+        </g>
+        {/* Right pulley, string & hanging slotted weights */}
+        <circle cx="322" cy="142" r="9" fill="#e2e8f0" stroke="#475569" strokeWidth="2" />
+        <line x1="244" y1="130" x2="322" y2="133" stroke="#475569" strokeWidth="1.6" />
+        <line x1="331" y1="142" x2="331" y2="182" stroke="#475569" strokeWidth="1.6" />
+        <rect x="321" y="182" width="20" height="14" rx="2" fill="#94a3b8" stroke="#475569" strokeWidth="1" />
+        {/* Mini a-F inset showing linear vs bent tail */}
+        <rect x="128" y="24" width="136" height="66" rx="8" fill="#ffffff" fillOpacity="0.86" stroke="#cbd5e1" strokeWidth="1.1" />
+        <line x1="144" y1="78" x2="250" y2="78" stroke="#64748b" strokeWidth="1.2" />
+        <line x1="144" y1="34" x2="144" y2="78" stroke="#64748b" strokeWidth="1.2" />
+        <line x1="144" y1="78" x2="242" y2="34" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="4 3" />
+        <path d="M 144 78 Q 198 54 244 48" fill="none" stroke="#2563eb" strokeWidth="2.3" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'mechanical-energy-conservation') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="mecBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#mecBg)" />
+        {/* Base & iron retort stand */}
+        <rect x="76" y="180" width="248" height="10" rx="3" fill="#eae7df" stroke="#d5cfc2" strokeWidth="0.9" />
+        <rect x="72" y="188" width="256" height="5" rx="2.5" fill="#2b323d" />
+        <rect x="116" y="34" width="8" height="146" rx="2" fill="#475569" />
+        <rect x="116" y="42" width="76" height="7" rx="2" fill="#334155" />
+        {/* Vertical ticker timer at top */}
+        <rect x="168" y="34" width="32" height="24" rx="3" fill="#1e293b" />
+        <circle cx="192" cy="42" r="2.6" fill="#22c55e" />
+        {/* Falling paper tape with accelerating dot spacing */}
+        <rect x="180" y="58" width="8" height="84" fill="#ffffff" stroke="#cbd5e1" strokeWidth="0.8" />
+        {[64, 70, 80, 94, 114, 136].map((y) => (
+          <circle key={y} cx="184" cy={y} r="1.7" fill="#e11d48" />
+        ))}
+        {/* Heavy brass/steel cylindrical bob */}
+        <rect x="172" y="142" width="24" height="28" rx="4" fill="#d97706" stroke="#92400e" strokeWidth="1.2" />
+        <rect x="164" y="174" width="40" height="6" rx="2" fill="#94a3b8" />
+        {/* Vertical ruler */}
+        <rect x="218" y="42" width="14" height="138" rx="2" fill="#ffffff" stroke="#94a3b8" strokeWidth="1" />
+        {[54, 74, 94, 114, 134, 154, 170].map((y) => (
+          <line key={y} x1="218" y1={y} x2="226" y2={y} stroke="#475569" strokeWidth="1.1" />
+        ))}
+        {/* Energy comparison bars (Delta Ep vs Delta Ek) */}
+        <rect x="254" y="54" width="84" height="106" rx="8" fill="#ffffff" fillOpacity="0.84" stroke="#cbd5e1" strokeWidth="1.1" />
+        <rect x="272" y="72" width="18" height="72" rx="3" fill="#2563eb" />
+        <rect x="302" y="78" width="18" height="66" rx="3" fill="#10b981" />
+        <line x1="264" y1="144" x2="328" y2="144" stroke="#64748b" strokeWidth="1.2" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'multimeter-ohmmeter') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="moBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#moBg)" />
+        {/* Multimeter body (MF-47 style) */}
+        <rect x="78" y="28" width="148" height="174" rx="12" fill="#1e293b" stroke="#0f172a" strokeWidth="2" />
+        {/* White meter dial window */}
+        <rect x="90" y="40" width="124" height="66" rx="6" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.2" />
+        {/* Non-linear Ohm scale arc & optimal mid-zone highlight */}
+        <path d="M 104 92 A 54 54 0 0 1 200 92" fill="none" stroke="#334155" strokeWidth="2" />
+        <path d="M 124 62 A 54 54 0 0 1 180 62" fill="none" stroke="#10b981" strokeWidth="4.5" strokeOpacity="0.45" />
+        {/* Center needle pointing at mid-resistance */}
+        <line x1="152" y1="100" x2="152" y2="50" stroke="#e11d48" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="152" cy="100" r="4.5" fill="#334155" />
+        {/* Range selector knob & Ohm zero-adj knob */}
+        <circle cx="152" cy="148" r="24" fill="#334155" stroke="#64748b" strokeWidth="1.6" />
+        <line x1="152" y1="148" x2="168" y2="136" stroke="#f8fafc" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="198" cy="126" r="10" fill="#475569" stroke="#cbd5e1" strokeWidth="1.2" />
+        {/* Red (+) and Black (-) jacks & smooth leads to Rx resistor */}
+        <circle cx="106" cy="184" r="5.5" fill="#dc2626" />
+        <circle cx="128" cy="184" r="5.5" fill="#0f172a" stroke="#64748b" strokeWidth="1.2" />
+        <path d="M 106 184 C 106 212, 266 212, 274 146" fill="none" stroke="#dc2626" strokeWidth="2.4" />
+        <path d="M 128 184 C 128 202, 330 202, 334 146" fill="none" stroke="#1e293b" strokeWidth="2.4" />
+        {/* Unknown resistor Rx block on right */}
+        <rect x="266" y="114" width="76" height="32" rx="6" fill="#fef3c7" stroke="#b45309" strokeWidth="1.6" />
+        <rect x="282" y="114" width="6" height="32" fill="#dc2626" />
+        <rect x="296" y="114" width="6" height="32" fill="#2563eb" />
+        <rect x="310" y="114" width="6" height="32" fill="#16a34a" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'capacitor-charge-discharge') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="ccdBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#ccdBg)" />
+        {/* Clean planar zero-crossing RC circuit */}
+        <path d="M 66 74 L 66 172 L 222 172 L 222 74" fill="none" stroke="#334155" strokeWidth="2.4" strokeLinejoin="round" />
+        <path d="M 66 74 L 128 74 M 162 74 L 222 74" fill="none" stroke="#dc2626" strokeWidth="2.4" />
+        <path d="M 145 104 L 145 172" fill="none" stroke="#2563eb" strokeWidth="2.2" />
+        {/* DC Source E on left */}
+        <rect x="46" y="104" width="40" height="36" rx="5" fill="#1e293b" />
+        <line x1="58" y1="116" x2="74" y2="116" stroke="#ef4444" strokeWidth="2.6" />
+        <line x1="62" y1="128" x2="70" y2="128" stroke="#60a5fa" strokeWidth="2.2" />
+        {/* SPDT Switch S */}
+        <circle cx="128" cy="74" r="4" fill="#d97706" />
+        <circle cx="162" cy="74" r="4" fill="#d97706" />
+        <circle cx="145" cy="104" r="4" fill="#d97706" />
+        <line x1="162" y1="74" x2="132" y2="62" stroke="#f59e0b" strokeWidth="3" strokeLinecap="round" />
+        {/* Transparent parallel-plate capacitor C */}
+        <rect x="200" y="96" width="44" height="52" rx="6" fill="#bae6fd" fillOpacity="0.4" stroke="#0284c7" strokeWidth="1.6" />
+        <line x1="208" y1="114" x2="236" y2="114" stroke="#dc2626" strokeWidth="3.2" />
+        <line x1="208" y1="130" x2="236" y2="130" stroke="#2563eb" strokeWidth="3.2" />
+        {/* I-t exponential curve inset with shaded charge/discharge areas */}
+        <rect x="262" y="42" width="112" height="142" rx="10" fill="#ffffff" fillOpacity="0.88" stroke="#cbd5e1" strokeWidth="1.2" />
+        <line x1="274" y1="114" x2="364" y2="114" stroke="#64748b" strokeWidth="1.3" />
+        <line x1="274" y1="54" x2="274" y2="172" stroke="#64748b" strokeWidth="1.3" />
+        {/* Positive charging shaded area */}
+        <path d="M 274 114 L 274 62 Q 290 108 318 114 Z" fill="#2563eb" fillOpacity="0.22" />
+        <path d="M 274 62 Q 290 108 318 114" fill="none" stroke="#2563eb" strokeWidth="2.2" />
+        {/* Negative discharging shaded area */}
+        <path d="M 318 114 L 318 164 Q 334 120 362 114 Z" fill="#e11d48" fillOpacity="0.22" />
+        <path d="M 318 164 Q 334 120 362 114" fill="none" stroke="#e11d48" strokeWidth="2.2" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'oil-film-molecule') {
+    return (
+      <svg
+        viewBox="0 0 400 230"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="ofmBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#ofmBg)" />
+        {/* Shallow water tray with powder surface */}
+        <rect x="64" y="54" width="184" height="136" rx="10" fill="#e2e8f0" stroke="#64748b" strokeWidth="2" />
+        <rect x="74" y="64" width="164" height="116" rx="5" fill="#f8fafc" />
+        {/* Spread oleic acid monolayer shape pushing back white powder */}
+        <path
+          d="M 114 102 C 122 78, 168 74, 192 92 C 216 110, 212 146, 184 158 C 156 170, 118 162, 108 140 C 102 126, 108 114, 114 102 Z"
+          fill="#38bdf8"
+          fillOpacity="0.34"
+          stroke="#0284c7"
+          strokeWidth="2.2"
+        />
+        {/* 1 cm x 1 cm glass coordinate grid overlay */}
+        <g stroke="#0f172a" strokeOpacity="0.22" strokeWidth="0.9">
+          {[94, 114, 134, 154, 174, 194, 214].map((x) => (
+            <line key={`gx-${x}`} x1={x} y1="64" x2={x} y2="180" />
+          ))}
+          {[84, 104, 124, 144, 164].map((y) => (
+            <line key={`gy-${y}`} x1="74" y1={y} x2="238" y2={y} />
+          ))}
+        </g>
+        {/* Counted >= 0.5 grid cells highlighted in emerald */}
+        <g fill="#10b981" fillOpacity="0.26">
+          <rect x="134" y="84" width="20" height="20" />
+          <rect x="154" y="84" width="20" height="20" />
+          <rect x="114" y="104" width="20" height="20" />
+          <rect x="134" y="104" width="20" height="20" />
+          <rect x="154" y="104" width="20" height="20" />
+          <rect x="174" y="104" width="20" height="20" />
+          <rect x="134" y="124" width="20" height="20" />
+          <rect x="154" y="124" width="20" height="20" />
+          <rect x="174" y="124" width="20" height="20" />
+        </g>
+        {/* Dropper above tray */}
+        <path d="M 152 16 L 160 16 L 158 42 L 154 42 Z" fill="#64748b" />
+        <circle cx="156" cy="50" r="3" fill="#f59e0b" />
+        {/* Microscopic monolayer spheres inset on right */}
+        <rect x="268" y="72" width="84" height="98" rx="10" fill="#ffffff" fillOpacity="0.88" stroke="#cbd5e1" strokeWidth="1.2" />
+        <rect x="276" y="132" width="68" height="26" rx="3" fill="#bae6fd" fillOpacity="0.5" />
+        {[286, 302, 318, 334].map((cx) => (
+          <circle key={cx} cx={cx} cy="122" r="7.5" fill="#f59e0b" stroke="#b45309" strokeWidth="1.2" />
+        ))}
+        <line x1="280" y1="108" x2="340" y2="108" stroke="#0f766e" strokeWidth="1.4" strokeDasharray="3 2" />
+      </svg>
+    );
+  }
+
   if (moduleId === '2026-t8-jm01-heart-prism') {
     return (
       <svg
@@ -2389,6 +2635,51 @@ export const ModulePreview: React.FC<ModulePreviewProps> = ({
         <rect x="74" y="34" width="22" height="22" fill="none" stroke="#d97706" strokeWidth="2.6" />
         <rect x="260" y="122" width="22" height="22" fill="#fef3c7" fillOpacity="0.5" stroke="#d97706" strokeWidth="2.8" />
         <circle cx="252" cy="188" r="4.5" fill="#e11d48" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'battery-emf-internal-resistance') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <rect width="400" height="230" fill="#eef2f7" />
+        <rect x="46" y="48" width="166" height="134" rx="8" fill="#ffffff" fillOpacity="0.82" stroke="#cbd5e1" strokeWidth="1.5" />
+        <rect x="66" y="68" width="44" height="22" rx="4" fill="#d97706" />
+        <circle cx="152" cy="79" r="16" fill="#ffffff" stroke="#2563eb" strokeWidth="2.2" />
+        <text x="152" y="84" textAnchor="middle" fontSize="13" fontWeight="700" fill="#2563eb">A</text>
+        <circle cx="186" cy="144" r="16" fill="#ffffff" stroke="#dc2626" strokeWidth="2.2" />
+        <text x="186" y="149" textAnchor="middle" fontSize="13" fontWeight="700" fill="#dc2626">V</text>
+        <rect x="72" y="138" width="76" height="14" rx="3" fill="#64748b" />
+        <rect x="96" y="131" width="16" height="12" rx="2" fill="#2563eb" />
+        {/* U-I comparison graph on right */}
+        <line x1="242" y1="54" x2="242" y2="178" stroke="#64748b" strokeWidth="1.8" />
+        <line x1="242" y1="178" x2="362" y2="178" stroke="#64748b" strokeWidth="1.8" />
+        <line x1="242" y1="74" x2="346" y2="178" stroke="#64748b" strokeWidth="1.8" strokeDasharray="4 3" />
+        <line x1="242" y1="92" x2="346" y2="178" stroke="#2563eb" strokeWidth="2.6" />
+        <circle cx="294" cy="135" r="4.5" fill="#ef4444" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'air-track-newton-law') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <rect width="400" height="230" fill="#eef2f7" />
+        {/* Air track rail */}
+        <rect x="44" y="132" width="278" height="14" rx="2" fill="#cbd5e1" stroke="#64748b" strokeWidth="1.4" />
+        <rect x="82" y="146" width="12" height="44" fill="#475569" />
+        <rect x="272" y="146" width="12" height="44" fill="#475569" />
+        {/* Glider with shade strip */}
+        <rect x="92" y="114" width="38" height="18" rx="3" fill="#2563eb" />
+        <rect x="108" y="96" width="6" height="18" fill="#0f172a" />
+        {/* Two photogates */}
+        <rect x="164" y="88" width="10" height="44" rx="2" fill="#0f766e" />
+        <rect x="242" y="88" width="10" height="44" rx="2" fill="#7c3aed" />
+        {/* Pulley & hanging weight */}
+        <circle cx="328" cy="128" r="8" fill="#334155" />
+        <line x1="130" y1="122" x2="328" y2="122" stroke="#334155" strokeWidth="1.5" />
+        <line x1="334" y1="128" x2="334" y2="174" stroke="#334155" strokeWidth="1.5" />
+        <rect x="324" y="174" width="20" height="22" rx="3" fill="#d97706" />
       </svg>
     );
   }

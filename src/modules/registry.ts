@@ -7,6 +7,8 @@ import { jiangxiSpringConveyorModule } from './exams/2026-jiangxi-spring-conveyo
 import { t8Jm01FrameBounceModule } from './exams/2026-t8-jm01-frame-bounce';
 import { t8Jm01HeartPrismModule } from './exams/2026-t8-jm01-heart-prism';
 import { acGeneratorModule } from './experiments/ac-generator';
+import { airTrackNewtonLawModule } from './experiments/air-track-newton-law';
+import { batteryEmfInternalResistanceModule } from './experiments/battery-emf-internal-resistance';
 import { binaryStarModule } from './experiments/binary-star';
 import { blockPlankModule } from './experiments/block-plank';
 import { boatRecoilModule } from './experiments/boat-recoil';
@@ -15,6 +17,7 @@ import { brickClampingModule } from './experiments/brick-clamping';
 import { bulletBlockRampModule } from './experiments/bullet-block-ramp';
 import { bungeeElasticCordModule } from './experiments/bungee-elastic-cord';
 import { caliperMicrometerModule } from './experiments/caliper-micrometer';
+import { capacitorChargeDischargeModule } from './experiments/capacitor-charge-discharge';
 import { capacitorDynamicsModule } from './experiments/capacitor-dynamics';
 import { circuitMeasurementModule } from './experiments/circuit-measurement';
 import { collisionLabModule } from './experiments/collision-lab';
@@ -40,10 +43,14 @@ import { linkedRodProjectileModule } from './experiments/linked-rod-projectile';
 import { locomotiveStartupModule } from './experiments/locomotive-startup';
 import { magneticDynamicCircleModule } from './experiments/magnetic-dynamic-circle';
 import { magneticFocusingModule } from './experiments/magnetic-focusing';
+import { mechanicalEnergyConservationModule } from './experiments/mechanical-energy-conservation';
 import { mercuryUTubeModule } from './experiments/mercury-u-tube';
 import { molecularForceModule } from './experiments/molecular-force';
+import { multimeterOhmmeterModule } from './experiments/multimeter-ohmmeter';
+import { newtonSecondLawLabModule } from './experiments/newton-second-law-lab';
 import { newtonsRingsModule } from './experiments/newtons-rings';
 import { nuclearFissionFusionModule } from './experiments/nuclear-fission-fusion';
+import { oilFilmMoleculeModule } from './experiments/oil-film-molecule';
 import { opticalDiffractionModule } from './experiments/optical-diffraction';
 import { oscilloscopeTubeModule } from './experiments/oscilloscope-tube';
 import { overweightWeightlessModule } from './experiments/overweight-weightless';
@@ -77,6 +84,9 @@ import { wireframeMagneticFieldModule } from './experiments/wireframe-magnetic-f
  */
 export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   // 力学
+  airTrackNewtonLawModule,
+  newtonSecondLawLabModule,
+  mechanicalEnergyConservationModule,
   kinematicsPursuitModule,
   riverCrossingPulleyModule,
   springSeparationModule,
@@ -109,6 +119,9 @@ export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   turntableBowlBlocksModule,
   parallelogramForceLawModule,
   // 电磁学
+  batteryEmfInternalResistanceModule,
+  multimeterOhmmeterModule,
+  capacitorChargeDischargeModule,
   cyclotronMassSpecModule,
   transformerTransmissionModule,
   crossedFieldCycloidModule,
@@ -127,6 +140,7 @@ export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   selfInductionBulbModule,
   circuitMeasurementModule,
   // 热学
+  oilFilmMoleculeModule,
   mercuryUTubeModule,
   idealGasCycleModule,
   molecularForceModule,

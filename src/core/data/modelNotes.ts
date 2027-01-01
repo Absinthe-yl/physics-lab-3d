@@ -1788,6 +1788,186 @@ export const DEFAULT_MODEL_NOTES: Record<string, PhysicsNoteItem[]> = {
         '远离观察者时后方波长拉长，接收频率 fB = v f₀ / (v + vs) 降低，波源固有频率 f₀ 不变',
     },
   ],
+  'newton-second-law-lab': [
+    {
+      id: 'nsl-1',
+      kind: 'conclusion',
+      title: '平衡摩擦力与图像截距',
+      body:
+        '平衡摩擦力时不挂槽码，垫高木板使 tanθ = μ，让小车拖着纸带匀速运动\n' +
+        '未平衡或倾角偏小时 a - F 图像有横轴正截距；平衡过度时出现纵轴正截距',
+    },
+    {
+      id: 'nsl-2',
+      kind: 'formula',
+      title: '槽码过重与末端弯曲',
+      body:
+        '系统精确加速度 a = mg / (M + m)，细绳真实拉力 T = Mmg / (M + m)\n' +
+        '只有满足 m ≪ M 时才能近似 T ≈ mg；m 接近 M 时 a - mg 图像末端向下弯曲',
+    },
+    {
+      id: 'nsl-3',
+      kind: 'note',
+      title: '纸带逐差法求加速度',
+      body:
+        '打点计时器频率 50 Hz，每 5 个间隔取计数点则 T = 0.10 s，相邻位移差 Δx = aT²\n' +
+        '用逐差法 a = [(x₃ + x₄) - (x₁ + x₂)] / 4T² 计算加速度，可减小偶然误差',
+    },
+  ],
+  'mechanical-energy-conservation': [
+    {
+      id: 'mec-1',
+      kind: 'conclusion',
+      title: 'ΔEp 略大于 ΔEk',
+      body:
+        '重锤下落时需克服空气阻力与纸带摩擦做功，部分势能转化为内能，故总有 ΔEp 略大于 ΔEk\n' +
+        '选用质量大、体积小的金属重锤并保持纸带竖直，可有效减小系统误差',
+    },
+    {
+      id: 'mec-2',
+      kind: 'formula',
+      title: '平均速度法求瞬时速度',
+      body:
+        '必须用纸带数据 vₙ = (hₙ₊₁ - hₙ₋₁) / (2T) 计算瞬时速度\n' +
+        '严禁直接套用 v = gt 或 v² = 2gh，否则相当于默认守恒陷入循环论证',
+    },
+    {
+      id: 'mec-3',
+      kind: 'note',
+      title: '½v² - h 图像斜率含义',
+      body:
+        '由 mgh = ½mv² 消去质量 m，实验无需天平测重锤质量\n' +
+        '½v² - h 图像为过原点的倾斜直线，斜率即为实测加速度 g测 = g - f/m',
+    },
+  ],
+  'multimeter-ohmmeter': [
+    {
+      id: 'mo-1',
+      kind: 'formula',
+      title: '欧姆表原理与中值电阻',
+      body:
+        '闭合电路欧姆定律 I = E / (R内 + Rx)，短接满偏时 Ig = E / R内\n' +
+        '指针半偏 (I = Ig / 2) 时 Rx = R内 = R中，中央刻度 15 乘倍率即为中值电阻',
+    },
+    {
+      id: 'mo-2',
+      kind: 'conclusion',
+      title: '刻度非均匀与换挡调零',
+      body:
+        '欧姆刻度左 ∞ 右 0、左密右疏，中央 1/3 至 2/3 区域读数最准\n' +
+        '偏角过小换大倍率挡，偏角过大换小倍率挡，每次换挡后都必须短接重新欧姆调零',
+    },
+    {
+      id: 'mo-3',
+      kind: 'note',
+      title: '表笔极性与电流红进黑出',
+      body:
+        '欧姆挡内部电池正极接黑表笔 (− 孔)、负极接红表笔 (+ 孔)，外电路电流黑出红进\n' +
+        '电池用久电动势 E 减小，重新调零后 R内 变小，测同一电阻偏角变小、读数偏大',
+    },
+  ],
+  'capacitor-charge-discharge': [
+    {
+      id: 'ccd-1',
+      kind: 'conclusion',
+      title: '充放电电流瞬间反向',
+      body:
+        '开关由充电(1)打向放电(2)瞬间，极板电压 Uc 不能突变，但电流 I 立刻反向突变为 -Uc / R\n' +
+        '双向电流表指针迅速越过零刻度向反方向偏转，随后按指数规律衰减至零',
+    },
+    {
+      id: 'ccd-2',
+      kind: 'formula',
+      title: 'I - t 面积求电荷量与电容',
+      body:
+        'I - t 图像与时间轴围成的面积等于充入或放出的总电荷量 Q = ∫I dt，可用数格子法估算\n' +
+        '结合满充电压 Uc，即可由定义式 C = Q / Uc 算出待测电容器的电容值',
+    },
+    {
+      id: 'ccd-3',
+      kind: 'note',
+      title: '时间常数决定充放快慢',
+      body:
+        'RC 电路充放电快慢由时间常数 τ = RC 决定，R 或 C 越大衰减越平缓\n' +
+        '无论 R 取何值，满充总电量 Q = CE 只由电动势 E 和电容 C 决定，充放电面积相等',
+    },
+  ],
+  'oil-film-molecule': [
+    {
+      id: 'ofm-1',
+      kind: 'conclusion',
+      title: '单分子层理想化模型',
+      body:
+        '将油酸分子视为紧挨排列的球体并忽略分子间隙，油酸在水面充分散开成单分子层\n' +
+        '由此可得油酸分子直径 d = V纯 / S，真实结果落在 10⁻¹⁰ m 数量级',
+    },
+    {
+      id: 'ofm-2',
+      kind: 'formula',
+      title: '纯油酸体积与数格法',
+      body:
+        '1 滴纯油酸体积 V纯 = c × (1 mL / N)，代入计算务必先统一换算为 m³\n' +
+        '数 1 cm × 1 cm 坐标方格求面积 S 时，占格大于等于半格算 1 格，不足半格舍去',
+    },
+    {
+      id: 'ofm-3',
+      kind: 'note',
+      title: '高考常见误差判断',
+      body:
+        '痱子粉撒太厚或油膜未充分散开，使测得面积 S 偏小，算出的 d 偏大\n' +
+        '溶液久置酒精挥发导致实际浓度偏高，油膜面积 S 偏大，按标称 V纯 算出的 d 偏小',
+    },
+  ],
+  'battery-emf-internal-resistance': [
+    {
+      id: 'emf-1',
+      kind: 'conclusion',
+      title: '内外接系统误差对比',
+      body:
+        '相对电源外接法（电压表直接测路端电压）：误差来自电压表分流，导致 E测 < E真、r测 < r真，但短路电流准确\n' +
+        '相对电源内接法（电流表与电源串联）：误差来自电流表分压，导致 E测 = E真、r测 = r真 + RA > r真',
+    },
+    {
+      id: 'emf-2',
+      kind: 'formula',
+      title: '伏安法与安阻法直线方程',
+      body:
+        '伏安法：U = E - Ir，纵截距为 E，斜率绝对值 |k| = r（纵轴不从 0 起步时须用 ΔU / ΔI 求 r）\n' +
+        '安阻法：1/I = (1/E) R + (r + RA)/E，斜率为 1/E（无系统误差），截距含 RA',
+    },
+    {
+      id: 'emf-3',
+      kind: 'note',
+      title: '新旧干电池选型考法',
+      body:
+        '优先选用旧干电池（内阻较大），否则路端电压变化极小，U-I 图线几乎水平且纵轴必须截断起点',
+    },
+  ],
+  'air-track-newton-law': [
+    {
+      id: 'atn-1',
+      kind: 'conclusion',
+      title: '调水平与 m ≪ M 弯曲本质',
+      body:
+        '不挂钩码轻推滑块，两光电门遮光时间 Δt₁ = Δt₂ 即表明气垫导轨已调水平\n' +
+        '真实绳拉力 T = Mmg / (M + m) < mg，当钩码质量 m 增大到不再远小于 M 时，a-mg 图像明显向下弯曲',
+    },
+    {
+      id: 'atn-2',
+      kind: 'formula',
+      title: '光电门瞬时速度与加速度',
+      body:
+        '遮光片通过光电门平均速度近似瞬时速度：v₁ = d / Δt₁，v₂ = d / Δt₂\n' +
+        '匀加速直线运动：a = (v₂² - v₁²) / (2x)，遮光片宽度 d 越窄测速越精确',
+    },
+    {
+      id: 'atn-3',
+      kind: 'note',
+      title: '消除弯曲的高考改进法',
+      body:
+        '若在滑块端加装力传感器直接读出绳拉力 T，或把滑块与钩码作为整体（保持 M + m 总质量不变），则无需满足 m ≪ M',
+    },
+  ],
 };
 
 export function getDefaultNotesForModule(moduleId: string): PhysicsNoteItem[] {
