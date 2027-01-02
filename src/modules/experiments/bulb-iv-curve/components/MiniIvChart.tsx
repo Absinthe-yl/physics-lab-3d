@@ -12,12 +12,14 @@ interface MiniIvChartProps {
   config: BulbIvConfig;
   telemetry: BulbIvTelemetry;
   recordedPoints: IvDataPoint[];
+  inline?: boolean;
 }
 
 export const MiniIvChart: React.FC<MiniIvChartProps> = ({
   config,
   telemetry,
   recordedPoints,
+  inline = false,
 }) => {
   const maxU = Math.max(4.5, Math.ceil(config.emfV * 2) / 2);
   const maxI = 0.38;
@@ -61,7 +63,13 @@ export const MiniIvChart: React.FC<MiniIvChartProps> = ({
   const isLimiter = config.wiringMode === 'limiter';
 
   return (
-    <div className="liquid-glass hidden sm:block fixed left-6 top-[72px] z-20 w-[256px] rounded-[22px] p-3.5 text-slate-900">
+    <div
+      className={
+        inline
+          ? 'liquid-glass pointer-events-auto hidden sm:block w-[232px] rounded-[22px] p-3 text-slate-900'
+          : 'liquid-glass hidden sm:block fixed left-6 top-[72px] z-20 w-[256px] rounded-[22px] p-3.5 text-slate-900'
+      }
+    >
       <div className="mb-1.5 flex items-center justify-between">
         <span className="text-[12px] font-semibold tracking-tight text-slate-800">
           伏安特性曲线 I - U

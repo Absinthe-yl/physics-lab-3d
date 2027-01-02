@@ -529,3 +529,118 @@ export const TransformerTransmissionSchematic: React.FC<{
     </text>
   </svg>
 );
+
+/** 8. 描绘小电珠的伏安特性曲线 (bulb-iv-curve) */
+export const BulbIvSchematic: React.FC<{
+  wiringMode: 'divider' | 'limiter';
+  wiperPos: number;
+  bulbGlow?: number;
+}> = ({ wiringMode, wiperPos, bulbGlow = 0 }) => {
+  const isDivider = wiringMode === 'divider';
+  const clamped = Math.max(0, Math.min(1, wiperPos));
+  const px = 78 + clamped * 64;
+  const glowOpacity = Math.max(0, Math.min(0.45, bulbGlow * 0.45));
+
+  return (
+    <svg viewBox="0 0 220 132" className="w-full h-auto block" aria-hidden="true">
+      {/* Measurement branch: left rail -> Bulb L -> Ammeter A -> right rail -> wiper bus -> P */}
+      <path
+        d={`M 36 112 L 36 40 L 76 40 M 96 40 L 128 40 M 149 40 L 184 40 L 184 62 L ${px.toFixed(1)} 62 L ${px.toFixed(1)} 72`}
+        fill="none"
+        stroke={INK}
+        strokeWidth="1.5"
+      />
+
+      {/* Voltmeter V strictly across Bulb L (电流表外接) */}
+      <path
+        d="M 58 40 L 58 14 L 75 14 M 97 14 L 114 14 L 114 40"
+        fill="none"
+        stroke={BLUE}
+        strokeWidth="1.4"
+      />
+      <circle cx={58} cy={40} r="2.2" fill={BLUE} />
+      <circle cx={114} cy={40} r="2.2" fill={BLUE} />
+      <MeterCircle cx={86} cy={14} letter="V" color={BLUE} />
+
+      {/* Bulb symbol ⊗ */}
+      <circle
+        cx={86}
+        cy={40}
+        r="10"
+        fill={glowOpacity > 0.02 ? `rgba(251, 146, 60, ${glowOpacity.toFixed(2)})` : '#ffffff'}
+        stroke={AMBER}
+        strokeWidth="1.6"
+      />
+      <line x1={79.2} y1={33.2} x2={92.8} y2={46.8} stroke={AMBER} strokeWidth="1.4" />
+      <line x1={92.8} y1={33.2} x2={79.2} y2={46.8} stroke={AMBER} strokeWidth="1.4" />
+      <text x={86} y={59} fontSize="8" fontWeight="700" fill={AMBER} textAnchor="middle">
+        L
+      </text>
+
+      {/* Ammeter A */}
+      <MeterCircle cx={138.5} cy={40} letter="A" color={RED} />
+
+      {/* Rheostat R horizontal body */}
+      <rect x={72} y={76} width={76} height={12} fill="#ffffff" stroke={INK} strokeWidth="1.5" />
+      <text x={110} y={98} fontSize="8" fontWeight="600" fill={INK} textAnchor="middle">
+        R
+      </text>
+
+      {/* Wiper P arrow pointing onto rheostat */}
+      <polygon
+        points={`${px.toFixed(1)},76 ${(px - 3.5).toFixed(1)},70 ${(px + 3.5).toFixed(1)},70`}
+        fill={BLUE}
+      />
+      <text
+        x={px}
+        y={58}
+        fontSize="8"
+        fontWeight="700"
+        fill={BLUE}
+        textAnchor="middle"
+      >
+        P
+      </text>
+
+      {/* Rheostat left end a: connected to left rail ONLY in 分压接法 */}
+      {isDivider ? (
+        <g>
+          <line x1={36} y1={82} x2={72} y2={82} stroke={INK} strokeWidth="1.5" />
+          <circle cx={36} cy={82} r="2.2" fill={INK} />
+          <text x={63} y={78} fontSize="7.5" fontWeight="600" fill={INK} textAnchor="middle">
+            a
+          </text>
+        </g>
+      ) : (
+        <g>
+          <line x1={62} y1={82} x2={72} y2={82} stroke="#94a3b8" strokeWidth="1.3" strokeDasharray="2 2" />
+          <circle cx={61} cy={82} r="1.8" fill="none" stroke="#94a3b8" strokeWidth="1.2" />
+        </g>
+      )}
+
+      {/* Rheostat right end b connected to right power rail */}
+      <path
+        d="M 148 82 L 184 82 L 184 112 L 144 112 M 120 112 L 94 112 M 86 112 L 36 112"
+        fill="none"
+        stroke={INK}
+        strokeWidth="1.5"
+      />
+      <text x={156} y={78} fontSize="7.5" fontWeight="600" fill={INK} textAnchor="middle">
+        b
+      </text>
+
+      {/* Horizontal Battery E on bottom rail (- on left at x=86, + on right at x=94) */}
+      <line x1={86} y1={106} x2={86} y2={118} stroke={INK} strokeWidth="2.8" />
+      <line x1={94} y1={102} x2={94} y2={122} stroke={INK} strokeWidth="1.6" />
+      <text x={99} y={107} fontSize="8" fontWeight="700" fill={RED}>
+        +
+      </text>
+      <text x={90} y={129} fontSize="8" fontWeight="600" fill={INK} textAnchor="middle">
+        E
+      </text>
+
+      {/* Closed switch S on bottom right */}
+      <SwitchH x1={120} x2={144} y={112} closed={true} />
+    </svg>
+  );
+};

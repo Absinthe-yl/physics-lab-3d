@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { applyProjectedStyle } from '../../../core/three/projection';
 import { BottomStageBar } from '../../../core/ui/BottomStageBar';
+import { CircuitSchematicCard } from '../../../core/ui/CircuitSchematicCard';
+import { BulbIvSchematic } from '../../../core/ui/CircuitSchematics';
 import { NotesSheet } from '../../../core/ui/NotesSheet';
 import { BulbIvLabels, BulbIvScene } from './BulbIvScene';
 import { DataSheet } from './components/DataSheet';
@@ -311,12 +313,34 @@ export const BulbIvExperiment: React.FC<BulbIvExperimentProps> = ({
         </div>
       </div>
 
-      {/* Always-Visible Desktop Mini I - U Curve Chart */}
-      <MiniIvChart
-        config={config}
-        telemetry={telemetry}
-        recordedPoints={recordedPoints}
-      />
+      {/* Left Column: Collapsible Textbook Circuit Schematic + Always-Visible Desktop I - U Curve */}
+      <div
+        className="pointer-events-none fixed left-3 sm:left-6 top-[58px] sm:top-[68px] z-20 flex flex-col items-start gap-2.5"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
+        <CircuitSchematicCard
+          inline
+          title="电路原理图"
+          subtitle={
+            config.wiringMode === 'divider'
+              ? '分压接法 电流表外接'
+              : '限流接法 电流表外接'
+          }
+        >
+          <BulbIvSchematic
+            wiringMode={config.wiringMode}
+            wiperPos={config.wiperPos}
+            bulbGlow={telemetry.glowRatio}
+          />
+        </CircuitSchematicCard>
+
+        <MiniIvChart
+          inline
+          config={config}
+          telemetry={telemetry}
+          recordedPoints={recordedPoints}
+        />
+      </div>
 
       {/* Top-Right Floating Glass Controls (top-left kept clear for Home button) */}
       <div

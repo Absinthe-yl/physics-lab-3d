@@ -6,6 +6,8 @@ interface CircuitSchematicCardProps {
   title?: string;
   /** Live topology subtitle, e.g. '伏安法(外接)' or '充电回路 (S接1)' */
   subtitle?: string;
+  /** When true, renders without fixed positioning so it can stack cleanly with another left-side card */
+  inline?: boolean;
   /** Crisp textbook line-art SVG content (recommended viewBox="0 0 220 132") */
   children: React.ReactNode;
 }
@@ -18,6 +20,7 @@ interface CircuitSchematicCardProps {
 export const CircuitSchematicCard: React.FC<CircuitSchematicCardProps> = ({
   title = '电路原理图',
   subtitle,
+  inline = false,
   children,
 }) => {
   const [expanded, setExpanded] = useState<boolean>(() =>
@@ -26,8 +29,12 @@ export const CircuitSchematicCard: React.FC<CircuitSchematicCardProps> = ({
 
   return (
     <div
-      className="pointer-events-none fixed left-3 sm:left-6 top-[58px] sm:top-[68px] z-20"
-      style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      className={
+        inline
+          ? 'pointer-events-none'
+          : 'pointer-events-none fixed left-3 sm:left-6 top-[58px] sm:top-[68px] z-20'
+      }
+      style={inline ? undefined : { paddingTop: 'env(safe-area-inset-top)' }}
     >
       {!expanded ? (
         <button
