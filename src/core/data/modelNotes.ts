@@ -1217,6 +1217,131 @@ export const DEFAULT_MODEL_NOTES: Record<string, PhysicsNoteItem[]> = {
         '用平行四边形作出的对角线是理论值 F，单测力计直接拉到 O 点的是实验值 F′（方向必沿 PO）',
     },
   ],
+  'lenz-law-induction': [
+    {
+      id: 'lli-1',
+      kind: 'conclusion',
+      title: '楞次定律八字口诀',
+      body:
+        '增反减同：原磁通量 Φ 增大时，感应磁场 B感 与原磁场 B原 反向；Φ 减小时同向\n' +
+        '来拒去留：磁铁靠近线圈受斥力阻碍进入，远离线圈受引力阻碍离开',
+    },
+    {
+      id: 'lli-2',
+      kind: 'formula',
+      title: '法拉第电磁感应定律',
+      body:
+        '感应电动势 E = N |ΔΦ / Δt|，磁铁插拔越快、线圈匝数 N 越多，指针偏角越大\n' +
+        '磁铁静止在螺线管内时 ΔΦ = 0，虽然磁通量最大但感应电流为 0！',
+    },
+    {
+      id: 'lli-3',
+      kind: 'note',
+      title: '四步判断感应电流方向',
+      body:
+        '① 明确原磁场 B原 方向 → ② 判断 Φ 增还是减 → ③ 由增反减同定 B感 方向 → ④ 安培定则定电流方向',
+    },
+  ],
+  'bulb-iv-curve': [
+    {
+      id: 'bic-1',
+      kind: 'conclusion',
+      title: '为何必须用分压式与外接法',
+      body:
+        '分压接法：电压与电流可从 0 开始连续调节，测出完整 I - U 曲线（限流法无法归零）\n' +
+        '电流表外接法：小电珠电阻仅几欧到十几欧（小电阻），外接误差远小于内接',
+    },
+    {
+      id: 'bic-2',
+      kind: 'formula',
+      title: '灯丝 I - U 曲线向下弯曲原因',
+      body:
+        '电压升高 → 功率增大 → 灯丝温度升高 → 金属电阻率增大 → 电阻 R = U / I 增大\n' +
+        'I - U 图像上某点与原点连线的斜率倒数等于该态电阻（切忌用切线斜率算电阻！）',
+    },
+    {
+      id: 'bic-3',
+      kind: 'note',
+      title: '开关前滑片保护位置',
+      body:
+        '闭合开关前，分压电路滑片应置于使小电珠分得电压为 0 的一端，保护灯泡与电表',
+    },
+  ],
+  'lc-oscillation': [
+    {
+      id: 'lco-1',
+      kind: 'conclusion',
+      title: 'LC 振荡同步量与反步量口诀',
+      body:
+        '同增同减（电容侧）：电荷量 q、板间电压 u、场强 E、电场能 EE 同步变化\n' +
+        '同增同减（电感侧）：振荡电流 i、磁感应强度 B、磁场能 EB 同步变化，与电容侧刚好相反',
+    },
+    {
+      id: 'lco-2',
+      kind: 'formula',
+      title: '固有周期与能量守恒',
+      body:
+        '固有周期 T = 2π√(LC)，频率 f = 1 / (2π√(LC))（仅由电路本身 L、C 决定）\n' +
+        '理想电路无阻尼：EE + EB = ½ C U₀² = ½ L Im² = 恒量',
+    },
+    {
+      id: 'lco-3',
+      kind: 'note',
+      title: '放电与充电判断法',
+      body:
+        'q 减小时为放电过程（电场能 → 磁场能，i 增大）；q 增大时为充电过程（磁场能 → 电场能，i 减小）',
+    },
+  ],
+  'gas-pump-variable-mass': [
+    {
+      id: 'gpv-1',
+      kind: 'conclusion',
+      title: '打气等差增长 vs 抽气等比衰减',
+      body:
+        '等温打气：每次压入等量空气，容器压强线性等差增加，pn = p₀(1 + nΔV / V)\n' +
+        '等温抽气：每次抽出空气越来越少，压强按等比衰减，pn = p₀[V / (V + ΔV)]ⁿ（永不归零）',
+    },
+    {
+      id: 'gpv-2',
+      kind: 'formula',
+      title: '克拉伯龙等效定质量法',
+      body:
+        '打气：把原有气体与 n 筒空气合为整体，p₀V + n p₀ΔV = pnV\n' +
+        '抽气：每次把容器气体等温膨胀到 V + ΔV，p前 V = p后 (V + ΔV)',
+    },
+    {
+      id: 'gpv-3',
+      kind: 'note',
+      title: '审题高频防错',
+      body:
+        '打气法可将 n 次合并一步算，但抽气法每次抽出的质量不同，必须逐次列式连乘！',
+    },
+  ],
+  'parallel-glass-refraction': [
+    {
+      id: 'pgr-1',
+      kind: 'conclusion',
+      title: '平行出射且不发生全反射',
+      body:
+        '上下表面平行，下表面入射角等于上表面折射角 r，由光路可逆得出射角恒等于入射角 i\n' +
+        '因 r < C 恒成立，光线穿过平行玻璃砖不会发生全反射，仅产生平行侧移 Δx',
+    },
+    {
+      id: 'pgr-2',
+      kind: 'formula',
+      title: '折射率与平行侧移量公式',
+      body:
+        '折射率 n = sin i / sin r（作 sin i - sin r 图像，直线斜率即 n）\n' +
+        '侧移量 Δx = d sin(i - r) / cos r（砖越厚 d 越大、入射角 i 越大、n 越大，侧移越明显）',
+    },
+    {
+      id: 'pgr-3',
+      kind: 'note',
+      title: '插针法误差速判',
+      body:
+        '若下边界 bb′ 画得向外偏宽，则作图折射角 r测 > r真 ⇒ 测得折射率 n测 偏小',
+    },
+  ],
   'transverse-wave': [
     {
       id: 'tw-1',

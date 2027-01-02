@@ -15,6 +15,7 @@ import { blockPlankModule } from './experiments/block-plank';
 import { boatRecoilModule } from './experiments/boat-recoil';
 import { bohrHydrogenAtomModule } from './experiments/bohr-hydrogen-atom';
 import { brickClampingModule } from './experiments/brick-clamping';
+import { bulbIvCurveModule } from './experiments/bulb-iv-curve';
 import { bulletBlockRampModule } from './experiments/bullet-block-ramp';
 import { bungeeElasticCordModule } from './experiments/bungee-elastic-cord';
 import { caliperMicrometerModule } from './experiments/caliper-micrometer';
@@ -33,12 +34,15 @@ import { dynamicEquilibriumModule } from './experiments/dynamic-equilibrium';
 import { eddyCurrentDampingModule } from './experiments/eddy-current-damping';
 import { equivalentGravityFieldModule } from './experiments/equivalent-gravity-field';
 import { fluidImpulseModule } from './experiments/fluid-impulse';
+import { gasPumpVariableMassModule } from './experiments/gas-pump-variable-mass';
 import { hallEffectModule } from './experiments/hall-effect';
 import { idealGasCycleModule } from './experiments/ideal-gas-cycle';
 import { inclinedConveyorModule } from './experiments/inclined-conveyor';
 import { inclinedPlaneModule } from './experiments/inclined-plane';
 import { isochronousCircleModule } from './experiments/isochronous-circle';
 import { kinematicsPursuitModule } from './experiments/kinematics-pursuit';
+import { lcOscillationModule } from './experiments/lc-oscillation';
+import { lenzLawInductionModule } from './experiments/lenz-law-induction';
 import { leverBalanceModule } from './experiments/lever-balance';
 import { linkedRodProjectileModule } from './experiments/linked-rod-projectile';
 import { locomotiveStartupModule } from './experiments/locomotive-startup';
@@ -55,6 +59,7 @@ import { oilFilmMoleculeModule } from './experiments/oil-film-molecule';
 import { opticalDiffractionModule } from './experiments/optical-diffraction';
 import { oscilloscopeTubeModule } from './experiments/oscilloscope-tube';
 import { overweightWeightlessModule } from './experiments/overweight-weightless';
+import { parallelGlassRefractionModule } from './experiments/parallel-glass-refraction';
 import { parallelogramForceLawModule } from './experiments/parallelogram-force-law';
 import { photoelectricEffectModule } from './experiments/photoelectric-effect';
 import { prismDispersionModule } from './experiments/prism-dispersion';
@@ -120,6 +125,9 @@ export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   turntableBowlBlocksModule,
   parallelogramForceLawModule,
   // 电磁学
+  lenzLawInductionModule,
+  bulbIvCurveModule,
+  lcOscillationModule,
   batteryEmfInternalResistanceModule,
   multimeterOhmmeterModule,
   capacitorChargeDischargeModule,
@@ -141,12 +149,14 @@ export const PHYSICS_MODULES: PhysicsModuleDefinition[] = [
   selfInductionBulbModule,
   circuitMeasurementModule,
   // 热学
+  gasPumpVariableMassModule,
   oilFilmMoleculeModule,
   mercuryUTubeModule,
   idealGasCycleModule,
   molecularForceModule,
   verticalCylinderPistonModule,
   // 光学
+  parallelGlassRefractionModule,
   doubleSlitInterferenceModule,
   prismDispersionModule,
   newtonsRingsModule,

@@ -1524,6 +1524,152 @@ export const ModulePreview: React.FC<ModulePreviewProps> = ({
     );
   }
 
+  if (moduleId === 'lenz-law-induction') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="lliBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#lliBg)" />
+        {/* Bar magnet N/S */}
+        <rect x="136" y="30" width="24" height="34" rx="3" fill="#2563eb" />
+        <rect x="136" y="64" width="24" height="34" rx="3" fill="#be123c" />
+        <text x="148" y="52" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="700">S</text>
+        <text x="148" y="86" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="700">N</text>
+        {/* Copper solenoid */}
+        <rect x="112" y="114" width="72" height="68" rx="6" fill="#fef3c7" stroke="#b45309" strokeWidth="2.4" />
+        {[126, 138, 150, 162, 174].map((y) => (
+          <line key={y} x1="112" y1={y} x2="184" y2={y} stroke="#c2410c" strokeWidth="3" />
+        ))}
+        {/* Orthogonal wires to galvanometer G */}
+        <path d="M 184 128 L 246 128 L 246 116" fill="none" stroke="#be123c" strokeWidth="2.6" />
+        <path d="M 184 166 L 284 166 L 284 150" fill="none" stroke="#334155" strokeWidth="2.6" />
+        {/* Galvanometer G */}
+        <rect x="234" y="86" width="84" height="72" rx="8" fill="#1e293b" />
+        <rect x="242" y="94" width="68" height="44" rx="4" fill="#ffffff" />
+        <line x1="276" y1="132" x2="294" y2="104" stroke="#be123c" strokeWidth="2.4" strokeLinecap="round" />
+        <text x="276" y="132" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="700">G</text>
+      </svg>
+    );
+  }
+
+  if (moduleId === 'bulb-iv-curve') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="bicBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+          <radialGradient id="bicGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#fde047" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#bicBg)" />
+        {/* Glowing bulb on left */}
+        <circle cx="122" cy="110" r="46" fill="url(#bicGlow)" />
+        <circle cx="122" cy="102" r="22" fill="#fef9c3" stroke="#d97706" strokeWidth="2.2" />
+        <rect x="110" y="124" width="24" height="16" rx="3" fill="#64748b" />
+        <path d="M 114 106 Q 122 86 130 106" fill="none" stroke="#ea580c" strokeWidth="2.4" />
+        {/* Curved I-U chart on right */}
+        <rect x="204" y="42" width="154" height="142" rx="12" fill="#ffffff" fillOpacity="0.88" stroke="#cbd5e1" strokeWidth="1.2" />
+        <line x1="224" y1="164" x2="342" y2="164" stroke="#64748b" strokeWidth="1.5" />
+        <line x1="224" y1="60" x2="224" y2="164" stroke="#64748b" strokeWidth="1.5" />
+        <line x1="224" y1="164" x2="334" y2="66" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
+        <path d="M 224 164 Q 262 94 338 82" fill="none" stroke="#be123c" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="294" cy="96" r="4.5" fill="#be123c" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'lc-oscillation') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="lcoBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#lcoBg)" />
+        {/* LC rectangular loop */}
+        <rect x="78" y="64" width="156" height="96" rx="10" fill="none" stroke="#475569" strokeWidth="2.8" />
+        {/* Capacitor C on left */}
+        <rect x="64" y="96" width="28" height="32" fill="url(#lcoBg)" />
+        <line x1="60" y1="102" x2="96" y2="102" stroke="#be123c" strokeWidth="4.2" />
+        <line x1="60" y1="122" x2="96" y2="122" stroke="#2563eb" strokeWidth="4.2" />
+        {/* Inductor L on right */}
+        <rect x="220" y="84" width="28" height="56" fill="url(#lcoBg)" />
+        <path d="M 234 84 Q 252 93 234 102 Q 252 111 234 120 Q 252 129 234 138" fill="none" stroke="#b45309" strokeWidth="3.6" />
+        {/* Synchronized q-t & i-t wave card */}
+        <rect x="272" y="54" width="96" height="118" rx="10" fill="#ffffff" fillOpacity="0.86" stroke="#cbd5e1" strokeWidth="1.2" />
+        <path d="M 282 94 Q 300 66 320 94 T 358 94" fill="none" stroke="#be123c" strokeWidth="2.2" />
+        <path d="M 282 138 Q 292 112 310 138 T 358 138" fill="none" stroke="#2563eb" strokeWidth="2.2" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'gas-pump-variable-mass') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="gpvBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#gpvBg)" />
+        {/* Pressure vessel on left */}
+        <circle cx="128" cy="134" r="52" fill="#e0f2fe" fillOpacity="0.65" stroke="#0284c7" strokeWidth="2.6" />
+        <circle cx="128" cy="64" r="16" fill="#ffffff" stroke="#334155" strokeWidth="2" />
+        <line x1="128" y1="64" x2="138" y2="56" stroke="#be123c" strokeWidth="2.2" strokeLinecap="round" />
+        {/* Pipe & check valves */}
+        <line x1="180" y1="158" x2="236" y2="158" stroke="#b45309" strokeWidth="4" />
+        {/* Pump cylinder & T-handle */}
+        <rect x="236" y="84" width="44" height="98" rx="4" fill="#ffffff" fillOpacity="0.82" stroke="#475569" strokeWidth="2.2" />
+        <rect x="238" y="114" width="40" height="10" fill="#334155" />
+        <line x1="258" y1="54" x2="258" y2="114" stroke="#475569" strokeWidth="4" />
+        <line x1="234" y1="54" x2="282" y2="54" stroke="#be123c" strokeWidth="6" strokeLinecap="round" />
+        {/* Mini p-n curve */}
+        <path d="M 304 168 L 358 96" fill="none" stroke="#be123c" strokeWidth="2.4" />
+        <path d="M 304 114 Q 326 154 360 166" fill="none" stroke="#2563eb" strokeWidth="2.2" strokeDasharray="4 3" />
+      </svg>
+    );
+  }
+
+  if (moduleId === 'parallel-glass-refraction') {
+    return (
+      <svg viewBox="0 0 400 230" className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" aria-hidden="true">
+        <defs>
+          <linearGradient id="pgrBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f5f7fa" />
+            <stop offset="100%" stopColor="#e8ecf3" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#pgrBg)" />
+        {/* Parallel glass slab */}
+        <rect x="86" y="86" width="228" height="60" rx="4" fill="#38bdf8" fillOpacity="0.28" stroke="#0284c7" strokeWidth="2.2" />
+        {/* Normal line */}
+        <line x1="168" y1="32" x2="168" y2="196" stroke="#64748b" strokeWidth="1.4" strokeDasharray="4 4" />
+        {/* Incident, refracted, parallel exiting ray */}
+        <line x1="108" y1="34" x2="168" y2="86" stroke="#ef4444" strokeWidth="3.2" strokeLinecap="round" />
+        <line x1="168" y1="86" x2="204" y2="146" stroke="#ef4444" strokeWidth="3.2" strokeLinecap="round" />
+        <line x1="204" y1="146" x2="264" y2="198" stroke="#ef4444" strokeWidth="3.2" strokeLinecap="round" />
+        {/* Virtual straight extension & lateral shift */}
+        <line x1="168" y1="86" x2="296" y2="198" stroke="#ef4444" strokeWidth="1.6" strokeOpacity="0.45" strokeDasharray="5 4" />
+        {/* Optical pins P1..P4 */}
+        <circle cx="122" cy="46" r="4" fill="#0f172a" />
+        <circle cx="148" cy="69" r="4" fill="#0f172a" />
+        <circle cx="226" cy="165" r="4" fill="#0f172a" />
+        <circle cx="250" cy="186" r="4" fill="#0f172a" />
+      </svg>
+    );
+  }
+
   if (moduleId === 'transverse-wave') {
     return (
       <svg
