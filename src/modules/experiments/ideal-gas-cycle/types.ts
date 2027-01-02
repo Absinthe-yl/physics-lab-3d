@@ -30,7 +30,10 @@ export interface GasCycleState {
   pAtm: number;
   vL: number;
   tempK: number;
-  workSign: '对外做功 W < 0' | '外界做功 W > 0' | '不做功 W = 0';
+  workSign:
+    | '气体对外做功 W < 0'
+    | '外界对气体做功 W > 0'
+    | '不做功 W = 0';
   heatSign: '吸热 Q > 0' | '放热 Q < 0' | '无热交换 Q = 0';
   deltaUSign: '内能增加 ΔU > 0' | '内能减少 ΔU < 0' | '内能不变 ΔU = 0';
   netWorkJ: number;

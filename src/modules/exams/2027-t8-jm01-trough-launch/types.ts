@@ -3,10 +3,10 @@ import { CameraPresetConfig } from '../../../core/types';
 export type TroughLaunchCameraPresetId = 'front' | 'perspective' | 'trough' | 'apex';
 
 export const TROUGH_LAUNCH_CAMERA_PRESETS: CameraPresetConfig[] = [
-  { id: 'front', label: '正视全程', position: [-0.72, 2.35, 9.05], target: [-0.95, 1.48, 0] },
-  { id: 'perspective', label: '立体斜视', position: [4.75, 4.05, 8.65], target: [-1.0, 1.42, 0] },
-  { id: 'trough', label: '圆弧凹坑', position: [1.18, 2.2, 5.4], target: [-0.92, 1.2, 0] },
-  { id: 'apex', label: '斜抛顶点', position: [1.78, 2.78, 5.45], target: [-0.55, 1.95, 0] },
+  { id: 'front', label: '正视全程', position: [-0.45, 2.35, 9.8], target: [-0.45, 1.48, 0], minHorizontalHalfSpan: 4.8 },
+  { id: 'perspective', label: '立体斜视', position: [4.75, 4.05, 9.2], target: [-0.6, 1.42, 0], minHorizontalHalfSpan: 4.8 },
+  { id: 'trough', label: '圆弧凹坑', position: [1.18, 2.2, 5.4], target: [-0.92, 1.2, 0], minHorizontalHalfSpan: 2.3 },
+  { id: 'apex', label: '斜抛顶点', position: [1.78, 2.78, 5.45], target: [-0.55, 1.95, 0], minHorizontalHalfSpan: 2.4 },
 ];
 
 export type TroughLaunchStageId = 'free-fall' | 'arc-down' | 'arc-up' | 'projectile' | 'apex';

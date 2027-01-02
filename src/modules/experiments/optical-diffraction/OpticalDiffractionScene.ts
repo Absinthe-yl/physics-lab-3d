@@ -134,7 +134,7 @@ export class OpticalDiffractionScene {
       this.stage.camera,
       this.stage.renderer.domElement,
       DIFFRACTION_CAMERA_PRESETS,
-      'oblique',
+      'screen',
       {
         minDistance: 3.2,
         maxDistance: 26,

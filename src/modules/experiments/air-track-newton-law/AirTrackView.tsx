@@ -53,8 +53,10 @@ export const AirTrackView: React.FC<AirTrackViewProps> = ({
   );
   const [samples, setSamples] = useState<AirTrackDataPoint[]>([]);
   const [activePreset, setActivePreset] = useState<AirTrackCameraPresetId>('front');
-  const [activePopover, setActivePopover] = useState<'none' | 'graph' | 'params' | 'notes'>(
-    'graph'
+  const [activePopover, setActivePopover] = useState<'none' | 'graph' | 'params' | 'notes'>(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+      ? 'none'
+      : 'graph'
   );
 
   useEffect(() => {

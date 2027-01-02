@@ -56,6 +56,7 @@ export const NotesSheet: React.FC<NotesSheetProps> = ({
   const [filter, setFilter] = useState<NoteFilter>('all');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
+  const [restoreArmed, setRestoreArmed] = useState(false);
 
   const [draftKind, setDraftKind] = useState<NoteInkKind>('conclusion');
   const [draftTitle, setDraftTitle] = useState('');
@@ -66,6 +67,12 @@ export const NotesSheet: React.FC<NotesSheetProps> = ({
   useEffect(() => {
     setNotes(loadNotesForModule(moduleId));
   }, [moduleId]);
+
+  useEffect(() => {
+    if (!restoreArmed) return;
+    const timer = window.setTimeout(() => setRestoreArmed(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, [restoreArmed]);
 
   const persist = (next: PhysicsNoteItem[]) => {
     setNotes(next);
@@ -408,11 +415,21 @@ export const NotesSheet: React.FC<NotesSheetProps> = ({
           </button>
           <button
             type="button"
-            onClick={handleRestoreDefaults}
-            className="inline-flex items-center gap-1 text-slate-500 transition hover:text-slate-900 cursor-pointer"
+            onClick={() => {
+              if (!restoreArmed) {
+                setRestoreArmed(true);
+                return;
+              }
+              setRestoreArmed(false);
+              handleRestoreDefaults();
+            }}
+            title="恢复内置笔记会清空你自己写的笔记"
+            className={`inline-flex items-center gap-1 transition cursor-pointer ${
+              restoreArmed ? 'font-medium text-rose-600' : 'text-slate-500 hover:text-slate-900'
+            }`}
           >
             <RotateCcw className="h-3 w-3" />
-            恢复默认
+            {restoreArmed ? '再点一次清空' : '恢复默认'}
           </button>
         </div>
       </div>

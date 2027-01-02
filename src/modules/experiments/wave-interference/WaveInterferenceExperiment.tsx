@@ -155,7 +155,9 @@ export const WaveInterferenceExperiment: React.FC<WaveInterferenceExperimentProp
       }
       const b = Math.sqrt(cFocus * cFocus - a * a);
       const x = a * Math.sqrt(1 + (z * z) / (b * b));
-      const clampedX = Math.max(-3.6, Math.min(3.6, Math.round(x * 20) / 20));
+      // Keep the analytical point exact to 1 mm so Δr = kλ / (k + ½)λ
+      // presets really satisfy the textbook interference condition.
+      const clampedX = Math.max(-3.6, Math.min(3.6, Number(x.toFixed(3))));
       updateConfig({ probeX: clampedX, probeZ: z });
     },
     [config.sourceSeparationM, config.wavelengthM, updateConfig]

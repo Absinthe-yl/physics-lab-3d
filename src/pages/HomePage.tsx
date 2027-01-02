@@ -159,8 +159,17 @@ export const HomePage: React.FC<HomePageProps> = ({
       ? null
       : PHYSICS_SUBJECTS.find((s) => s.id === subjectFilter) ?? null;
 
-  const showPhysics = filter === 'all' || filter === 'experiment';
-  const showExams = filter === 'all' || filter === 'exam';
+  const filterAllowsPhysics = filter === 'all' || filter === 'experiment';
+  const filterAllowsExams = filter === 'all' || filter === 'exam';
+  // Search is global: while a query is present, only sections that actually
+  // match are shown, so searching from "热门试题模型" never hides a physics model.
+  const showPhysics = hasQuery
+    ? filterAllowsPhysics && filteredPhysicsModels.length > 0
+    : filterAllowsPhysics;
+  const showExams = hasQuery
+    ? filterAllowsExams && examModels.length > 0
+    : filterAllowsExams;
+  const showNoResults = hasQuery && !showPhysics && !showExams;
 
   const renderModuleCard = (mod: PhysicsModuleDefinition) => {
     const isExam = mod.category === 'exam';
@@ -324,7 +333,14 @@ export const HomePage: React.FC<HomePageProps> = ({
               <input
                 type="search"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  const nextQuery = e.target.value;
+                  setSearchQuery(nextQuery);
+                  if (nextQuery.trim()) {
+                    setFilter('all');
+                    setSubjectFilter('all');
+                  }
+                }}
                 placeholder="搜索卷名、题号或模型"
                 aria-label="搜索卷名、题号或模型"
                 className="w-full bg-transparent text-[12.5px] font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none select-text"
@@ -369,6 +385,34 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* Two Core Sections */}
         <main className="space-y-9 sm:space-y-11 lg:space-y-12">
+          {showNoResults && (
+            <section className="liquid-glass-sheet flex flex-col items-start justify-between gap-4 rounded-[24px] px-4 py-5 sm:rounded-[26px] sm:px-6 sm:py-7 lg:flex-row lg:items-center">
+              <div className="flex items-center gap-3.5 sm:gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-900/[0.06] text-slate-600 sm:h-12 sm:w-12">
+                  <Search className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-[14.5px] font-semibold text-slate-800 sm:text-[15px]">
+                    没有找到匹配“{searchQuery.trim()}”的模型
+                  </div>
+                  <div className="mt-0.5 text-[12px] text-slate-500 sm:mt-1 sm:text-[12.5px]">
+                    可以试试模型名、卷名、题号或知识点关键词
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setFilter('all');
+                  setSubjectFilter('all');
+                }}
+                className="rounded-full bg-slate-900 px-4 py-1.5 text-[12.5px] font-medium text-white transition hover:bg-slate-800 active:scale-95 cursor-pointer"
+              >
+                清空搜索
+              </button>
+            </section>
+          )}
           {/* Section 1: 物理模型 */}
           {showPhysics && (
             <section aria-labelledby="section-physics-models">

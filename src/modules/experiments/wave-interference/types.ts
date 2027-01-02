@@ -91,8 +91,10 @@ export const INITIAL_WAVE_INTERFERENCE_CONFIG: WaveInterferenceConfig = {
   sourceSeparationM: 3.0,
   phaseDiffRad: 0,
   showNodalLines: true,
-  probeX: 0.9,
-  probeZ: 1.25,
+  // Start at a genuine constructive point: with d = 3.0 m, λ = 1.2 m and
+  // z = 1.3 m, x ≈ 0.826 m gives Δr = λ exactly.
+  probeX: 0.826,
+  probeZ: 1.3,
   dopplerRatio: 0.45,
   dopplerFreqHz: 2.0,
   dopplerWaveSpeedMs: 1.6,

@@ -3,10 +3,10 @@ import { CameraPresetConfig } from '../../../core/types';
 export type FrameBounceCameraPresetId = 'front' | 'perspective' | 'bounce' | 'exit';
 
 export const FRAME_BOUNCE_CAMERA_PRESETS: CameraPresetConfig[] = [
-  { id: 'front', label: '正视全程', position: [0.2, 4.2, 18.2], target: [0.2, 2.95, 0] },
-  { id: 'perspective', label: '立体斜视', position: [8.8, 8.0, 15.2], target: [0.4, 2.85, 0] },
-  { id: 'bounce', label: '触地反弹', position: [2.15, 2.1, 6.2], target: [2.23, 1.1, 0] },
-  { id: 'exit', label: '穿出 NP', position: [2.89, 2.8, 6.6], target: [2.89, 2.0, 0] },
+  { id: 'front', label: '正视全程', position: [0.35, 4.35, 20.6], target: [0.35, 3.05, 0], minHorizontalHalfSpan: 6.4 },
+  { id: 'perspective', label: '立体斜视', position: [9.2, 8.2, 16.4], target: [0.4, 2.95, 0], minHorizontalHalfSpan: 6.2 },
+  { id: 'bounce', label: '反弹特写', position: [2.15, 2.1, 6.2], target: [2.23, 1.1, 0], minHorizontalHalfSpan: 2.4 },
+  { id: 'exit', label: '穿出特写', position: [2.89, 2.8, 6.6], target: [2.89, 2.0, 0], minHorizontalHalfSpan: 2.4 },
 ];
 
 export type FrameBounceStageId =

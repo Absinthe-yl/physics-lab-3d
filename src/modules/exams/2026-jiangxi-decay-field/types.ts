@@ -126,25 +126,29 @@ export const DECAY_CAMERA_PRESETS: CameraPresetConfig[] = [
   {
     id: 'overview',
     label: '全景',
-    position: [-0.3, 5.0, 19.2],
-    target: [-0.3, 2.75, 0],
+    position: [-0.2, 4.4, 15.2],
+    target: [-0.2, 2.95, 0],
+    minHorizontalHalfSpan: 5.2,
   },
   {
     id: 'axial',
     label: '筒内截面',
     position: [-12.6, 3.35, 1.45],
     target: [-2.4, 3.15, -0.35],
+    minHorizontalHalfSpan: 2.4,
   },
   {
     id: 'capacitor',
     label: '电场抛物',
-    position: [3.8, 3.55, 9.2],
+    position: [3.8, 3.55, 8.6],
     target: [3.8, 3.15, 0],
+    minHorizontalHalfSpan: 3.0,
   },
   {
     id: 'decay',
     label: '衰变交界',
-    position: [0.1, 3.85, 6.4],
+    position: [0.1, 3.85, 6.0],
     target: [0.0, 3.15, 0],
+    minHorizontalHalfSpan: 2.2,
   },
 ];

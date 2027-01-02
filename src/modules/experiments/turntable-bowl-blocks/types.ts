@@ -98,7 +98,7 @@ export function computeInitialOmegaZero(): number {
 }
 
 export const INITIAL_TURNTABLE_CONFIG: TurntableBowlConfig = {
-  omega: Number(computeInitialOmegaZero().toFixed(2)),
+  omega: 1.8,
   eccentricRatio: 2.5,
   thetaDeg: 60,
   mu: 1.35,
@@ -109,21 +109,24 @@ export const INITIAL_TURNTABLE_CONFIG: TurntableBowlConfig = {
 
 export const TURNTABLE_CAMERA_PRESETS: CameraPresetConfig[] = [
   {
-    id: 'overview',
-    label: '三维全景',
-    position: [0.6, 6.2, 12.2],
-    target: [0.55, 0.55, 0],
-  },
-  {
     id: 'corotate',
     label: '随转正视碗面',
-    position: [2.0, 1.55, 4.9],
-    target: [2.0, 1.15, 0],
+    position: [2.0, 1.55, 5.2],
+    target: [2.0, 1.12, 0],
+    minHorizontalHalfSpan: 2.6,
+  },
+  {
+    id: 'overview',
+    label: '三维全景',
+    position: [0.6, 5.8, 11.4],
+    target: [0.55, 0.55, 0],
+    minHorizontalHalfSpan: 4.5,
   },
   {
     id: 'top',
     label: '俯视轨迹',
-    position: [0.0, 11.4, 0.01],
+    position: [0.0, 10.8, 0.01],
     target: [0.0, 0.45, 0],
+    minHorizontalHalfSpan: 4.2,
   },
 ];

@@ -105,7 +105,7 @@ export const RutherfordScatteringView: React.FC<RutherfordScatteringViewProps> =
       {/* Top-Center Nuclear vs Thomson Plum-Pudding Contrast Pill */}
       <div
         style={{ marginTop: 'env(safe-area-inset-top)' }}
-        className="pointer-events-none fixed inset-x-0 top-3 z-20 flex justify-center sm:top-5"
+        className="pointer-events-none fixed inset-x-0 top-16 z-20 flex justify-center xl:top-5"
       >
         <div className="liquid-glass pointer-events-auto flex items-center gap-0.5 rounded-full p-1">
           <button

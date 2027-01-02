@@ -54,12 +54,20 @@ export function evaluateInterferenceAt(
 
   let stateKind: InterferenceStateKind = 'intermediate';
   let stateLabel = '一般叠加';
-  if (amplitudeRatio >= 1.85) {
-    stateKind = 'constructive';
-    stateLabel = '振动加强';
-  } else if (amplitudeRatio <= 0.28) {
-    stateKind = 'destructive';
-    stateLabel = '振动减弱';
+  // Textbook criterion: constructive when the total phase difference is an
+  // even multiple of π, destructive when it is an odd multiple of π. Other
+  // points are ordinary superposition (the exact amplitude ratio is shown
+  // separately in the data card).
+  const phaseMultipleOfPi = Math.abs(totalPhaseDiff) / Math.PI;
+  const nearestMultiple = Math.round(phaseMultipleOfPi);
+  if (Math.abs(phaseMultipleOfPi - nearestMultiple) <= 0.02) {
+    if (nearestMultiple % 2 === 0) {
+      stateKind = 'constructive';
+      stateLabel = '振动加强';
+    } else {
+      stateKind = 'destructive';
+      stateLabel = '振动减弱';
+    }
   }
 
   return {

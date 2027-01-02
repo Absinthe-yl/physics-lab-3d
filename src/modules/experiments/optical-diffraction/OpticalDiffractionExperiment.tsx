@@ -49,7 +49,7 @@ export const OpticalDiffractionExperiment: React.FC<OpticalDiffractionExperiment
     INITIAL_OPTICAL_DIFFRACTION_CONFIG
   );
   const [telemetry, setTelemetry] = useState<OpticalDiffractionTelemetry>(INITIAL_TELEMETRY);
-  const [activePreset, setActivePreset] = useState<DiffractionCameraPresetId>('oblique');
+  const [activePreset, setActivePreset] = useState<DiffractionCameraPresetId>('screen');
   const [activePopover, setActivePopover] = useState<'none' | 'notes' | 'data'>('none');
 
   const applyPatch = useCallback((patch: Partial<OpticalDiffractionConfig>) => {
@@ -120,8 +120,8 @@ export const OpticalDiffractionExperiment: React.FC<OpticalDiffractionExperiment
 
   const handleReset = useCallback(() => {
     setConfig(INITIAL_OPTICAL_DIFFRACTION_CONFIG);
-    setActivePreset('oblique');
-    sceneRef.current?.setCameraPreset('oblique');
+    setActivePreset('screen');
+    sceneRef.current?.setCameraPreset('screen');
   }, []);
 
   const apertureRange = APERTURE_RANGES[config.mode];

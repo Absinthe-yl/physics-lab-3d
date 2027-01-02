@@ -412,13 +412,13 @@ export class FrameBounceScene {
       pTag: proj(toWorldX(FIELD_WIDTH_M) + 0.28, Y_GROUND + 0.16),
       qTag: proj(toWorldX(0) - 0.28, Y_GROUND + 0.16),
       fieldBTag: proj(toWorldX(1.15), toWorldY(1.45), -0.2),
-      frameTag: proj(cx, cy + 0.72),
+      frameTag: proj(cx, cy + 1.05),
       velTag: this.showVectors
-        ? proj(cx + (st.vx >= 0 ? 0.92 : -0.92), cy + Math.sign(st.vy) * 0.45)
+        ? proj(cx + (st.vx >= 0 ? 1.55 : -1.55), cy + (st.vy >= 0 ? 0.85 : -0.85))
         : hide,
       forceTag:
         this.showVectors && faMag > 0.2
-          ? proj(cx + (st.fax < 0 ? -1.05 : 0.1), cy + (st.fay > 0 ? 1.18 : -0.55))
+          ? proj(cx + (st.fax < 0 ? -1.55 : 0.1), cy + (st.fay > 0 ? 1.65 : -0.95))
           : hide,
       bounceTag:
         st.t >= T3_BOUNCE - 0.02

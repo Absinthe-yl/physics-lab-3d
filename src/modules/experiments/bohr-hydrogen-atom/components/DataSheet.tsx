@@ -131,6 +131,9 @@ export const DataSheet: React.FC<DataSheetProps> = ({
                 <div className="text-[10px] text-slate-500">n³ 倍</div>
               </div>
             </div>
+            <div className="mt-2 text-[10.5px] leading-relaxed text-slate-500">
+              图中 3D 轨道间距为示意，便于观察各能级；实际半径按 rₙ = n²r₁ 增大。
+            </div>
           </div>
         )}
 

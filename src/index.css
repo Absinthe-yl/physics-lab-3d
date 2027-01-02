@@ -17,6 +17,13 @@
   }
 }
 
+/* The home search uses its own clear button; hide the browser's duplicate ✕. */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 /* iOS 26 Liquid Glass surfaces */
 .liquid-glass {
   background: linear-gradient(

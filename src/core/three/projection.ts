@@ -33,6 +33,33 @@ export function applyProjectedStyle(
     el.style.opacity = '0';
     return;
   }
+  // Keep projected pills inside the viewport: anchors near an edge would
+  // otherwise push part of the label (or the whole text) off-screen. If the
+  // anchor itself is clearly outside the view, hide the pill instead of
+  // cluttering the edge.
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const w = el.offsetWidth;
+  const h = el.offsetHeight;
+  const pad = 6;
+  if (
+    pt.x < -w / 2 - pad ||
+    pt.x > vw + w / 2 + pad ||
+    pt.y < -h / 2 - pad ||
+    pt.y > vh + h / 2 + pad
+  ) {
+    el.style.opacity = '0';
+    return;
+  }
+  const halfW = Math.min(w / 2, vw / 2 - pad);
+  const halfH = Math.min(h / 2, vh / 2 - pad);
+  const x = Math.min(Math.max(pt.x, halfW + pad), vw - halfW - pad);
+  const y = Math.min(Math.max(pt.y, halfH + pad), vh - halfH - pad);
   el.style.opacity = '1';
-  el.style.transform = `translate3d(${pt.x}px, ${pt.y}px, 0) translate(-50%, -50%)`;
+  // Center with the standalone `translate` property. Tailwind v4 emits
+  // -translate-x-1/2 / -translate-y-1/2 as that same property, so keeping
+  // it inline here overrides any utility class and prevents the label from
+  // being offset twice (once by CSS, once by this function).
+  el.style.translate = '-50% -50%';
+  el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
 }

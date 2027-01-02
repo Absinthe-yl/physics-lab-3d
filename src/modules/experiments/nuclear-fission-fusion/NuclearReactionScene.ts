@@ -38,6 +38,8 @@ export class NuclearReactionScene {
   private rodRing!: THREE.Mesh;
   private uNuclei: THREE.Mesh[] = [];
   private neutrons: THREE.Mesh[] = [];
+  private fragmentBa!: THREE.Mesh;
+  private fragmentKr!: THREE.Mesh;
   private fissionFlash!: THREE.Mesh;
 
   // Fusion assembly
@@ -180,6 +182,29 @@ export class NuclearReactionScene {
       this.fissionGroup.add(nm);
       this.neutrons.push(nm);
     }
+
+    // Distinct Fission Fragments: Ba-141 (teal) & Kr-92 (rose-orange)
+    this.fragmentBa = new THREE.Mesh(
+      new THREE.SphereGeometry(0.165, 22, 16),
+      new THREE.MeshStandardMaterial({
+        color: '#0d9488',
+        emissive: '#0f766e',
+        emissiveIntensity: 0.35,
+        roughness: 0.25,
+      })
+    );
+    this.fragmentKr = new THREE.Mesh(
+      new THREE.SphereGeometry(0.135, 22, 16),
+      new THREE.MeshStandardMaterial({
+        color: '#ea580c',
+        emissive: '#c2410c',
+        emissiveIntensity: 0.35,
+        roughness: 0.25,
+      })
+    );
+    this.fragmentBa.visible = false;
+    this.fragmentKr.visible = false;
+    this.fissionGroup.add(this.fragmentBa, this.fragmentKr);
 
     // Central energy glow pulse
     this.fissionFlash = new THREE.Mesh(
@@ -349,23 +374,63 @@ export class NuclearReactionScene {
     this.animT += dt * rate;
 
     if (this.config.mode === 'fission') {
-      const activeCount = Math.max(2, Math.min(this.neutrons.length, Math.round(tel.kEff * 7)));
-      for (let i = 0; i < this.neutrons.length; i++) {
-        const m = this.neutrons[i];
-        m.visible = i < activeCount;
-        if (!m.visible) continue;
-        const a = this.animT * (1.2 + (i % 3) * 0.35) + i * 1.1;
-        const r = 0.35 + ((i * 0.27) % 1.35);
-        m.position.set(
-          Math.cos(a) * r,
-          CORE_Y + Math.sin(a * 1.3) * 0.95,
-          Math.sin(a * 0.8) * 0.55
+      // Authentic 2-stage fission animation: thermal neutron hits central U-235 -> splits into Ba-141 + Kr-92 + 3 secondary neutrons!
+      const cycSpeed = 0.38 + Math.min(0.65, tel.kEff * 0.28);
+      const cyc = (this.animT * cycSpeed) % 1;
+      const centerU = this.uNuclei[3]; // center nucleus at (0, CORE_Y, 0)
+      const splitActive = tel.kEff >= 0.45;
+
+      if (!splitActive || cyc < 0.32) {
+        // Phase 0: incident thermal neutron flies horizontally from left into central U-235
+        if (centerU) centerU.visible = true;
+        this.fragmentBa.visible = false;
+        this.fragmentKr.visible = false;
+        const p = Math.min(1, cyc / 0.32);
+        this.neutrons.forEach((m, i) => {
+          if (i === 0) {
+            m.visible = true;
+            m.position.set(-1.65 + p * 1.65, CORE_Y, 0);
+          } else {
+            m.visible = false;
+          }
+        });
+        (this.fissionFlash.material as THREE.MeshBasicMaterial).opacity = 0.03;
+      } else {
+        // Phase 1: U-235 splits into Ba-141 (up-left) + Kr-92 (down-right) + radiating secondary neutrons
+        if (centerU) centerU.visible = false;
+        const f = (cyc - 0.32) / 0.68;
+        this.fragmentBa.visible = true;
+        this.fragmentKr.visible = true;
+        this.fragmentBa.position.set(-0.92 * f, CORE_Y + 0.68 * f, 0.14 * f);
+        this.fragmentKr.position.set(1.08 * f, CORE_Y - 0.62 * f, -0.14 * f);
+
+        const activeCount = Math.min(this.neutrons.length, Math.max(3, Math.round(tel.kEff * 5.5)));
+        const dirs = [
+          [1.45, 0.78, 0.2],
+          [1.55, 0.05, -0.25],
+          [1.2, -0.92, 0.15],
+          [-1.3, 0.85, -0.2],
+          [-1.25, -0.82, 0.25],
+          [0.45, 1.15, 0.3],
+          [-0.45, -1.1, -0.3],
+        ];
+        for (let i = 0; i < this.neutrons.length; i++) {
+          const m = this.neutrons[i];
+          m.visible = i < activeCount;
+          if (!m.visible) continue;
+          const [dx, dy, dz] = dirs[i % dirs.length];
+          const waveDelay = i < 3 ? 0 : 0.28;
+          const nf = Math.max(0, Math.min(1, (f - waveDelay) / (1 - waveDelay)));
+          m.visible = nf > 0.01;
+          m.position.set(dx * nf, CORE_Y + dy * nf, dz * nf);
+        }
+
+        (this.fissionFlash.material as THREE.MeshBasicMaterial).opacity = Math.max(
+          0,
+          0.68 * (1 - f * 2.4)
         );
+        this.fissionFlash.scale.setScalar(0.7 + f * 1.45);
       }
-      const pulse = 0.5 + 0.5 * Math.sin(this.animT * 3.5);
-      (this.fissionFlash.material as THREE.MeshBasicMaterial).opacity =
-        Math.min(0.55, Math.max(0.04, (tel.kEff - 0.5) * 0.26 * (0.6 + 0.4 * pulse)));
-      this.fissionFlash.scale.setScalar(0.85 + 0.35 * pulse);
 
       (this.rodRing.material as THREE.MeshBasicMaterial).opacity = this.dragging
         ? 0.9

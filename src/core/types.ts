@@ -62,6 +62,12 @@ export interface CameraPresetConfig {
   label: string;
   position: [number, number, number];
   target: [number, number, number];
+  /**
+   * Optional per-preset horizontal half-span for narrow/portrait screens.
+   * Close-up presets (e.g. a screen or detail view) can use a smaller value
+   * than the whole-apparatus default so they stay genuinely close on phones.
+   */
+  minHorizontalHalfSpan?: number;
 }
 
 export interface ProjectedPoint {

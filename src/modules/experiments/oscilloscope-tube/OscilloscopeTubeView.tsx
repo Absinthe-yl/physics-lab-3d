@@ -52,7 +52,7 @@ export const OscilloscopeTubeView: React.FC<OscilloscopeTubeViewProps> = ({
 
   const [config, setConfig] = useState<OscilloscopeConfig>(INITIAL_OSCILLOSCOPE_CONFIG);
   const [telemetry, setTelemetry] = useState<OscilloscopeTelemetry>(INITIAL_TELEMETRY);
-  const [activePreset, setActivePreset] = useState<OscilloscopePresetId>('oblique');
+  const [activePreset, setActivePreset] = useState<OscilloscopePresetId>('screen');
   const [activePopover, setActivePopover] = useState<'none' | 'data' | 'params' | 'notes'>('none');
 
   useEffect(() => {
@@ -94,8 +94,8 @@ export const OscilloscopeTubeView: React.FC<OscilloscopeTubeViewProps> = ({
 
   const handleReset = useCallback(() => {
     setConfig(INITIAL_OSCILLOSCOPE_CONFIG);
-    setActivePreset('oblique');
-    sceneRef.current?.setCameraPreset('oblique');
+    setActivePreset('screen');
+    sceneRef.current?.setCameraPreset('screen');
   }, []);
 
   const togglePopover = (t: 'data' | 'params' | 'notes') => {
@@ -109,7 +109,7 @@ export const OscilloscopeTubeView: React.FC<OscilloscopeTubeViewProps> = ({
       {/* Top-Center DC / AC + X-Sweep Pill */}
       <div
         style={{ marginTop: 'env(safe-area-inset-top)' }}
-        className="pointer-events-none fixed inset-x-0 top-3 z-20 flex justify-center sm:top-5"
+        className="pointer-events-none fixed inset-x-0 top-16 z-20 flex justify-center xl:top-5"
       >
         <div className="liquid-glass pointer-events-auto flex items-center gap-1 rounded-full p-1">
           <button
@@ -159,6 +159,7 @@ export const OscilloscopeTubeView: React.FC<OscilloscopeTubeViewProps> = ({
           focusMode ? 'opacity-0' : 'opacity-100'
         }`}
       >
+        <div className={activePreset === 'screen' ? 'hidden' : ''}>
         <div
           ref={gunRef}
           className="liquid-glass fixed left-0 top-0 rounded-full px-2 py-0.5 text-[11px] font-semibold text-slate-700 opacity-0 tabular-nums whitespace-nowrap"
@@ -176,6 +177,7 @@ export const OscilloscopeTubeView: React.FC<OscilloscopeTubeViewProps> = ({
           className="liquid-glass fixed left-0 top-0 rounded-full px-2 py-0.5 text-[11px] font-semibold text-blue-700 opacity-0 tabular-nums whitespace-nowrap"
         >
           X 板 Ux = {telemetry.uxV.toFixed(0)} V
+        </div>
         </div>
         <div
           ref={spotRef}

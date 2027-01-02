@@ -125,7 +125,7 @@ export const CrossedFieldCycloidExperiment: React.FC<
       {/* Top-Center Case & Decomposition Pill */}
       <div
         style={{ marginTop: 'env(safe-area-inset-top)' }}
-        className="pointer-events-none fixed inset-x-0 top-3 z-20 flex justify-center sm:top-5"
+        className="pointer-events-none fixed inset-x-0 top-16 z-20 flex justify-center xl:top-5"
       >
         <div className="liquid-glass pointer-events-auto flex flex-wrap items-center justify-center gap-1 rounded-full p-1">
           <button

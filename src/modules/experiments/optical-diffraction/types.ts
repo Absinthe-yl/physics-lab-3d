@@ -97,13 +97,15 @@ export const DIFFRACTION_CAMERA_PRESETS: CameraPresetConfig[] = [
   {
     id: 'screen',
     label: '正视光屏',
-    position: [0.35, 1.88, 2.3],
+    position: [0.35, 2.0, 3.6],
     target: [4.45, 1.85, 0],
+    minHorizontalHalfSpan: 1.55,
   },
   {
     id: 'aperture',
     label: '微距狭缝',
     position: [-1.1, 2.25, 4.15],
     target: [-1.45, 1.82, 0],
+    minHorizontalHalfSpan: 1.2,
   },
 ];

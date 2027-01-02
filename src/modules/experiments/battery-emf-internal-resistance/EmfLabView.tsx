@@ -56,8 +56,10 @@ export const EmfLabView: React.FC<EmfLabViewProps> = ({
   );
   const [samples, setSamples] = useState<EmfDataPoint[]>([]);
   const [activePreset, setActivePreset] = useState<EmfCameraPresetId>('overview');
-  const [activePopover, setActivePopover] = useState<'none' | 'graph' | 'params' | 'notes'>(
-    'graph'
+  const [activePopover, setActivePopover] = useState<'none' | 'graph' | 'params' | 'notes'>(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+      ? 'none'
+      : 'graph'
   );
 
   useEffect(() => {
@@ -469,6 +471,11 @@ export const EmfLabView: React.FC<EmfLabViewProps> = ({
                     %）
                   </div>
                 )}
+                {params.mode === 'volt-ammeter-ext' && (
+                  <div className="mt-1 text-[11px] leading-relaxed text-slate-500">
+                    为便于观察，RV 取 {params.rV.toFixed(0)} Ω 的演示值；真实电压表内阻通常约 3 kΩ 或更大，实际分流误差远小于此处。
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -568,7 +575,7 @@ export const EmfLabView: React.FC<EmfLabViewProps> = ({
 
               <label className="block">
                 <div className="mb-1 flex justify-between font-medium tabular-nums">
-                  <span>电压表内阻 RV</span>
+                  <span>电压表内阻 RV（演示取小值）</span>
                   <span>{params.rV.toFixed(0)} Ω</span>
                 </div>
                 <input

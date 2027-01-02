@@ -56,8 +56,8 @@ export const RUTHERFORD_CAMERA_PRESETS: CameraPresetConfig[] = [
   {
     id: 'front',
     label: '正视',
-    position: [0.1, 2.5, 10.6],
-    target: [0.1, 2.35, 0],
+    position: [0.1, 2.75, 12.9],
+    target: [0.1, 2.45, 0],
   },
   {
     id: 'oblique',

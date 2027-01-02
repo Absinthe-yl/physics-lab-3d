@@ -25,7 +25,7 @@ export function evaluateGasCycle(
       pAtm,
       vL,
       tempK,
-      workSign: vL >= 1.5 ? '对外做功 W < 0' : '外界做功 W > 0',
+      workSign: vL >= 1.5 ? '气体对外做功 W < 0' : '外界对气体做功 W > 0',
       heatSign: vL >= 1.5 ? '吸热 Q > 0' : '放热 Q < 0',
       deltaUSign: '内能不变 ΔU = 0',
       netWorkJ: Math.abs(workJ),
@@ -46,7 +46,7 @@ export function evaluateGasCycle(
       pAtm,
       vL,
       tempK,
-      workSign: vL >= 1.5 ? '对外做功 W < 0' : '外界做功 W > 0',
+      workSign: vL >= 1.5 ? '气体对外做功 W < 0' : '外界对气体做功 W > 0',
       heatSign: vL >= 1.5 ? '吸热 Q > 0' : '放热 Q < 0',
       deltaUSign: vL >= 1.5 ? '内能增加 ΔU > 0' : '内能减少 ΔU < 0',
       netWorkJ: Math.abs(workJ),
@@ -102,7 +102,7 @@ export function evaluateGasCycle(
     stageLabel = 'B → C 等压膨胀';
     pAtm = pH;
     vL = V_MIN_L + (vM - V_MIN_L) * f;
-    workSign = '对外做功 W < 0';
+    workSign = '气体对外做功 W < 0';
     heatSign = '吸热 Q > 0';
     deltaUSign = '内能增加 ΔU > 0';
   } else if (progress < 3) {
@@ -120,7 +120,7 @@ export function evaluateGasCycle(
     stageLabel = 'D → A 等压压缩';
     pAtm = P_LOW_ATM;
     vL = vM - (vM - V_MIN_L) * f;
-    workSign = '外界做功 W > 0';
+    workSign = '外界对气体做功 W > 0';
     heatSign = '放热 Q < 0';
     deltaUSign = '内能减少 ΔU < 0';
   }

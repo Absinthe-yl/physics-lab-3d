@@ -84,7 +84,7 @@ export class OscilloscopeTubeScene {
       this.stage.camera,
       this.stage.renderer.domElement,
       OSCILLOSCOPE_CAMERA_PRESETS,
-      'oblique',
+      'screen',
       { minDistance: 3.6, maxDistance: 24, minHorizontalHalfSpan: 5.2 }
     );
 

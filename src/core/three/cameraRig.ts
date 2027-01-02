@@ -76,7 +76,8 @@ export class CameraRig {
     const pos = new THREE.Vector3(...preset.position);
     const target = new THREE.Vector3(...preset.target);
 
-    if (this.minHorizontalHalfSpan <= 0 || preset.id === 'pivot') {
+    const requiredHalfSpan = preset.minHorizontalHalfSpan ?? this.minHorizontalHalfSpan;
+    if (requiredHalfSpan <= 0 || preset.id === 'pivot') {
       this.controls.maxDistance = this.baseMaxDistance;
       return { position: pos, target };
     }
@@ -84,7 +85,7 @@ export class CameraRig {
     const aspect = Math.max(this.camera.aspect, 0.35);
     const vFovRad = THREE.MathUtils.degToRad(this.camera.fov);
     const halfHeightAtUnit = Math.tan(vFovRad / 2);
-    const requiredDist = this.minHorizontalHalfSpan / (halfHeightAtUnit * aspect);
+    const requiredDist = requiredHalfSpan / (halfHeightAtUnit * aspect);
 
     const offset = pos.clone().sub(target);
     const baseDist = offset.length();

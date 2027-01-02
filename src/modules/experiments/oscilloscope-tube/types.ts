@@ -88,7 +88,8 @@ export const OSCILLOSCOPE_CAMERA_PRESETS: CameraPresetConfig[] = [
   {
     id: 'screen',
     label: '荧光屏正视',
-    position: [7.8, 2.15, 0.0],
+    position: [9.6, 2.15, 0.0],
     target: [3.2, 2.15, 0],
+    minHorizontalHalfSpan: 1.5,
   },
 ];
